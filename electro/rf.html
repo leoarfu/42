@@ -140,8 +140,8 @@ const parts = [
     ['End-to-end connectivity architecture', 'Cabin Wi-Fi, onboard networks, modems, antennas, service links, feeder links and gateways.']
   ]]
 ];
-// Set true once the lesson files have been published.
-const LESSONS_PUBLISHED = false;
+// Add lesson IDs to this set as pages are published.
+const PUBLISHED_LESSONS = new Set(["rf-1"]);
 const preview = location.protocol === 'file:' || new URLSearchParams(location.search).get('preview') === '1';
 let n = 0;
 document.getElementById('curriculum').innerHTML = parts.map(([title, objective, lessons], i) => `
@@ -150,9 +150,9 @@ document.getElementById('curriculum').innerHTML = parts.map(([title, objective, 
     <h2 id="part-${i+1}">${title}</h2><p class="objective">${objective}</p>
     ${lessons.map(([name, description]) => {
       const id = `rf-${++n}`;
-      const enabled = LESSONS_PUBLISHED && !preview;
+      const enabled = PUBLISHED_LESSONS.has(id);
       const tag = enabled ? 'a' : 'div';
-      const attr = enabled ? `href="${id}.html"` : 'aria-disabled="true"';
+      const attr = enabled ? `href="${id}.html${preview && location.protocol !== 'file:' ? '?preview=1' : ''}"` : 'aria-disabled="true"';
       return `<${tag} class="lesson-card" ${attr} data-id="${id}">
         <div class="lesson-num">${String(n).padStart(2,'0')}</div>
         <div class="lesson-body"><h3>${name}</h3><p>${description}</p></div>
@@ -188,7 +188,7 @@ async function init(){
     document.getElementById('progressPct').textContent=`${done} / ${cards.length} COMPLETE`;
     document.getElementById('progressFill').style.width=`${100*done/cards.length}%`;
     document.getElementById('progressTrack').setAttribute('aria-valuenow',done);
-    status.textContent=LESSONS_PUBLISHED?'Progress synchronized.':'Progress synchronized — lessons not yet published.';
+    status.textContent='Progress synchronized — '+PUBLISHED_LESSONS.size+' of 24 lessons published.';
   }catch(error){console.error(error);status.textContent='Progress unavailable — curriculum remains visible.';}
 }
 init();
