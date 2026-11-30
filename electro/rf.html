@@ -1,7 +1,7 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F0E8">
@@ -135,6 +135,8 @@ h1 {
   color: #3b4552;
 }
 
+/* STATISTICS */
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -210,6 +212,14 @@ h1 {
 
 .status {
   margin-top: 8px;
+}
+
+/* PUBLICATION STATUS */
+
+.publication-status {
+  margin-top: 8px;
+  font: 400 11px/1.6 var(--mono);
+  color: var(--muted);
 }
 
 /* LEARNING APPROACH */
@@ -301,21 +311,43 @@ h1 {
   color: var(--muted);
 }
 
+.lesson-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 9px;
+}
+
 .lesson-meta {
-  display: inline-block;
-  margin-top: 8px;
-  font: 500 9px var(--mono);
+  font: 500 9px/1.5 var(--mono);
   letter-spacing: .8px;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .lesson-meta.available {
-  color: var(--orange);
+  color: var(--green);
+}
+
+.lesson-meta.upcoming {
+  color: #8a8171;
 }
 
 .lesson-meta.mastered {
   color: var(--green);
+  font-weight: 600;
+}
+
+.lesson-meta.unknown {
+  color: var(--muted);
+}
+
+.foundation-tag {
+  font: 500 9px/1.5 var(--mono);
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--orange);
 }
 
 .lesson-card.foundation {
@@ -348,15 +380,6 @@ h1 {
   border-color: var(--green);
 }
 
-.lesson-card[aria-disabled="true"] {
-  cursor: default;
-}
-
-.lesson-card[aria-disabled="true"]:hover {
-  transform: none;
-  border-color: var(--line);
-}
-
 /* CAPSTONE */
 
 .capstone {
@@ -382,6 +405,8 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* FOOTER */
+
 footer {
   text-align: center;
   padding: 24px;
@@ -390,7 +415,10 @@ footer {
   letter-spacing: 1px;
 }
 
+/* MOBILE */
+
 @media (max-width: 600px) {
+
   .brand-sub {
     display: none;
   }
@@ -411,13 +439,16 @@ footer {
   .stats {
     gap: 8px;
   }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   * {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+
 }
 
 </style>
@@ -538,6 +569,11 @@ footer {
       of those concepts on your first reading.
     </p>
 
+    <p>
+      The objective is to understand what physically happens,
+      not simply memorize terminology or equations.
+    </p>
+
   </section>
 
   <section
@@ -570,7 +606,15 @@ footer {
       id="status"
       aria-live="polite"
     >
-      Curriculum preview.
+      Loading study progress...
+    </p>
+
+    <p
+      class="publication-status"
+      id="publicationStatus"
+      aria-live="polite"
+    >
+      Checking lesson availability...
     </p>
 
   </section>
@@ -640,12 +684,14 @@ footer {
 <script>
 
 /* ============================================
-   CURRICULUM
+   COMPLETE RF CURRICULUM
 
-   Lesson numbering is stable.
-   RF-01 remains unchanged.
-   RF-02 incorporates the original wave anatomy
-   lesson into an expanded end-to-end introduction.
+   All lesson IDs and links are permanent.
+
+   To publish a new lesson, simply upload its
+   corresponding HTML file to this directory.
+
+   No modification to this hub is required.
    ============================================ */
 
 const parts = [
@@ -846,23 +892,13 @@ const parts = [
 
 
 /* ============================================
-   PUBLISHED LESSONS
-
-   Add new IDs here as HTML pages are created.
+   CONFIGURATION
    ============================================ */
 
-const PUBLISHED_LESSONS = new Set([
-  "rf-1",
-  "rf-2"
-]);
-
-
-/* ============================================
-   PREVIEW MODE
-
-   Open rf.html?preview=1 to bypass authentication
-   and view the curriculum without Supabase.
-   ============================================ */
+const TOTAL_LESSONS = parts.reduce(
+  (sum, part) => sum + part[2].length,
+  0
+);
 
 const preview =
   location.protocol === 'file:' ||
@@ -873,9 +909,13 @@ const previewSuffix =
     ? '?preview=1'
     : '';
 
+const lessonAvailability = new Map();
+
+let masteredIds = new Set();
+
 
 /* ============================================
-   GENERATE CURRICULUM
+   GENERATE PERMANENT LESSON LINKS
    ============================================ */
 
 let n = 0;
@@ -891,7 +931,8 @@ document.getElementById('curriculum').innerHTML =
 
       <div class="part-label">
 
-        PART ${String(i + 1).padStart(2, '0')} / 06
+        PART ${String(i + 1).padStart(2, '0')}
+        / ${String(parts.length).padStart(2, '0')}
 
       </div>
 
@@ -907,38 +948,16 @@ document.getElementById('curriculum').innerHTML =
 
         const id = `rf-${++n}`;
 
-        const enabled =
-          PUBLISHED_LESSONS.has(id);
-
-        const foundation =
-          id === 'rf-2';
-
-        const tag =
-          enabled ? 'a' : 'div';
-
-        const attr =
-          enabled
-            ? `href="${id}.html${previewSuffix}"`
-            : 'aria-disabled="true"';
+        const foundation = id === 'rf-2';
 
         const extraClass =
           foundation ? ' foundation' : '';
 
-        const metaClass =
-          enabled ? 'available' : '';
-
-        const metaText =
-          foundation && enabled
-            ? 'Available · Core foundation'
-            : enabled
-              ? 'Available'
-              : 'Upcoming';
-
         return `
 
-          <${tag}
+          <a
             class="lesson-card${extraClass}"
-            ${attr}
+            href="${id}.html${previewSuffix}"
             data-id="${id}"
           >
 
@@ -954,11 +973,18 @@ document.getElementById('curriculum').innerHTML =
 
               <p>${description}</p>
 
-              <span class="lesson-meta ${metaClass}">
+              <div class="lesson-tags">
 
-                ${metaText}
+                <span class="lesson-meta unknown">
+                  Checking availability
+                </span>
 
-              </span>
+                ${foundation
+                  ? '<span class="foundation-tag">Core foundation</span>'
+                  : ''
+                }
+
+              </div>
 
             </div>
 
@@ -969,7 +995,7 @@ document.getElementById('curriculum').innerHTML =
               &#10003;
             </div>
 
-          </${tag}>
+          </a>
 
         `;
 
@@ -978,6 +1004,23 @@ document.getElementById('curriculum').innerHTML =
     </section>
 
   `).join('');
+
+
+/* ============================================
+   LESSON CARD REFERENCES
+   ============================================ */
+
+const cards = [
+  ...document.querySelectorAll('.lesson-card')
+];
+
+const progressTrack =
+  document.getElementById('progressTrack');
+
+progressTrack.setAttribute(
+  'aria-valuemax',
+  TOTAL_LESSONS
+);
 
 
 /* ============================================
@@ -1013,6 +1056,302 @@ document.getElementById('curriculum').innerHTML =
 
 
 /* ============================================
+   UPDATE LESSON INDICATORS
+
+   Availability and mastery are independent.
+   Mastery takes precedence when displaying
+   the main lesson indicator.
+   ============================================ */
+
+function renderLessonStates() {
+
+  let done = 0;
+  let available = 0;
+  let upcoming = 0;
+  let unknown = 0;
+
+  cards.forEach(card => {
+
+    const id = card.dataset.id;
+
+    const state = lessonAvailability.get(id);
+
+    const mastered = masteredIds.has(id);
+
+    const meta =
+      card.querySelector('.lesson-meta');
+
+    card.classList.toggle(
+      'completed',
+      mastered
+    );
+
+    if (state === true) {
+      available++;
+    } else if (state === false) {
+      upcoming++;
+    } else {
+      unknown++;
+    }
+
+    if (mastered) {
+
+      done++;
+
+      meta.textContent = 'Mastered';
+
+      meta.className =
+        'lesson-meta mastered';
+
+    } else if (state === true) {
+
+      meta.textContent = 'Available';
+
+      meta.className =
+        'lesson-meta available';
+
+    } else if (state === false) {
+
+      meta.textContent = 'Upcoming';
+
+      meta.className =
+        'lesson-meta upcoming';
+
+    } else if (state === 'unknown') {
+
+      meta.textContent = 'Availability unknown';
+
+      meta.className =
+        'lesson-meta unknown';
+
+    } else {
+
+      meta.textContent = 'Checking availability';
+
+      meta.className =
+        'lesson-meta unknown';
+
+    }
+
+  });
+
+  document.getElementById('progressPct').textContent =
+    `${done} / ${TOTAL_LESSONS} COMPLETE`;
+
+  document.getElementById('progressFill').style.width =
+    `${100 * done / TOTAL_LESSONS}%`;
+
+  progressTrack.setAttribute(
+    'aria-valuenow',
+    done
+  );
+
+  const publicationStatus =
+    document.getElementById('publicationStatus');
+
+  publicationStatus.textContent =
+
+    `${available} / ${TOTAL_LESSONS} lessons available` +
+
+    (upcoming > 0
+      ? ` · ${upcoming} upcoming`
+      : '') +
+
+    (unknown > 0
+      ? ` · ${unknown} unverified`
+      : '');
+
+}
+
+
+/* ============================================
+   AUTOMATIC LESSON AVAILABILITY
+
+   Each lesson's permanent URL is checked using
+   an HTTP HEAD request.
+
+   HEAD retrieves response headers without
+   downloading the complete lesson.
+
+   If HEAD is unsupported, use GET instead.
+
+   200-series response: available.
+   404 / 410 response: upcoming.
+   Other failures: availability unknown.
+
+   No manually maintained publication list.
+   ============================================ */
+
+async function checkLessonAvailability(id) {
+
+  if (location.protocol === 'file:') {
+
+    return 'unknown';
+
+  }
+
+  const url = new URL(
+    `${id}.html`,
+    location.href
+  );
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    10000
+  );
+
+  try {
+
+    let response = await fetch(url.href, {
+
+      method: 'HEAD',
+
+      cache: 'no-store',
+
+      credentials: 'same-origin',
+
+      redirect: 'manual',
+
+      signal: controller.signal
+
+    });
+
+    if (
+      response.status === 405 ||
+      response.status === 501
+    ) {
+
+      response = await fetch(url.href, {
+
+        method: 'GET',
+
+        cache: 'no-store',
+
+        credentials: 'same-origin',
+
+        redirect: 'manual',
+
+        signal: controller.signal
+
+      });
+
+      if (response.body) {
+        response.body.cancel().catch(() => {});
+      }
+
+    }
+
+    if (response.ok) {
+
+      const contentType =
+        response.headers.get('content-type') || '';
+
+      if (
+        contentType &&
+        !contentType.includes('text/html') &&
+        !contentType.includes('application/xhtml+xml')
+      ) {
+        return 'unknown';
+      }
+
+      return true;
+
+    }
+
+    if (
+      response.status === 404 ||
+      response.status === 410
+    ) {
+
+      return false;
+
+    }
+
+    return 'unknown';
+
+  } catch (error) {
+
+    return 'unknown';
+
+  } finally {
+
+    clearTimeout(timeout);
+
+  }
+
+}
+
+
+/* ============================================
+   CHECK ALL LESSONS
+
+   Six concurrent requests avoid launching
+   all 24 network requests simultaneously.
+   ============================================ */
+
+async function scanLessonAvailability() {
+
+  if (location.protocol === 'file:') {
+
+    cards.forEach(card => {
+
+      lessonAvailability.set(
+        card.dataset.id,
+        'unknown'
+      );
+
+    });
+
+    renderLessonStates();
+
+    document.getElementById(
+      'publicationStatus'
+    ).textContent =
+
+      'Local preview — lesson availability is not checked.';
+
+    return;
+
+  }
+
+  const queue = cards.map(
+    card => card.dataset.id
+  );
+
+  let next = 0;
+
+  async function worker() {
+
+    while (next < queue.length) {
+
+      const id = queue[next++];
+
+      const result =
+        await checkLessonAvailability(id);
+
+      lessonAvailability.set(id, result);
+
+      renderLessonStates();
+
+    }
+
+  }
+
+  await Promise.all(
+
+    Array.from(
+      { length: Math.min(6, queue.length) },
+      () => worker()
+    )
+
+  );
+
+}
+
+
+/* ============================================
    SCRIPT LOADER
    ============================================ */
 
@@ -1038,63 +1377,12 @@ function loadScript(src) {
 
 
 /* ============================================
-   PROGRESS DISPLAY
-   ============================================ */
-
-function updateProgress(mastered) {
-
-  const completedIds =
-    new Set(Array.isArray(mastered) ? mastered : []);
-
-  const cards =
-    [...document.querySelectorAll('.lesson-card')];
-
-  let done = 0;
-
-  cards.forEach(card => {
-
-    if (completedIds.has(card.dataset.id)) {
-
-      card.classList.add('completed');
-
-      const meta =
-        card.querySelector('.lesson-meta');
-
-      if (meta) {
-
-        meta.textContent = 'Mastered';
-
-        meta.classList.add('mastered');
-
-      }
-
-      done++;
-
-    }
-
-  });
-
-  document.getElementById('progressPct').textContent =
-    `${done} / ${cards.length} COMPLETE`;
-
-  document.getElementById('progressFill').style.width =
-    `${100 * done / cards.length}%`;
-
-  document.getElementById('progressTrack').setAttribute(
-    'aria-valuenow',
-    done
-  );
-
-}
-
-
-/* ============================================
    SUPABASE AUTHENTICATION AND PROGRESS
 
-   Preserves the existing LEOAF integration.
+   Preserves existing LEOAF integration.
    ============================================ */
 
-async function init() {
+async function initProgress() {
 
   const status =
     document.getElementById('status');
@@ -1102,11 +1390,9 @@ async function init() {
   if (preview) {
 
     status.textContent =
-      'Preview mode — ' +
-      PUBLISHED_LESSONS.size +
-      ' of 24 lessons published. Progress is not connected.';
+      'Preview mode — mastery progress is not connected.';
 
-    return;
+    return true;
 
   }
 
@@ -1126,7 +1412,9 @@ async function init() {
       !client.auth
     ) {
 
-      throw new Error('Missing authentication client');
+      throw new Error(
+        'Missing authentication client'
+      );
 
     }
 
@@ -1141,25 +1429,37 @@ async function init() {
 
       location.replace('../index.html');
 
-      return;
+      return false;
 
     }
 
     if (typeof getMasteredSections !== 'function') {
 
-      throw new Error('Missing progress function');
+      throw new Error(
+        'Missing progress function'
+      );
 
     }
 
     const mastered =
       await getMasteredSections();
 
-    updateProgress(mastered);
+    if (!Array.isArray(mastered)) {
+
+      throw new Error(
+        'Unexpected mastery data format'
+      );
+
+    }
+
+    masteredIds = new Set(mastered);
+
+    renderLessonStates();
 
     status.textContent =
-      'Progress synchronized — ' +
-      PUBLISHED_LESSONS.size +
-      ' of 24 lessons published.';
+      'Mastery progress synchronized.';
+
+    return true;
 
   } catch (error) {
 
@@ -1168,7 +1468,26 @@ async function init() {
     status.textContent =
       'Progress unavailable — curriculum remains visible.';
 
+    return true;
+
   }
+
+}
+
+
+/* ============================================
+   START
+   ============================================ */
+
+async function init() {
+
+  const proceed = await initProgress();
+
+  if (!proceed) {
+    return;
+  }
+
+  await scanLessonAvailability();
 
 }
 
