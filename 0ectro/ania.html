@@ -37,7 +37,95 @@
 </section>
 
 <section id="c" data-tab="C workshop" aria-labelledby="heading-c">
-<h2 id="heading-c">C for embedded software</h2>
+<h2 id="heading-c">C from scratch · Read a message from a spacecraft</h2>
+<p>Imagine you are writing the software on a satellite’s on-board computer. A camera has sent a status message. Your software receives a row of bytes. Before it can act on the message, it needs to answer three questions. Who or what stream does this message belong to? How many bytes should follow? Did we actually receive that many?</p>
+<p>The small C program in this workshop answers those questions for one example packet. A <strong>packet</strong> is a message encoded in a format agreed in advance. A <strong>parser</strong> reads that format and gives names and meaning to the numbers it finds. Later parts of the flight software can use those results to decide what to do. We’ll start with a made-up format small enough to read by hand, then build up to the CCSDS example.</p>
+<h3>1 · Why the receiver needs an agreement</h3>
+<p>Suppose the camera sends these four numbers in order: <code>5, 2, 170, 85</code>. The sender and receiver might agree that the first number is a stream ID, the second is a count, and the remaining numbers are camera data. Under that agreement this means “stream 5, followed by two data bytes: 170 and 85.” The first two bytes are the <strong>header</strong>. The bytes that follow it are the <strong>data field</strong>. The numbers do not have those meanings on their own. The format gives each position its meaning.</p>
+<p>If the receiver hands you <code>5, 2, 170</code>, the header still claims two data bytes. Only one is available. If your program tries to read the missing byte, it goes outside the supplied memory. The parser needs to reject the message before that read. It gets the number of bytes actually available from the code that handed it the buffer. It gets the number claimed by the sender from the header. Comparing those two numbers is central to this lab.</p>
+<details><summary>Check yourself · What about 5, 1, 170, 85?</summary><p>The message claims one data byte but two are available after the header. A parser whose input must contain exactly one packet rejects it. A stream decoder with a different contract might consume the first packet and keep the extra byte for later.</p></details>
+
+<h3>2 · Run your first C program</h3>
+<p>A C file is a text file containing instructions. A compiler translates it into machine code for a processor. The linker combines the compiled code with any required library code. The resulting executable can run on your computer. The exercises use a desktop terminal with a C compiler called <code>cc</code>. Save each example in its own file. Start with <code>first.c</code>.</p>
+<pre><code data-lang="c">#include &lt;stdio.h&gt;
+
+int main(void)
+{
+    int available = 4;
+    int header = 2;
+    int data = available - header;
+
+    printf("Data bytes available: %d\n", data);
+    return 0;
+}</code></pre>
+<pre><code>cc -std=c11 -Wall -Wextra first.c -o first
+./first</code></pre>
+<p><code>#include &lt;stdio.h&gt;</code> gives the compiler the declaration for <code>printf</code>, a function that prints text. A <strong>function</strong> is a named block of code. The operating environment calls <code>main</code> when this program starts. <code>int</code> before <code>main</code> says it returns an integer, and <code>void</code> inside the parentheses says it takes no arguments in this example. Braces group the function body. A semicolon ends each declaration or statement inside the body.</p>
+<p><code>int available = 4;</code> creates a named integer variable and gives it the initial value 4. <code>available - header</code> calculates 2 and stores it in <code>data</code>. In the print format, <code>%d</code> prints the integer and <code>\n</code> starts a new line. <code>return 0;</code> ends the program and reports success. In the terminal, <code>-o first</code> names the executable and <code>./first</code> runs it from the current directory. The output should be <code>Data bytes available: 2</code>. Change <code>available</code> to 3, rebuild and predict the result before running it.</p>
+
+<h3>3 · From numbers on paper to bytes in memory</h3>
+<p>On the systems considered here, a <strong>byte</strong> has eight <strong>bits</strong>. A bit can be 0 or 1. Eight bits give 256 combinations, so an unsigned byte holds a number from 0 to 255. We often write byte values in <strong>hexadecimal</strong>, or hex, because two hex digits describe one byte. Hex counts from 0 to 9, then A through F for 10 through 15. In C, <code>0x55</code> means hex 55, which equals 5 × 16 + 5 = 85. <code>0xAA</code> equals 10 × 16 + 10 = 170.</p>
+<p>An <strong>array</strong> stores values of one type next to each other. In <code>uint8_t raw[] = {5, 2, 170, 85};</code>, <code>uint8_t</code> is an unsigned exactly eight-bit integer type provided by <code>&lt;stdint.h&gt;</code> on this target. The compiler counts four initial values. We use <code>raw[0]</code> for the first byte and <code>raw[3]</code> for the fourth. The index is an offset from the start, so it begins at zero. <code>raw[4]</code> would be outside this array.</p>
+<div class="table"><table><thead><tr><th>Index</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><th>Decimal</th><td>5</td><td>2</td><td>170</td><td>85</td></tr><tr><th>Hex</th><td>05</td><td>02</td><td>AA</td><td>55</td></tr><tr><th>Meaning</th><td>Stream ID</td><td>Claimed data size</td><td>First data byte</td><td>Second data byte</td></tr></tbody></table></div>
+
+<h3>4 · Write a parser for the four-byte example</h3>
+<pre><code data-lang="c">#include &lt;stdbool.h&gt;
+#include &lt;stddef.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+static bool has_expected_length(const uint8_t *bytes, size_t size)
+{
+    if (bytes == NULL || size &lt; 2) {
+        return false;
+    }
+
+    size_t claimed = bytes[1];
+    size_t available = size - 2;
+    return claimed == available;
+}
+
+int main(void)
+{
+    uint8_t raw[] = {5, 2, 170, 85};
+
+    if (has_expected_length(raw, sizeof raw)) {
+        puts("Complete packet");
+    } else {
+        puts("Invalid packet length");
+    }
+
+    return 0;
+}</code></pre>
+<pre><code>cc -std=c11 -Wall -Wextra toy.c -o toy
+./toy</code></pre>
+<ol>
+<li><strong>Send the starting address and length.</strong> In this function call, <code>raw</code> supplies the address of the first element. A <strong>pointer</strong> is a value that can hold an address. <code>const uint8_t *bytes</code> means the function can read bytes through this pointer, and cannot write through it. The pointer gives a starting location. <code>sizeof raw</code> in <code>main</code> supplies the array’s size, four bytes. <code>size_t</code> is C’s type for object sizes.</li>
+<li><strong>Check before reading.</strong> <code>if</code> runs its block only when its condition holds. <code>==</code> compares two values. <code>||</code> means “or.” <code>NULL</code> represents a pointer that points to no object. The first check returns <code>false</code> if there is no buffer or the header is incomplete. In real code the caller must also supply a valid buffer covering the stated size.</li>
+<li><strong>Read the second byte.</strong> After the check passes, <code>bytes[1]</code> reads the claimed count, 2. <code>size - 2</code> gives the actual data bytes available, also 2. The parser checks the minimum header size first so this unsigned subtraction cannot wrap around.</li>
+<li><strong>Report the result.</strong> <code>bool</code> is a type with values <code>true</code> and <code>false</code>. The comparison returns true when the two counts match. <code>static</code> here limits the helper function’s name to this source file. <code>puts</code> prints a line of text.</li>
+</ol>
+<details><summary>Try it · Change one thing at a time</summary><p>Change the array to <code>{5, 2, 170}</code>. The header is present, and the claimed count is 2 while the available count is 1. Now use <code>{5}</code>. The first check returns before <code>bytes[1]</code> is read. Finally try <code>{5, 0}</code>. For this made-up format, zero data bytes is allowed, so the two counts match. The CCSDS format below requires at least one data-field byte.</p></details>
+
+<h3>5 · Read the real packet on paper</h3>
+<p>The workshop uses a CCSDS Space Packet. CCSDS is the group that publishes the packet specification. Its primary header is six bytes. Here is the full eight-byte example. For practice, treat the two final bytes as example data without spacecraft-specific meaning.</p>
+<div class="table"><table><thead><tr><th>Byte index</th><th>0–1</th><th>2–3</th><th>4–5</th><th>6–7</th></tr></thead><tbody><tr><th>Hex bytes</th><td><code>00 42</code></td><td><code>C0 07</code></td><td><code>00 01</code></td><td><code>AA 55</code></td></tr><tr><th>What they contain</th><td>Packet identity fields including APID</td><td>Sequence flags and sequence field</td><td>Encoded data-field length</td><td>The data field</td></tr></tbody></table></div>
+<p><strong>Start at bytes 4 and 5.</strong> The format stores each pair with its high byte first. This order is called <strong>big-endian</strong>. To combine <code>12 34</code>, take hex <code>12</code> (18 decimal), multiply by 256, and add hex <code>34</code> (52 decimal). That gives 4,660. The workshop uses <code>&lt;&lt; 8</code> to move the high byte left eight bits, which gives the same multiplication here. It uses <code>|</code>, bitwise OR, to join the two parts. The high byte and low byte occupy different bit positions.</p>
+<p><strong>Decode the count.</strong> In our packet, <code>00 01</code> gives the integer 1. The CCSDS convention encodes the number of data bytes <em>minus one</em>. The parser adds one to get 2. There are eight bytes in the supplied buffer, six are header bytes, and two are left. The counts agree. If we remove <code>55</code>, the count in the header stays 2 and the actual available count falls to 1.</p>
+<p><strong>Pick out one field from a pair.</strong> The identity word contains several fields packed into sixteen bits. The lowest eleven hold the application process identifier, or <strong>APID</strong>, which identifies an application process within its naming domain. <code>0x07ff</code> has ones in those eleven positions and zeros above them. In <code>id &amp; 0x07ff</code>, bitwise AND keeps the selected bits and clears the others. Here the APID is <code>0x42</code>, or 66. For the sequence word <code>0xC007</code>, shifting right fourteen positions leaves the two top bits, <code>11</code> in binary, giving flags 3. Masking with <code>0x3fff</code> keeps the bottom fourteen bits, giving a sequence field of 7.</p>
+<details><summary>Check yourself · What if the length bytes are 00 00?</summary><p>The encoded value is zero, so the data field is one byte. An input buffer with exactly six header bytes and one data byte can pass the length check. The original eight-byte buffer would fail it after that edit.</p></details>
+
+<h3>6 · How to read the full C lab below</h3>
+<p>Read it in this order. Start at <code>main</code> to find the test bytes. Then read <code>parse_packet</code> through the first two checks. Come back for the bit fields and the result structure on a second pass.</p>
+<ol>
+<li><code>read_be16(bytes + 4)</code> gives the helper the address four byte positions past the start. The helper reads two bytes there and returns a <code>uint16_t</code>, an unsigned 16-bit integer. The code converts the result to 32 bits before adding one so the result can represent 65,536, the largest possible data-field length.</li>
+<li><code>(id &gt;&gt; 13) != 0u</code> checks the three version bits at the top of the identity word. <code>!=</code> means “is different from.” <code>0u</code> is unsigned zero. This lab accepts version zero. It also checks that the claimed data length equals the actual bytes after the header.</li>
+<li><code>typedef struct { ... } PacketView;</code> gives a name to a type that groups related fields. The caller creates a <code>PacketView packet</code> in <code>main</code>. In <code>&amp;packet</code>, the ampersand takes its address. In the parser, <code>*out = ...</code> writes the result at that address. The caller then reads fields with expressions such as <code>packet.apid</code>.</li>
+<li><code>.data = bytes + HEADER_SIZE</code> stores the address of the first data byte. It is a view into the original buffer. If the caller later reuses that buffer for a different packet, the view sees the new contents. Copy data you need to keep, or preserve the buffer until you are finished using it.</li>
+<li><code>assert</code> checks an expectation in this lab build. A failing assertion stops the test. The loop tries every shorter buffer size and expects rejection each time. The last test modifies the first byte to set a nonzero version and checks rejection again.</li>
+</ol>
+<h3>7 · Full packet lab and embedded C reference</h3>
+<p>Work through the following reference sections after you can explain the four-byte parser without looking at it. Then compile the complete packet lab and step through it with the same eight bytes you decoded by hand.</p>
 <h3>Objects, addresses and lifetimes</h3>
 <p><code>uint8_t raw[8]</code> reserves eight bytes on a target with an eight-bit byte. <code>uint8_t *p = raw</code> stores the address of the first byte. <code>p[2]</code> reads or writes the third byte. C passes arguments by value, so a function gets a copy of the pointer and can use it to access the original bytes. Passing <code>const uint8_t *p</code> prohibits writes through that pointer. Pass the length separately. <code>sizeof raw</code> at the array declaration measures the array, while <code>sizeof p</code> measures the pointer.</p>
 <p>Automatic local objects live until their block exits. Returning the address of a local buffer leaves a dangling pointer. Static-duration objects exist for the program’s lifetime, while heap objects live from allocation until free. Embedded firmware often uses static allocation or fixed-size pools on bounded paths. Specify which layer owns a buffer, who can borrow it, when it can be reused and how DMA completion affects that lifetime.</p>
