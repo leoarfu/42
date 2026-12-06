@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-04 — Power, Energy and Decibels · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top: 85px; }
+.rf4-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.rf4-form label { display: grid; gap: .25rem; font-family: var(--sans); }
+.rf4-form input { width: 100%; padding: .5rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); font: inherit; }
+.rf4-result { display: block; margin-top: 1rem; font-family: var(--mono); overflow-wrap: anywhere; }
+.rf4-table { overflow-x: auto; margin-block: 1rem; }
+.rf4-table table { width:100%; border-collapse:collapse; }
+.rf4-table td, .rf4-table th { padding:.45rem .65rem; border-bottom:1px solid var(--line); text-align:left; }
+.rf4-math { font-family: var(--mono); margin-block: .7rem; overflow-wrap: anywhere; }
+#readingProgress { transform-origin: left center; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 04 OF 24</span>
+  <span>PART 01 — ELECTROMAGNETIC PHYSICS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-04 · Fundamentals</div>
+  <h1>Power, Energy and Decibels</h1>
+  <p class="lesson-intro">Follow the radio wave from its electric-field amplitude to the power measured by a satellite modem. Then use decibels to account for every gain and loss between the transmitter and receiver.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#energy">01 — Energy, power and field amplitude</a>
+  <a href="#db">02 — Decibels, dBm and dBW</a>
+  <a href="#budget">03 — A satellite link budget</a>
+  <a href="#noise">04 — Noise, symbol rate and MODCOD</a>
+  <a href="#lab">05 — Link calculator</a>
+  <a href="#check">06 — Knowledge check</a>
+</nav>
+
+<section id="energy" class="section">
+  <h2>Energy, power and field amplitude</h2>
+  <p><strong>Energy</strong> is measured in joules (J). <strong>Power</strong> is the rate at which energy is transferred. One watt (W) is one joule per second. A transmitter delivering a steady 2 W for 0.1 s delivers 0.2 J during that interval.</p>
+  <p class="rf4-math">Energy = average power × time</p>
+  <p>At a fixed point in space, the electric field of a radio wave oscillates. Its <strong>amplitude</strong> is the size of that oscillation in volts per meter. Under the same propagation conditions, average power density is proportional to the square of the field amplitude. Doubling the field amplitude therefore gives four times the average power density. Power density measures how much power crosses a unit area, in W/m².</p>
+  <div class="callout"><p>On a constellation diagram, the distance from the center gives the symbol’s amplitude. Move to a dot at the same angle and twice the radius, and its ideal electric-field waveform has the same phase and twice the peak height. For equal symbol durations and pulse shapes, the isolated symbol has four times the energy. The average power of an APSK signal depends on all the symbols it sends and how their amplitudes are scaled.</p></div>
+</section>
+
+<section id="db" class="section">
+  <h2>Decibels, dBm and dBW</h2>
+  <p>A <strong>decibel (dB)</strong> expresses a ratio. When comparing two powers, divide the new power by the reference power, take the base-10 logarithm, and multiply by 10.</p>
+  <p class="rf4-math">Power ratio (dB) = 10 × log₁₀(P₂ / P₁)</p>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Power ratio</th><th scope="col">Change</th></tr></thead>
+    <tbody><tr><td>½×</td><td>−3.01 dB</td></tr><tr><td>1×</td><td>0 dB</td></tr><tr><td>2×</td><td>+3.01 dB</td></tr><tr><td>4×</td><td>+6.02 dB</td></tr><tr><td>10×</td><td>+10 dB</td></tr></tbody>
+  </table></div>
+  <p>For a field-amplitude ratio under the same propagation conditions, power density scales as amplitude squared, so use <strong>20 × log₁₀(A₂ / A₁)</strong>. The same 20-log rule applies to voltage ratios measured across equal impedances. Doubling amplitude and quadrupling power describe the same +6.02 dB change under those conditions.</p>
+  <p><strong>dBW</strong> measures power relative to 1 W. <strong>dBm</strong> measures power relative to 1 mW. One watt is therefore <strong>0 dBW = 30 dBm</strong>. Zero dBm is 1 mW, and −30 dBm is 1 µW.</p>
+</section>
+
+<section id="budget" class="section">
+  <h2>A satellite link budget</h2>
+  <p>A <strong>link budget</strong> accounts for the gains and losses from the transmitter output to the receiver input. In linear units the factors multiply. In decibels the gains add and the losses subtract.</p>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Term</th><th scope="col">Illustrative value</th></tr></thead>
+    <tbody>
+      <tr><td>Transmitter output</td><td>+40 dBm (10 W)</td></tr>
+      <tr><td>Transmit feeder loss</td><td>−2 dB</td></tr>
+      <tr><td>Transmit antenna gain</td><td>+35 dBi</td></tr>
+      <tr><td>Effective isotropic radiated power (EIRP)</td><td>+73 dBm</td></tr>
+      <tr><td>Propagation loss</td><td>−190 dB</td></tr>
+      <tr><td>Receive antenna gain</td><td>+30 dBi</td></tr>
+      <tr><td>Receive feeder loss</td><td>−1 dB</td></tr>
+      <tr><td><strong>Received carrier power</strong></td><td><strong>−88 dBm</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>dBi</strong> gives antenna gain relative to an ideal antenna that radiates uniformly in every direction. <strong>EIRP</strong> is the power such an ideal antenna would need to produce the same power density in the direction of interest. Here it is 40 − 2 + 35 = 73 dBm. The actual transmitter still delivers 10 W at its output.</p>
+</section>
+
+<section id="noise" class="section">
+  <h2>Noise, symbol rate and MODCOD</h2>
+  <p>The receiver compares the carrier power <strong>C</strong> with the noise power <strong>N</strong> over a stated bandwidth. For −88 dBm of carrier and −100 dBm of noise in that bandwidth, <strong>C/N = 12 dB</strong>. If rain adds 4 dB of carrier loss and the noise stays the same, C/N drops to 8 dB.</p>
+  <p><strong>N₀</strong> is noise power per hertz. <strong>C/N₀</strong> is normally reported in dB-Hz. If C/N₀ is 82 dB-Hz, then a 10 MHz noise bandwidth gives 82 − 70 = <strong>12 dB C/N</strong>. Doubling noise bandwidth at constant C and N₀ doubles the noise power and reduces C/N by about 3 dB.</p>
+  <p><strong>Symbol rate</strong> is the number of symbols sent per second. At fixed average carrier power, sending twice as many symbols per second gives each symbol half the average energy. The ratio of symbol energy to noise density, <strong>Eₛ/N₀</strong>, drops by about 3 dB. The carrier’s center frequency can stay the same.</p>
+  <p class="rf4-math">Eₛ/N₀ (dB) = C/N₀ (dB-Hz) − 10 × log₁₀(symbol rate in symbols/s)</p>
+  <p><strong>MODCOD</strong> combines modulation and forward error correction. At 10 million symbols per second, QPSK ½ delivers about 10 Mb/s of information, and 16APSK ¾ delivers about 30 Mb/s, before framing overhead. Switching MODCOD changes the bits per symbol or the fraction spent on error protection. A higher-throughput mode generally requires a cleaner received constellation for the same target error rate. The appropriate threshold depends on the modem, waveform and implementation.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>Link calculator</h2>
+  <p>Start from the −88 dBm carrier above. Increase the extra fade from 0 to 4 dB and watch the carrier power and C/N change together. Then double the symbol rate to see the effect on Eₛ/N₀. The calculator holds the measured noise bandwidth independent of symbol rate.</p>
+  <form id="link-calculator" class="rf4-form">
+    <label>Carrier before extra fade (dBm)<input name="carrier" type="number" step="any" value="-88" required></label>
+    <label>Extra fade (dB)<input name="fade" type="number" min="0" step="any" value="0" required></label>
+    <label>Noise density (dBm/Hz)<input name="noise" type="number" step="any" value="-170" required></label>
+    <label>Noise bandwidth (MHz)<input name="bandwidth" type="number" min="0.000001" step="any" value="10" required></label>
+    <label>Symbol rate (MBd)<input name="rate" type="number" min="0.000001" step="any" value="10" required></label>
+  </form>
+  <output id="link-result" class="rf4-result" aria-live="polite"></output>
+</section>
+
+<section id="check" class="section">
+  <h2>Knowledge check</h2>
+  <details><summary>A constellation dot moves to another dot on the same ring. What does that change?</summary><p>The angle changes, so the phase changes. Equal radius means equal ideal amplitude.</p></details>
+  <details><summary>A carrier drops from −80 dBm to −86 dBm. What fraction of its power remains?</summary><p>About one quarter, because 10 raised to the power of −6/10 is about 0.25.</p></details>
+  <details><summary>At fixed carrier power and noise density, what happens when 10 MBd becomes 20 MBd?</summary><p>The energy per symbol is halved. Eₛ/N₀ drops by about 3 dB.</p></details>
+</section>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-3.html"><span class="dir">← PREVIOUS</span><span class="ttl">The Electromagnetic Spectrum</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF &amp; Electromagnetic Spectrum</footer>
+<script>
+  const calculator = document.getElementById('link-calculator');
+  const result = document.getElementById('link-result');
+  function updateCalculator() {
+    if (!calculator.matches(':valid')) {
+      result.textContent = 'Enter valid values in every field.';
+      return;
+    }
+    const { carrier, fade, noise, bandwidth, rate } = Object.fromEntries(new FormData(calculator));
+    const received = Number(carrier) - Number(fade);
+    const densityRatio = received - Number(noise);
+    const cn = densityRatio - 10 * Math.log10(Number(bandwidth) * 1e6);
+    const esn0 = densityRatio - 10 * Math.log10(Number(rate) * 1e6);
+    result.textContent = 'Carrier ' + received.toFixed(1) + ' dBm · C/N ' + cn.toFixed(1) +
+      ' dB · C/N₀ ' + densityRatio.toFixed(1) + ' dB-Hz · Eₛ/N₀ ' + esn0.toFixed(1) + ' dB';
+  }
+  calculator.addEventListener('input', updateCalculator);
+  calculator.addEventListener('submit', event => event.preventDefault());
+  updateCalculator();
+
+  const progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
