@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F2F0E8">
 
-<title>RF-07 — Time Domain vs. Frequency Domain · LEOAF</title>
+<title>RF-08 — Multiplexing and Spectrum Sharing · LEOAF</title>
 
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -627,20 +627,22 @@ footer {
 }
 
 section[id] { scroll-margin-top:85px; }
-.rf7-table { overflow-x:auto; margin:1rem 0; }
-.rf7-table table { width:100%; border-collapse:collapse; }
-.rf7-table th,.rf7-table td { text-align:left; vertical-align:top; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
-.rf7-table th,.rf7-quiz summary { font-family:var(--sans); }
-.rf7-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
-.rf7-quiz summary { cursor:pointer; }
-.rf7-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
-.rf7-form label { display:grid; gap:.3rem; font-family:var(--sans); }
-.rf7-form select { width:100%; background:var(--white); color:var(--ink); padding:.45rem; border:1px solid var(--line); font:inherit; }
-.rf7-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
-.rf7-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
-.rf7-plot { margin:1rem 0; }
-.rf7-plot svg { width:100%; height:auto; display:block; }
-.rf7-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf8-table { overflow-x:auto; margin:1rem 0; }
+.rf8-table table { width:100%; border-collapse:collapse; }
+.rf8-table th,.rf8-table td { vertical-align:top; text-align:left; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
+.rf8-table th,.rf8-quiz summary { font-family:var(--sans); }
+.rf8-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf8-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf8-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf8-form select,.rf8-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf8-result { display:block; margin:1rem 0; white-space:pre-line; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf8-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf8-quiz summary { cursor:pointer; }
+.rf8-grid table { table-layout:fixed; }
+.rf8-grid th,.rf8-grid td { padding:.42rem .12rem; text-align:center; }
+.rf8-grid th:first-child { width:5.25rem; text-align:left; overflow-wrap:anywhere; }
+.rf8-grid .user-a { background:#dce8f1; }
+.rf8-grid .user-b { background:#f5e0d1; }
 </style>
 </head>
 <body>
@@ -651,321 +653,243 @@ section[id] { scroll-margin-top:85px; }
   <a href="rf.html" class="hub-link">TRACK HUB</a>
 </header>
 <div class="posbar">
-  <span><a href="rf.html">RF TRACK</a> / LESSON 07 OF 24</span>
+  <span><a href="rf.html">RF TRACK</a> / LESSON 08 OF 24</span>
   <span>PART 02 — SPECTRUM, FREQUENCIES AND CHANNELIZATION</span>
 </div>
 <main class="wrap">
 <div class="lesson-head">
-  <div class="lesson-tag">RF-07 · Signal analysis</div>
-  <h1>Time Domain vs. Frequency Domain</h1>
-  <p class="lesson-intro">The same antenna voltage can look like a complicated wiggle on an oscilloscope and two clear peaks on a spectrum analyzer. Start with one sine wave, combine two waves, then build up to Fourier analysis, sampling, sidebands, and RF troubleshooting.</p>
+  <div class="lesson-tag">RF-08 · Spectrum engineering</div>
+  <h1>Multiplexing and Spectrum Sharing</h1>
+  <p class="lesson-intro">Two aircraft can talk to the same satellite at the same time. They can also take turns on the same carrier, or reuse the same carrier simultaneously in different beams. Follow the waveforms and the packet assignments to see how the receiver tells them apart.</p>
 </div>
 <nav class="toc" aria-label="Lesson contents">
   <div class="eyebrow">Lesson map</div>
-  <a href="#views">01 — Two views of one signal</a>
-  <a href="#sum">02 — Superposition and beating</a>
-  <a href="#fourier">03 — Fourier transform, DFT and FFT</a>
-  <a href="#sampling">04 — Sampling, bins and aliasing</a>
-  <a href="#windowing">05 — Windows, leakage and resolution</a>
-  <a href="#sidebands">06 — Sidebands, harmonics and spurs</a>
-  <a href="#filters">07 — Filters, mixing and I/Q</a>
-  <a href="#bench">08 — Spectrum analyzer and SATCOM bench</a>
-  <a href="#lab">09 — Interactive time and FFT lab</a>
-  <a href="#check">10 — Knowledge check</a>
-  <a href="#sources">11 — Reference documents</a>
+  <a href="#problem">01 — What is being shared?</a>
+  <a href="#frequency">02 — FDM and FDMA</a>
+  <a href="#time">03 — TDM, TDMA and shared carriers</a>
+  <a href="#grid">04 — MF-TDMA and OFDMA</a>
+  <a href="#code">05 — CDMA and spreading</a>
+  <a href="#duplex">06 — FDD and TDD</a>
+  <a href="#reuse">07 — Frequency and polarization reuse</a>
+  <a href="#interference">08 — Interference and link margin</a>
+  <a href="#case">09 — Worked aircraft SATCOM case</a>
+  <a href="#lab">10 — Interactive sharing lab</a>
+  <a href="#check">11 — Knowledge check</a>
+  <a href="#sources">12 — Reference documents</a>
 </nav>
 
-<section id="views" class="section">
-  <h2>01 · Two views of one signal</h2>
-  <p>Connect an antenna to a receiver. At the receiver input, the voltage changes with time. Plot that voltage against time and you have a <strong>time-domain waveform</strong>. Each point answers, “What voltage did I have at this instant?” An oscilloscope is an instrument designed to show this kind of trace.</p>
-  <p>Now ask a different question. “How much of this waveform oscillates at each frequency?” A <strong>frequency-domain representation</strong> answers that question. A spectrum analyzer normally shows a magnitude or power trace versus frequency. A mathematical transform can also keep each component’s <strong>phase</strong>, its position in the cycle relative to the chosen time reference.</p>
-  <div class="rf7-table"><table>
-    <thead><tr><th scope="col">View</th><th scope="col">Horizontal axis</th><th scope="col">Typical reading</th></tr></thead>
+<section id="problem" class="section">
+  <h2>01 · What is being shared?</h2>
+  <p>Suppose Alice and Ben each have an aircraft modem and want to send packets to one gateway. The gateway’s receive antenna delivers a single voltage waveform for the signals within its receive path. If the two transmitters are on at the same time, their fields add at the antenna. The receiver needs a way to identify each contribution well enough to decode the data.</p>
+  <p><strong>Multiplexing</strong> combines several streams on a common link or shared medium. <strong>Multiple access</strong> defines how different terminals use that shared medium. <strong>Duplexing</strong> organizes the two directions of a link. One system can do all three. For example, a gateway can multiplex many users on a forward carrier, let terminals share the return spectrum through time slots, and use separate frequency blocks for the two directions.</p>
+  <div class="rf8-table"><table>
+    <thead><tr><th scope="col">What differs</th><th scope="col">Example</th><th scope="col">How the receiver separates signals</th></tr></thead>
     <tbody>
-      <tr><td>Time waveform</td><td>Time (s, ms, µs)</td><td>Voltage, burst timing, clipping, oscillation period</td></tr>
-      <tr><td>Spectrum</td><td>Frequency (Hz, MHz, GHz)</td><td>Amplitude, power, or power density versus frequency</td></tr>
-      <tr><td>Spectrogram</td><td>Time, with frequency on the vertical axis</td><td>Color shows how spectral strength changes over successive time windows.</td></tr>
+      <tr><td>Frequency</td><td>Both transmit through different carriers at the same time.</td><td>Tune or filter to each carrier.</td></tr>
+      <tr><td>Time</td><td>Both use the same carrier in different slots.</td><td>Acquire each burst in its assigned interval.</td></tr>
+      <tr><td>Code</td><td>Both transmit on the same frequencies at the same time with distinct spreading sequences.</td><td>Correlate with the relevant sequence.</td></tr>
+      <tr><td>Space or polarization</td><td>The same channel is reused in separate beams or on orthogonal polarizations.</td><td>Apply directional or polarization discrimination.</td></tr>
     </tbody>
   </table></div>
-  <p>For a 16 Hz sine wave, each cycle lasts 1 ÷ 16 s = 62.5 ms. The time trace repeats every 62.5 ms. The ideal one-sided magnitude spectrum has one line at 16 Hz. Shift the sine wave by a quarter cycle and the 16 Hz magnitude remains the same. Its phase changes by 90°. Magnitude alone therefore cannot recover the original time waveform. The lab below lets you see this directly with a two-tone signal.</p>
+  <p>A <strong>scheduler</strong> selects which user gets which resources. A <strong>grant</strong> tells a terminal when and where to transmit, and may specify waveform settings or power. A packet address identifies its destination. On a shared forward carrier, the receiver can synchronize to a common waveform before checking which packets belong to it.</p>
 </section>
 
-<section id="sum" class="section">
-  <h2>02 · Superposition and beating</h2>
-  <p>Imagine two transmitters sending into the same space. At a receiving antenna, their electric fields add. For each instant, add their contributions to the measured voltage, including their signs. This addition is called <strong>superposition</strong>. A complicated-looking trace can be the sum of a few simple waves.</p>
-  <p class="rf7-formula">x(t) = cos(2π × 16t) + cos(2π × 24t) = 2 cos(2π × 4t) cos(2π × 20t)</p>
-  <p>The sum looks like a fast oscillation whose amplitude grows and shrinks. The signed envelope in this identity oscillates at 4 Hz. The visible envelope magnitude reaches a maximum eight times per second because positive and negative envelope peaks both produce large swings. This is called <strong>beating</strong>. The actual spectrum of the sum has peaks at 16 Hz and 24 Hz. A linear sum by itself does not create new components at 4, 8 or 20 Hz. An envelope detector can produce a difference-frequency output because detection is a separate operation.</p>
-  <p>On a satellite link, two adjacent carriers can be present at the same instant at the antenna. The receiver can use a filter or a digital channelizer to extract one slice of that combined signal. It need not wait for one carrier to finish before the other arrives.</p>
+<section id="frequency" class="section">
+  <h2>02 · FDM and FDMA</h2>
+  <p><strong>Frequency-division multiplexing</strong> (FDM) places different streams on different frequency slices. A hub might generate two carriers and feed both into the same transmit chain. <strong>Frequency-division multiple access</strong> (FDMA) applies the frequency separation to different users or terminals.</p>
+  <p>Take two 30 MBd carriers with roll-off 0.20. Each ideally spans 36 MHz. Put their centers at 14,250 MHz and 14,290 MHz. Carrier A covers approximately 14,232–14,268 MHz and B covers 14,272–14,308 MHz in the ideal model. Their center spacing is 40 MHz and their ideal edge gap is 4 MHz. The receiver can use a separate tuning and filter path for each carrier, even though both waveforms arrive together.</p>
+  <p><strong>Single channel per carrier</strong> (SCPC) commonly describes a dedicated carrier for one logical link or traffic aggregate. It can carry many IP flows. A dedicated carrier suits steady demand and provides predictable access, but its reserved slice can sit underused when traffic is bursty. Real frequency plans also account for frequency error, spectral regrowth, the emission mask, and receiver selectivity.</p>
 </section>
 
-<section id="fourier" class="section">
-  <h2>03 · Fourier transform, DFT and FFT</h2>
-  <h3>How the receiver recognizes a frequency</h3>
-  <p>Take a short record of the input and compare it with a trial cosine. If their peaks and troughs line up repeatedly, multiplying the two traces and adding the products gives a large result. Compare with a trial sine as well. This second comparison picks up a tone whose phase puts it a quarter cycle from the first trial. The two numbers taken together give a complex coefficient, with a magnitude and an angle.</p>
-  <p>Repeat the comparison at different trial frequencies. A <strong>Fourier transform</strong> is the mathematical tool for describing a signal in terms of those frequency components. A <strong>discrete Fourier transform</strong> (DFT) does this for a finite sequence of samples and evaluates a finite set of frequencies. Each tested frequency position is called a <strong>bin</strong>.</p>
-  <p class="rf7-formula">X[k] = Σₙ x[n] e^(−j2πkn/N), for n = 0 … N−1</p>
-  <p>Here <em>x[n]</em> is sample number <em>n</em>, <em>N</em> is how many samples are in the record, <em>k</em> is the output bin, and <em>j</em> is the imaginary unit. The complex exponential packages the cosine and sine comparisons into one operation. An <strong>FFT</strong>, or fast Fourier transform, is an efficient algorithm for computing the DFT. The inverse DFT converts all the complex bins back into the original sample record, including its timing and phase relationships. <a href="#sources">Fourier analysis reference</a>.</p>
-  <div class="callout"><p>One FFT bin is a mathematical measurement over the whole selected time record. A channel can extend over many bins. A bin also need not correspond to a physical transmitter or an OFDM subcarrier.</p></div>
+<section id="time" class="section">
+  <h2>03 · TDM, TDMA and shared carriers</h2>
+  <p><strong>Time-division multiplexing</strong> (TDM) puts streams in different time intervals. A single gateway modem can transmit A’s frame, B’s frame, then A’s next frame on the same forward carrier. A and B may both hear the carrier throughout. The frame structure, scheduling information or packet addressing determines what each terminal delivers to its network stack.</p>
+  <p><strong>Time-division multiple access</strong> (TDMA) assigns different transmitters different intervals on a shared carrier. Alice might get the first slot and Ben the second. The receiving network needs the bursts to arrive in those slots. If their path delays differ, it can use <strong>ranging</strong> to estimate the delays and instruct the terminals to advance their transmission times. A receiver typically uses a known <strong>burst preamble</strong> to acquire timing, carrier frequency and phase.</p>
+  <h3>A slot has room for overhead</h3>
+  <p>Assume each slot lasts 1 ms. The illustrative burst spends 0.1 ms on acquisition and leaves 0.1 ms of guard, so 0.8 ms carries data. At 10 MBd with QPSK ½, the nominal information rate is 10 Mb/s during that data interval. One scheduled slot delivers 8,000 information bits before any further framing overhead. One such slot in each 10 ms frame gives an average of 0.8 Mb/s for that terminal. Missing grants or retransmissions change IP goodput.</p>
+  <p>A <strong>guard time</strong> gives margin for timing uncertainty and switching. <strong>Random access</strong> can let terminals send requests without a dedicated grant. Two terminals may pick the same opportunity. The resulting collision and recovery depend on the protocol. Scheduled data and contention-based requests can coexist on one network.</p>
 </section>
 
-<section id="sampling" class="section">
-  <h2>04 · Sampling, bins and aliasing</h2>
-  <p>An analog-to-digital converter samples the voltage at known times. At a sampling rate of 256 samples per second, the sample spacing is 1 ÷ 256 seconds. Capture 256 samples and the DFT record length is 1 second. Capture 64 samples at the same rate and the record length is ¼ second.</p>
-  <p class="rf7-formula">Record duration T = N / fₛ<br>DFT bin spacing Δf = fₛ / N = 1 / T</p>
-  <div class="rf7-table"><table>
-    <thead><tr><th scope="col">Samples at 256 samples/s</th><th scope="col">Duration</th><th scope="col">Bin spacing</th></tr></thead>
-    <tbody><tr><td>64</td><td>0.25 s</td><td>4 Hz</td></tr><tr><td>128</td><td>0.50 s</td><td>2 Hz</td></tr><tr><td>256</td><td>1.00 s</td><td>1 Hz</td></tr></tbody>
-  </table></div>
-  <p>For real samples, the two-sided DFT has mirror magnitudes at positive and negative frequencies. The lab displays one side, from DC (0 Hz) to the <strong>Nyquist frequency</strong>, half the sample rate. Complex I/Q samples can distinguish the positive and negative offsets around a tuned center, as discussed below.</p>
-  <p><strong>Aliasing</strong> occurs when different input frequencies produce indistinguishable samples. At 256 samples/s, a 166 Hz cosine sampled at times <em>n</em>/256 has the same values as a 90 Hz cosine with zero initial phase. The inputs differ in continuous time, but 166 and −90 differ by exactly the sample rate, and cosine is even. The lab therefore displays the 166 Hz tone at 90 Hz. An analog <strong>anti-alias filter</strong> attenuates unwanted energy before the converter. Once a tone has aliased onto a wanted frequency, digital filtering alone cannot separate the two by their original frequencies. <a href="#sources">Sampling reference</a>.</p>
+<section id="grid" class="section">
+  <h2>04 · MF-TDMA and OFDMA</h2>
+  <p>Draw frequency vertically and time horizontally. A scheduler can choose both a carrier and a slot. <strong>Multi-frequency TDMA</strong> (MF-TDMA) is the example used on the DVB-RCS2 return. A terminal might get slot 2 on carrier 1 and later slot 6 on carrier 2. Individual carriers in a return plan can have different burst parameters. A terminal’s transmitter must support the assigned tuning and burst timing. <a href="#sources">DVB-RCS2 return link specification</a>.</p>
+  <p><strong>Orthogonal frequency-division multiplexing</strong> (OFDM) adds many orthogonal subcarriers within one channel. <strong>Orthogonal frequency-division multiple access</strong> (OFDMA) assigns groups of subcarriers and time intervals to different users. In 5G NR, a resource block is 12 consecutive subcarriers in frequency. With 15 kHz spacing that is 180 kHz of nominal grid width. Time allocation is specified separately. Some resource elements carry reference signals or control instead of user data. <a href="#sources">3GPP resource grid reference</a>.</p>
+  <p>In MF-TDMA, a slot is a burst opportunity on a carrier. In OFDMA, users can occupy different groups of subcarriers within the same OFDM symbol interval. The antenna still sees the sum of whatever transmits at that instant. Matching the receiver’s time and frequency grid is what makes separation possible. Residual frequency error can disrupt the orthogonality between neighboring subcarriers.</p>
 </section>
 
-<section id="windowing" class="section">
-  <h2>05 · Windows, leakage and resolution</h2>
-  <p>An FFT works on a finite record. If the record contains a whole number of cycles of an ideal isolated tone, its frequency lands on a bin center and a rectangular window concentrates it in that bin on the one-sided display. If the tone falls between bins, the record’s edges no longer match the repeated pattern implied by the DFT. The result is <strong>spectral leakage</strong>, with energy distributed across multiple bins.</p>
-  <p>A <strong>rectangular window</strong> keeps all samples at full weight. A <strong>Hann window</strong> tapers the ends of the record, reducing distant leakage while widening the main peak. The window changes the measurement, so comparing amplitudes requires accounting for its gain. Even with that correction, an off-bin sinusoid can have a lower peak-bin estimate, called <strong>scalloping loss</strong>.</p>
-  <p><strong>Bin spacing</strong> describes where the DFT evaluates the spectrum. <strong>Resolution</strong> also depends on the record length, window shape, signal strength and noise. A longer observation can separate closer tones if conditions stay stable. Zero-padding adds zeros before computing a longer FFT and draws a denser frequency grid. It does not collect more signal or make two unresolved peaks distinguishable. <a href="#sources">FFT windowing reference</a>.</p>
-  <p>In LEO, a longer record is useful until the signal’s frequency changes enough during that record to smear its peak. A spectrogram computed from successive short FFTs can show that motion as a drifting line. The time and frequency detail you can see depend on how long each analysis window is.</p>
+<section id="code" class="section">
+  <h2>05 · CDMA and spreading</h2>
+  <p>In <strong>code-division multiple access</strong> (CDMA), users can share time and frequency while using distinct spreading codes. A simplified direct-sequence transmitter expresses one data bit as +1 or −1, then multiplies it by a known sequence of faster sign changes called <strong>chips</strong>. The receiver multiplies the received chips by the expected sequence and adds them, an operation called <strong>correlation</strong>.</p>
+  <p>Suppose A uses [+1, +1, −1, −1] and sends +1. B uses [+1, −1, +1, −1] and sends −1, so B actually transmits [−1, +1, −1, +1]. Adding the two gives the received teaching sequence [0, +2, −2, 0]. Correlating with A’s code gives +4. Correlating with B’s gives −4. Divide by four chips and you recover +1 and −1.</p>
+  <p>This example assumes synchronized chips, equal receive levels and a clean channel. Real code cross-correlation can be nonzero with timing offsets or delayed echoes. A strong nearby user can swamp a weak one, the <strong>near–far problem</strong>. Power control, careful code selection and receiver processing help. A destination address is a field in a packet. It works after demodulation, while a spreading code helps separate signals during reception.</p>
 </section>
 
-<section id="sidebands" class="section">
-  <h2>06 · Sidebands, harmonics and spurs</h2>
-  <p>Multiplication is different from addition. Multiply a carrier by a changing envelope and the envelope’s frequency components are translated around the carrier. For sinusoidal amplitude modulation with carrier frequency <em>f</em>₀, message frequency <em>f</em>ₘ and modulation index <em>m</em>, the envelope is 1 + <em>m</em> cos(2π<em>f</em>ₘ<em>t</em>). The product has a carrier and two <strong>sidebands</strong>, one at <em>f</em>₀ − <em>f</em>ₘ and one at <em>f</em>₀ + <em>f</em>ₘ.</p>
-  <div class="rf7-table"><table>
-    <thead><tr><th scope="col">Signal or effect</th><th scope="col">Example</th><th scope="col">Frequency result</th></tr></thead>
+<section id="duplex" class="section">
+  <h2>06 · FDD and TDD</h2>
+  <div class="rf8-table"><table>
+    <thead><tr><th scope="col">Duplex method</th><th scope="col">Direction separation</th><th scope="col">Design issue</th></tr></thead>
     <tbody>
-      <tr><td>Linear sum</td><td>Add 16 Hz and 24 Hz</td><td>16 and 24 Hz</td></tr>
-      <tr><td>Amplitude modulation</td><td>48 Hz carrier, 8 Hz message, m = 0.6</td><td>48 Hz carrier and sidebands at 40 and 56 Hz, each 0.3 times the carrier amplitude</td></tr>
-      <tr><td>Harmonic distortion</td><td>A nonlinear stage acts on a 16 Hz tone</td><td>May create integer multiples, such as 32 and 48 Hz, depending on the nonlinearity</td></tr>
-      <tr><td>Intermodulation</td><td>16 and 24 Hz through a cubic nonlinearity</td><td>Products include 2 × 24 − 16 = 32 Hz and 2 × 16 − 24 = 8 Hz</td></tr>
+      <tr><td>Frequency-division duplex (FDD)</td><td>Separate frequency ranges for transmit and receive</td><td>Filtering and isolation keep a strong local transmitter from desensitizing a weak receiver.</td></tr>
+      <tr><td>Time-division duplex (TDD)</td><td>Transmit and receive in distinct time intervals on a shared frequency resource</td><td>Switching and propagation delay affect timing and guard needs. Nearby systems can interfere when their directions are misaligned.</td></tr>
     </tbody>
   </table></div>
-  <p>A broad digitally modulated carrier produces a spectrum shaped by its pulses, symbol rate and filters, as RF-06 showed. A <strong>spur</strong> is a discrete unwanted tone. Harmonics and intermodulation products are examples of possible spurs. A nonlinear power amplifier can also cause <strong>spectral regrowth</strong>, spreading energy into adjacent channels. Check whether a line changes with the transmitter’s drive level, tone spacing, or local oscillator before naming its cause.</p>
+  <p>FDD can support simultaneous transmit and receive where the hardware allows it. TDD can vary the time split to match an asymmetric traffic load. In both cases the scheduler can use a multiple-access method within either direction. A satellite terminal can receive one forward carrier while transmitting TDMA bursts on a separate return band. This describes FDD and TDMA in the same design.</p>
 </section>
 
-<section id="filters" class="section">
-  <h2>07 · Filters, mixing and I/Q</h2>
-  <p>A <strong>filter</strong> changes the amplitude and phase of frequency components according to its response. A band-pass filter passes a range and attenuates frequencies outside it. In the frequency domain, a linear time-invariant filter multiplies the input spectrum by that response. In the time domain, the equivalent operation is convolution, which sums shifted copies of the filter’s response to a short impulse, weighted by the input.</p>
-  <p>A receiver often <strong>mixes</strong> the RF signal with a local oscillator, producing sum and difference frequencies. It selects the desired output using a filter. Tuning an ideal receiver to 12.000 GHz puts a component arriving at 12.000240 GHz at +240 kHz in complex baseband. A component at 11.999760 GHz lands at −240 kHz. A simple real mixer can map both offsets onto the same unsigned difference frequency unless another stage rejects the unwanted image.</p>
-  <p>Two oscillator references separated by 90° let the receiver form <strong>I</strong> (in-phase) and <strong>Q</strong> (quadrature) samples. With a consistent sign convention, the pair distinguishes whether the baseband vector rotates forward or backward. A constellation dot is an I/Q value at a symbol decision time. An FFT bin also has a complex I/Q-like coefficient, but describes a trial frequency over an analysis interval. An OFDM receiver deliberately chooses its symbol interval and FFT grid so those coefficients correspond to the transmitted subcarriers after synchronization.</p>
+<section id="reuse" class="section">
+  <h2>07 · Frequency and polarization reuse</h2>
+  <p>A <strong>spot beam</strong> directs coverage toward part of Earth. A satellite can transmit on the same carrier in two beams at the same time if each intended receiver sees its wanted beam strongly enough relative to the other. This is <strong>spatial reuse</strong>. Antenna sidelobes and coverage overlaps limit isolation. A terminal near a beam edge may see less wanted power and more interference than a terminal near the center.</p>
+  <p>A frequency plan can also use two orthogonal <strong>polarizations</strong>, orientations of the electromagnetic field. For example, horizontal and vertical linear polarizations can reuse a frequency if the antennas separate them well enough. Misalignment, antenna imperfections and propagation can couple power from one polarization into the other.</p>
+  <h3>What a four-color plan assigns</h3>
+  <p>A color is a frequency-and-polarization combination. One teaching plan uses two frequency blocks F1 and F2 and two polarizations H and V. Its colors are F1/H, F1/V, F2/H and F2/V. A planner repeats colors across beams where isolation is adequate. Some systems use more aggressive reuse and interference mitigation. <a href="#sources">ITU-R guidance on spot-beam reuse</a>.</p>
+  <p>If 16 equally provisioned beams each get one quarter of a frequency–polarization resource pool, the sum of their assigned resources is four times that pool. That counting example assumes the same usable spectral efficiency and adequate terminal, feeder and payload capacity. Real throughput depends on loaded beams, interference, weather, available power and the traffic demand in each beam.</p>
 </section>
 
-<section id="bench" class="section">
-  <h2>08 · Spectrum analyzer and SATCOM bench</h2>
-  <p>You are testing a Ku downlink centered at 12.000 GHz. The receiver reports a frequency error. The spectrum shows one shoulder larger than the other. The time trace occasionally hits a ceiling. Those observations point to different tests.</p>
+<section id="interference" class="section">
+  <h2>08 · Interference and link margin</h2>
+  <p><strong>Co-channel interference</strong> shares the wanted receive channel. A frequency filter cannot isolate two components that occupy the same channel at the same time. <strong>Adjacent-channel interference</strong> comes from neighboring allocations. Leakage and imperfect selectivity let some of that energy enter the wanted receiver, as RF-06 showed.</p>
+  <p>Let C represent wanted carrier power, N receiver noise power and I interference power, all in the same measurement bandwidth and at the same reference plane. Add N and I in linear power units. If you have the ratios C/N and C/I, you can calculate SINR, the signal-to-interference-plus-noise ratio:</p>
+  <p class="rf8-formula">SINR (dB) = −10 log₁₀(10^(−(C/N in dB)/10) + 10^(−(C/I in dB)/10))</p>
+  <p>With C/N = 15 dB and C/I = 15 dB, N and I have equal power. They double the denominator relative to noise alone, so SINR is about 12 dB. If a target operating mode needs 13 dB under the same measurement definition, the link is about 1 dB short. The system might change the assignment, improve spatial isolation or select a more robust MODCOD. A lower MODCOD reduces information throughput per symbol but can keep packets flowing.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>09 · Worked aircraft SATCOM case</h2>
+  <p>Two aircraft use the same transparent Ku satellite. On the forward path, a hub multiplexes their frames and sends them toward the satellite. The payload translates and relays the waveform to the user beam. The terminals synchronize to the carrier and recover the traffic assigned to them. On the return path, both aircraft receive scheduling grants and transmit bursts in time and frequency slots. The satellite relays those bursts to a gateway, which demodulates and routes them.</p>
   <ol>
-    <li><strong>Check the frequency reference.</strong> Verify the local oscillator, downconverter offset and instrument reference. A baseband shift of +240 kHz can correspond to a +240 kHz RF error with the stated tuning convention. At 12 GHz, an illustrative radial speed of 6 km/s gives a one-way Doppler magnitude of about 240 kHz before compensation.</li>
-    <li><strong>Look for drift over time.</strong> Use successive FFTs or a spectrogram to see whether the whole signal moves together. Compare with predicted Doppler and the receiver’s residual offset estimate.</li>
-    <li><strong>Check clipping in the time trace.</strong> Compare with the converter range and vary input attenuation. If the observed skirt changes substantially with attenuation, the measurement chain could be generating it.</li>
-    <li><strong>Choose what the display should measure.</strong> An analyzer’s resolution bandwidth controls how it resolves nearby components. Use the specified detector, bandwidth and averaging for a mask measurement. A single FFT peak readout, channel-integrated power and power spectral density answer different questions.</li>
+    <li><strong>Assign the resource.</strong> Give A carrier 1, slot 3, and B carrier 2, slot 3. They transmit in parallel on separate frequencies. If B moves to carrier 1, it needs another slot unless another separation mechanism applies.</li>
+    <li><strong>Align arrival time.</strong> If B’s relevant propagation path is 60 km longer, its burst would arrive about 200 µs later for the same transmit time. The timing system compensates for that path difference. The remaining uncertainty has to fit within the chosen guard time.</li>
+    <li><strong>Check the next beam.</strong> A second beam may reuse carrier 1 in slot 3. Verify its interference at the receiver and calculate SINR. Beam handover can change both the spectrum assignment and the interfering neighbors.</li>
+    <li><strong>Measure service throughput.</strong> Separate RF performance from scheduling and queueing. High SINR with too few grants can still give poor throughput. Many grants with a poor burst error rate can produce the same user complaint for a different reason.</li>
   </ol>
-  <p>Trace units matter. <strong>dBm</strong> is power referenced to 1 mW. <strong>dBm/Hz</strong> is power density referenced to 1 mW per hertz. The lab uses amplitude in <strong>dB re 1 unit</strong>, computed as 20 log₁₀(amplitude ÷ 1 unit). It models an uncalibrated waveform and does not infer RF power at an antenna connector.</p>
 </section>
 
 <section id="lab" class="section">
-  <h2>09 · Interactive time and FFT lab</h2>
-  <p>Both plots start from the same real samples at 256 samples per second. The top plot shows the raw record and, with Hann selected, the tapered record that enters the FFT. The bottom plot shows one-sided amplitude per bin with window-gain correction. Values below −80 dB are clipped to the display floor.</p>
-  <form id="rf7-form" class="rf7-form">
-    <label>Input signal<select name="signal">
-      <option value="two">Two tones · 16 + 24 Hz</option>
-      <option value="off">Off-grid tone · 17.5 Hz</option>
-      <option value="close">Close tones · 20 + 22 Hz</option>
-      <option value="am">AM · 48 Hz carrier, 8 Hz message</option>
-      <option value="alias">Aliasing · 166 Hz input</option>
-    </select></label>
-    <label>Record length<select name="count">
-      <option value="64">64 samples · 0.25 s</option>
-      <option value="128">128 samples · 0.50 s</option>
-      <option value="256" selected>256 samples · 1.00 s</option>
-    </select></label>
-    <label>Window<select name="window">
-      <option value="rect">Rectangular</option>
-      <option value="hann">Hann</option>
-    </select></label>
-    <label id="phase-label">24 Hz tone phase<select name="phase">
-      <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option>
-    </select></label>
+  <h2>10 · Interactive sharing lab</h2>
+  <p>Each occupied cell represents a 1 ms opportunity. Of that, 0.8 ms carries information at the illustrative active rate of 10 Mb/s. Each cell therefore delivers 8,000 bits and eight slots make an 8 ms frame. The presets illustrate different assignments. They use different quantities of frequency or spatial resources.</p>
+  <form id="rf8-form" class="rf8-form">
+    <label>Schedule
+      <select name="mode">
+        <option value="fdma">FDMA · two dedicated carriers</option>
+        <option value="tdma">TDMA · one shared carrier</option>
+        <option value="mf">MF-TDMA · different carrier/slot grants</option>
+        <option value="reuse">Spatial reuse · same carrier in two beams</option>
+      </select>
+    </label>
+    <label>Receiver C/N (dB)<input name="cn" type="number" value="15" min="-30" max="60" step="any" required></label>
+    <label>Receiver C/I (dB)<input name="ci" type="number" value="15" min="-30" max="60" step="any" required></label>
+    <label>Illustrative SINR target (dB)<input name="target" type="number" value="13" min="-30" max="60" step="any" required></label>
   </form>
-  <output id="rf7-output" class="rf7-result" aria-live="polite"></output>
-  <figure class="rf7-plot">
-    <svg viewBox="0 0 360 142" role="img" aria-labelledby="time-title">
-      <title id="time-title">Sampled waveform versus time</title>
-      <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="34" y="13">Amplitude (units)</text><text x="29" y="29" text-anchor="end">2</text><text x="29" y="68" text-anchor="end">0</text><text x="29" y="107" text-anchor="end">−2</text><text x="34" y="122">0</text><text id="time-end" x="346" y="122" text-anchor="end"></text><text x="190" y="139" text-anchor="middle">Time (seconds)</text></g>
-      <path d="M34 25V103H346 M34 64H346" fill="none" stroke="var(--line)"/>
-      <path id="raw-wave" stroke="var(--blue)" stroke-width="1.7" fill="none"/>
-      <path id="windowed-wave" stroke="var(--orange)" stroke-width="1.7" stroke-dasharray="4 2" fill="none"/>
-    </svg>
-    <figcaption>Solid blue is the raw sample record. Dashed orange appears when the Hann window is applied.</figcaption>
-  </figure>
-  <figure class="rf7-plot">
-    <svg viewBox="0 0 360 154" role="img" aria-labelledby="fft-title">
-      <title id="fft-title">One-sided FFT amplitude by frequency bin</title>
-      <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="40" y="13">Amplitude (dB re 1 unit)</text><text x="34" y="31" text-anchor="end">+6</text><text x="34" y="81" text-anchor="end">−40</text><text x="34" y="125" text-anchor="end">−80</text><text x="40" y="138">0</text><text x="193" y="138" text-anchor="middle">64</text><text x="346" y="138" text-anchor="end">128</text><text x="193" y="152" text-anchor="middle">Frequency (Hz)</text></g>
-      <path d="M40 27V121H346 M40 27H346 M40 77.3H346" fill="none" stroke="var(--line)"/>
-      <path id="fft-bins" stroke="var(--blue)" stroke-width="1.6" fill="none"/>
-    </svg>
-    <figcaption>Each vertical line is an FFT bin. The 0–128 Hz axis stays fixed as you change the record length.</figcaption>
-  </figure>
+  <div class="rf8-table rf8-grid">
+    <table aria-label="Transmission schedule, frequency or beam by time slot">
+      <thead><tr><th scope="col">Time slot</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
+      <tbody id="rf8-grid"></tbody>
+    </table>
+  </div>
+  <output id="rf8-output" class="rf8-result" aria-live="polite"></output>
+  <p>The scheduled rates assume successful delivery of all allocated cells. The separate SINR calculation checks a receiver against a target. It does not infer a packet error rate or automatically adjust the schedule.</p>
   <ol>
-    <li><strong>Phase changes the waveform.</strong> With 256 samples and the rectangular window, switch the 24 Hz phase from 0° to 90°. The time trace changes while the two peak amplitudes stay put.</li>
-    <li><strong>Expose leakage.</strong> Select 17.5 Hz. Compare the rectangular and Hann windows. Watch the bins far from the tone fall with Hann, and compare the width near the peak.</li>
-    <li><strong>Resolve closer tones.</strong> Select the 20 + 22 Hz pair. Compare 64 samples with 256 samples. The longer record gives bins at both 20 and 22 Hz.</li>
-    <li><strong>Identify sidebands and aliasing.</strong> The AM example shows 40, 48 and 56 Hz with a one-second rectangular record. The 166 Hz aliasing example shows 90 Hz even though the input oscillator was 166 Hz.</li>
+    <li>Compare FDMA with TDMA. In the first plan, A and B send together on two frequencies. In the second, they split eight slots on one frequency.</li>
+    <li>Switch to MF-TDMA and follow terminal A across both carrier rows. Its assignments never require simultaneous bursts on both carriers.</li>
+    <li>Switch to spatial reuse. Both beams use F1 in all slots. With C/N and C/I both 15 dB, one receiver’s SINR is about 12 dB. Raise C/I to 25 dB to model better isolation and see whether the margin recovers.</li>
   </ol>
 </section>
 
-<section id="check" class="section rf7-quiz">
-  <h2>10 · Knowledge check</h2>
-  <details><summary>What does a 16 Hz peak mean on the magnitude spectrum?</summary><p>The signal contains a component that completes 16 cycles per second.</p></details>
-  <details><summary>Can two waveforms share the same magnitude spectrum?</summary><p>Yes. Different phase relationships can produce different time traces while keeping the same spectral magnitudes.</p></details>
-  <details><summary>Does adding 16 Hz and 24 Hz create a line at 8 Hz?</summary><p>A linear sum gives two lines at the original frequencies. The amplitude beats at 8 Hz, and a separate detector may produce an 8 Hz output.</p></details>
-  <details><summary>How is an FFT related to the DFT?</summary><p>It is an algorithm for computing the DFT efficiently.</p></details>
-  <details><summary>What bin spacing comes from 128 samples at 256 samples/s?</summary><p>2 Hz. The record duration is 0.5 seconds.</p></details>
-  <details><summary>Why does the 166 Hz tone show up at 90 Hz?</summary><p>The sampling rate is 256 samples/s. The input is above 128 Hz and aliases to the same real samples as a 90 Hz cosine.</p></details>
-  <details><summary>What is the Hann window’s trade-off?</summary><p>Lower distant leakage and a wider main lobe than the rectangular window.</p></details>
-  <details><summary>Does zero-padding give the same resolution as a longer capture?</summary><p>It samples the same finite record’s spectrum at more frequencies. A longer capture supplies new observations.</p></details>
-  <details><summary>Where are the sidebands of a 48 Hz carrier AM-modulated by 8 Hz?</summary><p>40 Hz and 56 Hz.</p></details>
-  <details><summary>What does −240 kHz mean in complex baseband after tuning to 12.000 GHz?</summary><p>The component sits 240 kHz below the tuning reference, at 11.999760 GHz under the stated convention.</p></details>
-  <details><summary>When would you use a spectrogram instead of one FFT?</summary><p>When you need to see how spectral features change over time, such as a LEO signal drifting in frequency.</p></details>
-  <details><summary>How could you distinguish instrument overload from transmitter regrowth?</summary><p>Vary analyzer attenuation while correcting for its gain. If the apparent distortion changes disproportionately, investigate the instrument chain. Then confirm at a suitable reference plane with adequate dynamic range.</p></details>
+<section id="check" class="section rf8-quiz">
+  <h2>11 · Knowledge check</h2>
+  <details><summary>What is the difference between multiplexing and multiple access?</summary><p>Multiplexing combines streams on a shared resource. Multiple access specifies how several transmitters or users share it.</p></details>
+  <details><summary>Can two FDMA users transmit at the same instant?</summary><p>Yes. They use different frequency slices and the receiver separates those slices.</p></details>
+  <details><summary>What timing matters in TDMA?</summary><p>Burst arrival time at the receiving network. Different propagation delays can require different transmit timing advances.</p></details>
+  <details><summary>What two coordinates identify an MF-TDMA burst opportunity?</summary><p>A carrier assignment and a time slot.</p></details>
+  <details><summary>How does a code let a CDMA receiver identify its signal?</summary><p>The receiver correlates the combined chips with the expected spreading sequence.</p></details>
+  <details><summary>Can FDD and TDMA be used together?</summary><p>Yes. FDD separates the directions in frequency, while TDMA assigns time slots to different transmitters in a direction.</p></details>
+  <details><summary>How does OFDMA share a time interval?</summary><p>Different users can be assigned different groups of subcarriers in the same interval.</p></details>
+  <details><summary>What are the four colors in a two-frequency, two-polarization plan?</summary><p>F1/H, F1/V, F2/H and F2/V.</p></details>
+  <details><summary>What happens to SINR when noise and interference have equal power?</summary><p>The denominator is twice the noise power. SINR is about 3 dB below C/N.</p></details>
+  <details><summary>Why can a beam edge have lower throughput even on the same carrier?</summary><p>Wanted power can fall and interfering beams can become stronger relative to it, lowering the viable MODCOD or increasing errors.</p></details>
+  <details><summary>How many useful bits fit in 0.8 ms at 10 Mb/s?</summary><p>8,000 bits before any further framing overhead.</p></details>
+  <details><summary>What should you check when SINR is healthy but throughput is poor?</summary><p>Check grants, airtime, queueing, framing overhead and bottlenecks elsewhere in the service path.</p></details>
 </section>
 
 <section id="sources" class="section">
-  <h2>11 · Reference documents</h2>
+  <h2>12 · Reference documents</h2>
   <ul>
-    <li>DFT and finite observation. <a href="https://sigproc.mit.edu/_static/spring26/lectures/Discrete_Fourier_Transform_1.pdf">MIT 6.3000, Discrete Fourier Transform</a>.</li>
-    <li>Leakage, window choice and spectral measurements. <a href="https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals/analog-fundamentals/understanding-ffts-and-windowing.html">NI, Understanding FFTs and Windowing</a>.</li>
-    <li>Sampling, aliasing and RF/IF digitization. <a href="https://www.analog.com/media/en/training-seminars/tutorials/mt-002.pdf">Analog Devices, MT-002</a>.</li>
+    <li>MF-TDMA burst allocation and return link structure. <a href="https://www.etsi.org/deliver/etsi_en/301500_301599/30154502/01.04.01_60/en_30154502v010401p.pdf">ETSI EN 301 545-2, DVB-RCS2, clauses 7 and 7.5</a>.</li>
+    <li>NR resource elements and resource blocks. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.08.00_60/ts_138211v170800p.pdf">3GPP TS 38.211, clauses 4.4.3–4.4.4</a>.</li>
+    <li>Spot beams and frequency reuse. <a href="https://www.itu.int/dms_pubrec/itu-r/rec/s/R-REC-S.1782-1-201909-I%21%21PDF-E.pdf">ITU-R S.1782-1</a>.</li>
   </ul>
 </section>
-<p>Next in the track is RF-08, <em>Multiplexing and Spectrum Sharing</em>.</p>
+<p>Next in the track is RF-09, <em>From Bits to Electromagnetic Signals</em>.</p>
 <nav class="pagenav" aria-label="Track navigation">
-  <a href="rf-6.html"><span class="dir">← PREVIOUS</span><span class="ttl">Carriers, Channels and Bandwidth</span></a>
+  <span><span class="dir">← PREVIOUS</span> <span class="ttl">RF-07 · Time Domain vs. Frequency Domain</span></span>
   <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
 </nav>
 </main>
-<footer>LEOAF · RF-07 · Time Domain vs. Frequency Domain</footer>
+<footer>LEOAF · RF-08 · Multiplexing and Spectrum Sharing</footer>
 <script>
-  const sampleRate = 256;
-  const form = document.getElementById('rf7-form');
-  const output = document.getElementById('rf7-output');
-  const phaseLabel = document.getElementById('phase-label');
-  const rawWave = document.getElementById('raw-wave');
-  const windowedWave = document.getElementById('windowed-wave');
-  const fftBins = document.getElementById('fft-bins');
-  const timeEnd = document.getElementById('time-end');
-  const tau = 2 * Math.PI;
-
-  function tone(frequency, time, phase = 0) {
-    return Math.cos(tau * frequency * time + phase);
-  }
-
-  function fft(samples) {
-    const real = Float64Array.from(samples);
-    const imag = new Float64Array(samples.length);
-    const count = samples.length;
-    for (let i = 1, reversed = 0; i < count; i++) {
-      let bit = count >> 1;
-      while (reversed & bit) {
-        reversed ^= bit;
-        bit >>= 1;
-      }
-      reversed ^= bit;
-      if (i < reversed) [real[i], real[reversed]] = [real[reversed], real[i]];
-    }
-
-    for (let size = 2; size <= count; size *= 2) {
-      const half = size / 2;
-      for (let j = 0; j < half; j++) {
-        const angle = -tau * j / size;
-        const cosine = Math.cos(angle);
-        const sine = Math.sin(angle);
-        for (let even = j; even < count; even += size) {
-          const odd = even + half;
-          const oddReal = real[odd] * cosine - imag[odd] * sine;
-          const oddImag = real[odd] * sine + imag[odd] * cosine;
-          real[odd] = real[even] - oddReal;
-          imag[odd] = imag[even] - oddImag;
-          real[even] += oddReal;
-          imag[even] += oddImag;
-        }
-      }
-    }
-    return { real, imag };
-  }
-
-  function spectrum(samples, weightSum) {
-    const { real, imag } = fft(samples);
-    const half = samples.length / 2;
-    return Array.from({ length: half + 1 }, (_, bin) => {
-      const factor = bin === 0 || bin === half ? 1 : 2;
-      return factor * Math.hypot(real[bin], imag[bin]) / weightSum;
-    });
-  }
-
-  function timePath(samples) {
-    return samples.map((value, i) => {
-      const x = 34 + 312 * i / samples.length;
-      const y = 64 - 19.5 * value;
-      return (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
-    }).join('');
-  }
+  const form = document.getElementById('rf8-form');
+  const grid = document.getElementById('rf8-grid');
+  const output = document.getElementById('rf8-output');
+  const schedules = {
+    fdma: [['F1', 'AAAAAAAA'], ['F2', 'BBBBBBBB']],
+    tdma: [['F1', 'AAAABBBB'], ['F2', '--------']],
+    mf: [['F1', 'AAB-AB-A'], ['F2', 'B-AB-ABB']],
+    reuse: [['F1 · Beam 1', 'AAAAAAAA'], ['F1 · Beam 2', 'BBBBBBBB']]
+  };
+  const labels = { A: 'Aircraft A', B: 'Aircraft B', '-': 'Unused' };
 
   function update() {
-    const read = name => form.elements.namedItem(name).value;
-    const mode = read('signal');
-    const count = Number(read('count'));
-    const hann = read('window') === 'hann';
-    const phase = Number(read('phase')) * Math.PI / 180;
-    phaseLabel.style.display = mode === 'two' ? '' : 'none';
-    const generators = {
-      two: t => tone(16, t) + tone(24, t, phase),
-      off: t => tone(17.5, t),
-      close: t => tone(20, t) + 0.65 * tone(22, t),
-      am: t => (1 + 0.6 * tone(8, t)) * tone(48, t),
-      alias: t => tone(166, t)
-    };
-    const source = Array.from({ length: count }, (_, i) => generators[mode](i / sampleRate));
-    const weights = source.map((_, i) => hann ? 0.5 - 0.5 * Math.cos(tau * i / count) : 1);
-    const weighted = source.map((value, i) => value * weights[i]);
-    const levels = spectrum(weighted, weights.reduce((sum, weight) => sum + weight, 0));
-    const spacing = sampleRate / count;
+    const field = name => form.elements.namedItem(name);
+    const schedule = schedules[field('mode').value];
+    const totals = { A: 0, B: 0 };
+    const rows = schedule.map(([label, slots]) => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading);
 
-    rawWave.setAttribute('d', timePath(source));
-    windowedWave.setAttribute('d', hann ? timePath(weighted) : '');
-    timeEnd.textContent = (count / sampleRate).toFixed(2);
-    const stems = levels.map((amplitude, i) => {
-      const x = (40 + 306 * i / (levels.length - 1)).toFixed(2);
-      const db = Math.max(-80, Math.min(6, 20 * Math.log10(amplitude)));
-      const y = (121 - 94 * (db + 80) / 86).toFixed(2);
-      return 'M' + x + ' 121V' + y;
+      for (const slot of slots) {
+        const cell = document.createElement('td');
+        cell.textContent = slot === '-' ? '—' : slot;
+        cell.setAttribute('aria-label', labels[slot]);
+        if (slot !== '-') {
+          totals[slot] += 1;
+          cell.className = 'user-' + slot.toLowerCase();
+        }
+        row.append(cell);
+      }
+      return row;
     });
-    fftBins.setAttribute('d', stems.join(''));
+    grid.replaceChildren(...rows);
 
-    const peaks = levels.map((amplitude, i) => ({ amplitude, i }))
-      .filter(({ amplitude, i }) => amplitude > 0.001 &&
-        amplitude > (levels[i - 1] ?? -1) && amplitude >= (levels[i + 1] ?? -1))
-      .sort((a, b) => b.amplitude - a.amplitude)
-      .slice(0, 3)
-      .sort((a, b) => a.i - b.i);
-    const labels = peaks.map(({ amplitude, i }) => {
-      const db = 20 * Math.log10(amplitude);
-      const rounded = Math.abs(db) < 0.05 ? '0.0' : db.toFixed(1);
-      return (i * spacing) + ' Hz (' + rounded + ' dB)';
-    });
-    output.textContent = 'Bin spacing ' + spacing + ' Hz · Nyquist frequency 128 Hz\n' +
-      'Strongest local peak bins: ' + (labels.join(', ') || 'none above −60 dB') +
-      (mode === 'alias' ? '\n166 Hz input folds to 90 Hz with this sample rate.' : '');
+    const dataSecondsPerSlot = 0.0008;
+    const activeMbps = 10;
+    const frameSeconds = 0.008;
+    const rate = slots => (slots * dataSecondsPerSlot * activeMbps / frameSeconds).toFixed(1);
+    const throughput = 'Scheduled rate: A ' + rate(totals.A) + ' Mb/s · B ' + rate(totals.B) +
+      ' Mb/s · Total ' + rate(totals.A + totals.B) + ' Mb/s';
+    if (!form.matches(':valid')) {
+      output.textContent = throughput + '\nEnter valid receiver values to calculate SINR.';
+      return;
+    }
+    const cn = field('cn').valueAsNumber;
+    const ci = field('ci').valueAsNumber;
+    const target = field('target').valueAsNumber;
+    const sinr = -10 * Math.log10(10 ** (-cn / 10) + 10 ** (-ci / 10));
+    const margin = sinr - target;
+    output.textContent = throughput + '\nReceiver SINR ' + sinr.toFixed(2) + ' dB · Margin ' +
+      (margin > 0 ? '+' : '') + margin.toFixed(2) + ' dB';
   }
 
-  form.addEventListener('change', update);
+  form.addEventListener('input', update);
   form.addEventListener('submit', event => event.preventDefault());
   update();
 
   const progress = document.getElementById('readingProgress');
   function updateProgress() {
-    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    const fraction = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
     progress.style.width = 100 * fraction + '%';
   }
   window.addEventListener('scroll', updateProgress, { passive: true });
