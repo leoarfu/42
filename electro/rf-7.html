@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-07 — Time Domain vs. Frequency Domain · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf7-table { overflow-x:auto; margin:1rem 0; }
+.rf7-table table { width:100%; border-collapse:collapse; }
+.rf7-table th,.rf7-table td { text-align:left; vertical-align:top; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
+.rf7-table th,.rf7-quiz summary { font-family:var(--sans); }
+.rf7-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf7-quiz summary { cursor:pointer; }
+.rf7-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf7-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf7-form select { width:100%; background:var(--white); color:var(--ink); padding:.45rem; border:1px solid var(--line); font:inherit; }
+.rf7-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf7-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf7-plot { margin:1rem 0; }
+.rf7-plot svg { width:100%; height:auto; display:block; }
+.rf7-plot figcaption { color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 07 OF 24</span>
+  <span>PART 02 — SPECTRUM, FREQUENCIES AND CHANNELIZATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-07 · Signal analysis</div>
+  <h1>Time Domain vs. Frequency Domain</h1>
+  <p class="lesson-intro">The same antenna voltage can look like a complicated wiggle on an oscilloscope and two clear peaks on a spectrum analyzer. Start with one sine wave, combine two waves, then build up to Fourier analysis, sampling, sidebands, and RF troubleshooting.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#views">01 — Two views of one signal</a>
+  <a href="#sum">02 — Superposition and beating</a>
+  <a href="#fourier">03 — Fourier transform, DFT and FFT</a>
+  <a href="#sampling">04 — Sampling, bins and aliasing</a>
+  <a href="#windowing">05 — Windows, leakage and resolution</a>
+  <a href="#sidebands">06 — Sidebands, harmonics and spurs</a>
+  <a href="#filters">07 — Filters, mixing and I/Q</a>
+  <a href="#bench">08 — Spectrum analyzer and SATCOM bench</a>
+  <a href="#lab">09 — Interactive time and FFT lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="views" class="section">
+  <h2>01 · Two views of one signal</h2>
+  <p>Connect an antenna to a receiver. At the receiver input, the voltage changes with time. Plot that voltage against time and you have a <strong>time-domain waveform</strong>. Each point answers, “What voltage did I have at this instant?” An oscilloscope is an instrument designed to show this kind of trace.</p>
+  <p>Now ask a different question. “How much of this waveform oscillates at each frequency?” A <strong>frequency-domain representation</strong> answers that question. A spectrum analyzer normally shows a magnitude or power trace versus frequency. A mathematical transform can also keep each component’s <strong>phase</strong>, its position in the cycle relative to the chosen time reference.</p>
+  <div class="rf7-table"><table>
+    <thead><tr><th scope="col">View</th><th scope="col">Horizontal axis</th><th scope="col">Typical reading</th></tr></thead>
+    <tbody>
+      <tr><td>Time waveform</td><td>Time (s, ms, µs)</td><td>Voltage, burst timing, clipping, oscillation period</td></tr>
+      <tr><td>Spectrum</td><td>Frequency (Hz, MHz, GHz)</td><td>Amplitude, power, or power density versus frequency</td></tr>
+      <tr><td>Spectrogram</td><td>Time, with frequency on the vertical axis</td><td>Color shows how spectral strength changes over successive time windows.</td></tr>
+    </tbody>
+  </table></div>
+  <p>For a 16 Hz sine wave, each cycle lasts 1 ÷ 16 s = 62.5 ms. The time trace repeats every 62.5 ms. The ideal one-sided magnitude spectrum has one line at 16 Hz. Shift the sine wave by a quarter cycle and the 16 Hz magnitude remains the same. Its phase changes by 90°. Magnitude alone therefore cannot recover the original time waveform. The lab below lets you see this directly with a two-tone signal.</p>
+</section>
+
+<section id="sum" class="section">
+  <h2>02 · Superposition and beating</h2>
+  <p>Imagine two transmitters sending into the same space. At a receiving antenna, their electric fields add. For each instant, add their contributions to the measured voltage, including their signs. This addition is called <strong>superposition</strong>. A complicated-looking trace can be the sum of a few simple waves.</p>
+  <p class="rf7-formula">x(t) = cos(2π × 16t) + cos(2π × 24t) = 2 cos(2π × 4t) cos(2π × 20t)</p>
+  <p>The sum looks like a fast oscillation whose amplitude grows and shrinks. The signed envelope in this identity oscillates at 4 Hz. The visible envelope magnitude reaches a maximum eight times per second because positive and negative envelope peaks both produce large swings. This is called <strong>beating</strong>. The actual spectrum of the sum has peaks at 16 Hz and 24 Hz. A linear sum by itself does not create new components at 4, 8 or 20 Hz. An envelope detector can produce a difference-frequency output because detection is a separate operation.</p>
+  <p>On a satellite link, two adjacent carriers can be present at the same instant at the antenna. The receiver can use a filter or a digital channelizer to extract one slice of that combined signal. It need not wait for one carrier to finish before the other arrives.</p>
+</section>
+
+<section id="fourier" class="section">
+  <h2>03 · Fourier transform, DFT and FFT</h2>
+  <h3>How the receiver recognizes a frequency</h3>
+  <p>Take a short record of the input and compare it with a trial cosine. If their peaks and troughs line up repeatedly, multiplying the two traces and adding the products gives a large result. Compare with a trial sine as well. This second comparison picks up a tone whose phase puts it a quarter cycle from the first trial. The two numbers taken together give a complex coefficient, with a magnitude and an angle.</p>
+  <p>Repeat the comparison at different trial frequencies. A <strong>Fourier transform</strong> is the mathematical tool for describing a signal in terms of those frequency components. A <strong>discrete Fourier transform</strong> (DFT) does this for a finite sequence of samples and evaluates a finite set of frequencies. Each tested frequency position is called a <strong>bin</strong>.</p>
+  <p class="rf7-formula">X[k] = Σₙ x[n] e^(−j2πkn/N), for n = 0 … N−1</p>
+  <p>Here <em>x[n]</em> is sample number <em>n</em>, <em>N</em> is how many samples are in the record, <em>k</em> is the output bin, and <em>j</em> is the imaginary unit. The complex exponential packages the cosine and sine comparisons into one operation. An <strong>FFT</strong>, or fast Fourier transform, is an efficient algorithm for computing the DFT. The inverse DFT converts all the complex bins back into the original sample record, including its timing and phase relationships. <a href="#sources">Fourier analysis reference</a>.</p>
+  <div class="callout"><p>One FFT bin is a mathematical measurement over the whole selected time record. A channel can extend over many bins. A bin also need not correspond to a physical transmitter or an OFDM subcarrier.</p></div>
+</section>
+
+<section id="sampling" class="section">
+  <h2>04 · Sampling, bins and aliasing</h2>
+  <p>An analog-to-digital converter samples the voltage at known times. At a sampling rate of 256 samples per second, the sample spacing is 1 ÷ 256 seconds. Capture 256 samples and the DFT record length is 1 second. Capture 64 samples at the same rate and the record length is ¼ second.</p>
+  <p class="rf7-formula">Record duration T = N / fₛ<br>DFT bin spacing Δf = fₛ / N = 1 / T</p>
+  <div class="rf7-table"><table>
+    <thead><tr><th scope="col">Samples at 256 samples/s</th><th scope="col">Duration</th><th scope="col">Bin spacing</th></tr></thead>
+    <tbody><tr><td>64</td><td>0.25 s</td><td>4 Hz</td></tr><tr><td>128</td><td>0.50 s</td><td>2 Hz</td></tr><tr><td>256</td><td>1.00 s</td><td>1 Hz</td></tr></tbody>
+  </table></div>
+  <p>For real samples, the two-sided DFT has mirror magnitudes at positive and negative frequencies. The lab displays one side, from DC (0 Hz) to the <strong>Nyquist frequency</strong>, half the sample rate. Complex I/Q samples can distinguish the positive and negative offsets around a tuned center, as discussed below.</p>
+  <p><strong>Aliasing</strong> occurs when different input frequencies produce indistinguishable samples. At 256 samples/s, a 166 Hz cosine sampled at times <em>n</em>/256 has the same values as a 90 Hz cosine with zero initial phase. The inputs differ in continuous time, but 166 and −90 differ by exactly the sample rate, and cosine is even. The lab therefore displays the 166 Hz tone at 90 Hz. An analog <strong>anti-alias filter</strong> attenuates unwanted energy before the converter. Once a tone has aliased onto a wanted frequency, digital filtering alone cannot separate the two by their original frequencies. <a href="#sources">Sampling reference</a>.</p>
+</section>
+
+<section id="windowing" class="section">
+  <h2>05 · Windows, leakage and resolution</h2>
+  <p>An FFT works on a finite record. If the record contains a whole number of cycles of an ideal isolated tone, its frequency lands on a bin center and a rectangular window concentrates it in that bin on the one-sided display. If the tone falls between bins, the record’s edges no longer match the repeated pattern implied by the DFT. The result is <strong>spectral leakage</strong>, with energy distributed across multiple bins.</p>
+  <p>A <strong>rectangular window</strong> keeps all samples at full weight. A <strong>Hann window</strong> tapers the ends of the record, reducing distant leakage while widening the main peak. The window changes the measurement, so comparing amplitudes requires accounting for its gain. Even with that correction, an off-bin sinusoid can have a lower peak-bin estimate, called <strong>scalloping loss</strong>.</p>
+  <p><strong>Bin spacing</strong> describes where the DFT evaluates the spectrum. <strong>Resolution</strong> also depends on the record length, window shape, signal strength and noise. A longer observation can separate closer tones if conditions stay stable. Zero-padding adds zeros before computing a longer FFT and draws a denser frequency grid. It does not collect more signal or make two unresolved peaks distinguishable. <a href="#sources">FFT windowing reference</a>.</p>
+  <p>In LEO, a longer record is useful until the signal’s frequency changes enough during that record to smear its peak. A spectrogram computed from successive short FFTs can show that motion as a drifting line. The time and frequency detail you can see depend on how long each analysis window is.</p>
+</section>
+
+<section id="sidebands" class="section">
+  <h2>06 · Sidebands, harmonics and spurs</h2>
+  <p>Multiplication is different from addition. Multiply a carrier by a changing envelope and the envelope’s frequency components are translated around the carrier. For sinusoidal amplitude modulation with carrier frequency <em>f</em>₀, message frequency <em>f</em>ₘ and modulation index <em>m</em>, the envelope is 1 + <em>m</em> cos(2π<em>f</em>ₘ<em>t</em>). The product has a carrier and two <strong>sidebands</strong>, one at <em>f</em>₀ − <em>f</em>ₘ and one at <em>f</em>₀ + <em>f</em>ₘ.</p>
+  <div class="rf7-table"><table>
+    <thead><tr><th scope="col">Signal or effect</th><th scope="col">Example</th><th scope="col">Frequency result</th></tr></thead>
+    <tbody>
+      <tr><td>Linear sum</td><td>Add 16 Hz and 24 Hz</td><td>16 and 24 Hz</td></tr>
+      <tr><td>Amplitude modulation</td><td>48 Hz carrier, 8 Hz message, m = 0.6</td><td>48 Hz carrier and sidebands at 40 and 56 Hz, each 0.3 times the carrier amplitude</td></tr>
+      <tr><td>Harmonic distortion</td><td>A nonlinear stage acts on a 16 Hz tone</td><td>May create integer multiples, such as 32 and 48 Hz, depending on the nonlinearity</td></tr>
+      <tr><td>Intermodulation</td><td>16 and 24 Hz through a cubic nonlinearity</td><td>Products include 2 × 24 − 16 = 32 Hz and 2 × 16 − 24 = 8 Hz</td></tr>
+    </tbody>
+  </table></div>
+  <p>A broad digitally modulated carrier produces a spectrum shaped by its pulses, symbol rate and filters, as RF-06 showed. A <strong>spur</strong> is a discrete unwanted tone. Harmonics and intermodulation products are examples of possible spurs. A nonlinear power amplifier can also cause <strong>spectral regrowth</strong>, spreading energy into adjacent channels. Check whether a line changes with the transmitter’s drive level, tone spacing, or local oscillator before naming its cause.</p>
+</section>
+
+<section id="filters" class="section">
+  <h2>07 · Filters, mixing and I/Q</h2>
+  <p>A <strong>filter</strong> changes the amplitude and phase of frequency components according to its response. A band-pass filter passes a range and attenuates frequencies outside it. In the frequency domain, a linear time-invariant filter multiplies the input spectrum by that response. In the time domain, the equivalent operation is convolution, which sums shifted copies of the filter’s response to a short impulse, weighted by the input.</p>
+  <p>A receiver often <strong>mixes</strong> the RF signal with a local oscillator, producing sum and difference frequencies. It selects the desired output using a filter. Tuning an ideal receiver to 12.000 GHz puts a component arriving at 12.000240 GHz at +240 kHz in complex baseband. A component at 11.999760 GHz lands at −240 kHz. A simple real mixer can map both offsets onto the same unsigned difference frequency unless another stage rejects the unwanted image.</p>
+  <p>Two oscillator references separated by 90° let the receiver form <strong>I</strong> (in-phase) and <strong>Q</strong> (quadrature) samples. With a consistent sign convention, the pair distinguishes whether the baseband vector rotates forward or backward. A constellation dot is an I/Q value at a symbol decision time. An FFT bin also has a complex I/Q-like coefficient, but describes a trial frequency over an analysis interval. An OFDM receiver deliberately chooses its symbol interval and FFT grid so those coefficients correspond to the transmitted subcarriers after synchronization.</p>
+</section>
+
+<section id="bench" class="section">
+  <h2>08 · Spectrum analyzer and SATCOM bench</h2>
+  <p>You are testing a Ku downlink centered at 12.000 GHz. The receiver reports a frequency error. The spectrum shows one shoulder larger than the other. The time trace occasionally hits a ceiling. Those observations point to different tests.</p>
+  <ol>
+    <li><strong>Check the frequency reference.</strong> Verify the local oscillator, downconverter offset and instrument reference. A baseband shift of +240 kHz can correspond to a +240 kHz RF error with the stated tuning convention. At 12 GHz, an illustrative radial speed of 6 km/s gives a one-way Doppler magnitude of about 240 kHz before compensation.</li>
+    <li><strong>Look for drift over time.</strong> Use successive FFTs or a spectrogram to see whether the whole signal moves together. Compare with predicted Doppler and the receiver’s residual offset estimate.</li>
+    <li><strong>Check clipping in the time trace.</strong> Compare with the converter range and vary input attenuation. If the observed skirt changes substantially with attenuation, the measurement chain could be generating it.</li>
+    <li><strong>Choose what the display should measure.</strong> An analyzer’s resolution bandwidth controls how it resolves nearby components. Use the specified detector, bandwidth and averaging for a mask measurement. A single FFT peak readout, channel-integrated power and power spectral density answer different questions.</li>
+  </ol>
+  <p>Trace units matter. <strong>dBm</strong> is power referenced to 1 mW. <strong>dBm/Hz</strong> is power density referenced to 1 mW per hertz. The lab uses amplitude in <strong>dB re 1 unit</strong>, computed as 20 log₁₀(amplitude ÷ 1 unit). It models an uncalibrated waveform and does not infer RF power at an antenna connector.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive time and FFT lab</h2>
+  <p>Both plots start from the same real samples at 256 samples per second. The top plot shows the raw record and, with Hann selected, the tapered record that enters the FFT. The bottom plot shows one-sided amplitude per bin with window-gain correction. Values below −80 dB are clipped to the display floor.</p>
+  <form id="rf7-form" class="rf7-form">
+    <label>Input signal<select name="signal">
+      <option value="two">Two tones · 16 + 24 Hz</option>
+      <option value="off">Off-grid tone · 17.5 Hz</option>
+      <option value="close">Close tones · 20 + 22 Hz</option>
+      <option value="am">AM · 48 Hz carrier, 8 Hz message</option>
+      <option value="alias">Aliasing · 166 Hz input</option>
+    </select></label>
+    <label>Record length<select name="count">
+      <option value="64">64 samples · 0.25 s</option>
+      <option value="128">128 samples · 0.50 s</option>
+      <option value="256" selected>256 samples · 1.00 s</option>
+    </select></label>
+    <label>Window<select name="window">
+      <option value="rect">Rectangular</option>
+      <option value="hann">Hann</option>
+    </select></label>
+    <label id="phase-label">24 Hz tone phase<select name="phase">
+      <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option>
+    </select></label>
+  </form>
+  <output id="rf7-output" class="rf7-result" aria-live="polite"></output>
+  <figure class="rf7-plot">
+    <svg viewBox="0 0 360 142" role="img" aria-labelledby="time-title">
+      <title id="time-title">Sampled waveform versus time</title>
+      <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="34" y="13">Amplitude (units)</text><text x="29" y="29" text-anchor="end">2</text><text x="29" y="68" text-anchor="end">0</text><text x="29" y="107" text-anchor="end">−2</text><text x="34" y="122">0</text><text id="time-end" x="346" y="122" text-anchor="end"></text><text x="190" y="139" text-anchor="middle">Time (seconds)</text></g>
+      <path d="M34 25V103H346 M34 64H346" fill="none" stroke="var(--line)"/>
+      <path id="raw-wave" stroke="var(--blue)" stroke-width="1.7" fill="none"/>
+      <path id="windowed-wave" stroke="var(--orange)" stroke-width="1.7" stroke-dasharray="4 2" fill="none"/>
+    </svg>
+    <figcaption>Solid blue is the raw sample record. Dashed orange appears when the Hann window is applied.</figcaption>
+  </figure>
+  <figure class="rf7-plot">
+    <svg viewBox="0 0 360 154" role="img" aria-labelledby="fft-title">
+      <title id="fft-title">One-sided FFT amplitude by frequency bin</title>
+      <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="40" y="13">Amplitude (dB re 1 unit)</text><text x="34" y="31" text-anchor="end">+6</text><text x="34" y="81" text-anchor="end">−40</text><text x="34" y="125" text-anchor="end">−80</text><text x="40" y="138">0</text><text x="193" y="138" text-anchor="middle">64</text><text x="346" y="138" text-anchor="end">128</text><text x="193" y="152" text-anchor="middle">Frequency (Hz)</text></g>
+      <path d="M40 27V121H346 M40 27H346 M40 77.3H346" fill="none" stroke="var(--line)"/>
+      <path id="fft-bins" stroke="var(--blue)" stroke-width="1.6" fill="none"/>
+    </svg>
+    <figcaption>Each vertical line is an FFT bin. The 0–128 Hz axis stays fixed as you change the record length.</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Phase changes the waveform.</strong> With 256 samples and the rectangular window, switch the 24 Hz phase from 0° to 90°. The time trace changes while the two peak amplitudes stay put.</li>
+    <li><strong>Expose leakage.</strong> Select 17.5 Hz. Compare the rectangular and Hann windows. Watch the bins far from the tone fall with Hann, and compare the width near the peak.</li>
+    <li><strong>Resolve closer tones.</strong> Select the 20 + 22 Hz pair. Compare 64 samples with 256 samples. The longer record gives bins at both 20 and 22 Hz.</li>
+    <li><strong>Identify sidebands and aliasing.</strong> The AM example shows 40, 48 and 56 Hz with a one-second rectangular record. The 166 Hz aliasing example shows 90 Hz even though the input oscillator was 166 Hz.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf7-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What does a 16 Hz peak mean on the magnitude spectrum?</summary><p>The signal contains a component that completes 16 cycles per second.</p></details>
+  <details><summary>Can two waveforms share the same magnitude spectrum?</summary><p>Yes. Different phase relationships can produce different time traces while keeping the same spectral magnitudes.</p></details>
+  <details><summary>Does adding 16 Hz and 24 Hz create a line at 8 Hz?</summary><p>A linear sum gives two lines at the original frequencies. The amplitude beats at 8 Hz, and a separate detector may produce an 8 Hz output.</p></details>
+  <details><summary>How is an FFT related to the DFT?</summary><p>It is an algorithm for computing the DFT efficiently.</p></details>
+  <details><summary>What bin spacing comes from 128 samples at 256 samples/s?</summary><p>2 Hz. The record duration is 0.5 seconds.</p></details>
+  <details><summary>Why does the 166 Hz tone show up at 90 Hz?</summary><p>The sampling rate is 256 samples/s. The input is above 128 Hz and aliases to the same real samples as a 90 Hz cosine.</p></details>
+  <details><summary>What is the Hann window’s trade-off?</summary><p>Lower distant leakage and a wider main lobe than the rectangular window.</p></details>
+  <details><summary>Does zero-padding give the same resolution as a longer capture?</summary><p>It samples the same finite record’s spectrum at more frequencies. A longer capture supplies new observations.</p></details>
+  <details><summary>Where are the sidebands of a 48 Hz carrier AM-modulated by 8 Hz?</summary><p>40 Hz and 56 Hz.</p></details>
+  <details><summary>What does −240 kHz mean in complex baseband after tuning to 12.000 GHz?</summary><p>The component sits 240 kHz below the tuning reference, at 11.999760 GHz under the stated convention.</p></details>
+  <details><summary>When would you use a spectrogram instead of one FFT?</summary><p>When you need to see how spectral features change over time, such as a LEO signal drifting in frequency.</p></details>
+  <details><summary>How could you distinguish instrument overload from transmitter regrowth?</summary><p>Vary analyzer attenuation while correcting for its gain. If the apparent distortion changes disproportionately, investigate the instrument chain. Then confirm at a suitable reference plane with adequate dynamic range.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>DFT and finite observation. <a href="https://sigproc.mit.edu/_static/spring26/lectures/Discrete_Fourier_Transform_1.pdf">MIT 6.3000, Discrete Fourier Transform</a>.</li>
+    <li>Leakage, window choice and spectral measurements. <a href="https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals/analog-fundamentals/understanding-ffts-and-windowing.html">NI, Understanding FFTs and Windowing</a>.</li>
+    <li>Sampling, aliasing and RF/IF digitization. <a href="https://www.analog.com/media/en/training-seminars/tutorials/mt-002.pdf">Analog Devices, MT-002</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-08, <em>Multiplexing and Spectrum Sharing</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-6.html"><span class="dir">← PREVIOUS</span><span class="ttl">Carriers, Channels and Bandwidth</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-07 · Time Domain vs. Frequency Domain</footer>
+<script>
+  const sampleRate = 256;
+  const form = document.getElementById('rf7-form');
+  const output = document.getElementById('rf7-output');
+  const phaseLabel = document.getElementById('phase-label');
+  const rawWave = document.getElementById('raw-wave');
+  const windowedWave = document.getElementById('windowed-wave');
+  const fftBins = document.getElementById('fft-bins');
+  const timeEnd = document.getElementById('time-end');
+  const tau = 2 * Math.PI;
+
+  function tone(frequency, time, phase = 0) {
+    return Math.cos(tau * frequency * time + phase);
+  }
+
+  function fft(samples) {
+    const real = Float64Array.from(samples);
+    const imag = new Float64Array(samples.length);
+    const count = samples.length;
+    for (let i = 1, reversed = 0; i < count; i++) {
+      let bit = count >> 1;
+      while (reversed & bit) {
+        reversed ^= bit;
+        bit >>= 1;
+      }
+      reversed ^= bit;
+      if (i < reversed) [real[i], real[reversed]] = [real[reversed], real[i]];
+    }
+
+    for (let size = 2; size <= count; size *= 2) {
+      const half = size / 2;
+      for (let j = 0; j < half; j++) {
+        const angle = -tau * j / size;
+        const cosine = Math.cos(angle);
+        const sine = Math.sin(angle);
+        for (let even = j; even < count; even += size) {
+          const odd = even + half;
+          const oddReal = real[odd] * cosine - imag[odd] * sine;
+          const oddImag = real[odd] * sine + imag[odd] * cosine;
+          real[odd] = real[even] - oddReal;
+          imag[odd] = imag[even] - oddImag;
+          real[even] += oddReal;
+          imag[even] += oddImag;
+        }
+      }
+    }
+    return { real, imag };
+  }
+
+  function spectrum(samples, weightSum) {
+    const { real, imag } = fft(samples);
+    const half = samples.length / 2;
+    return Array.from({ length: half + 1 }, (_, bin) => {
+      const factor = bin === 0 || bin === half ? 1 : 2;
+      return factor * Math.hypot(real[bin], imag[bin]) / weightSum;
+    });
+  }
+
+  function timePath(samples) {
+    return samples.map((value, i) => {
+      const x = 34 + 312 * i / samples.length;
+      const y = 64 - 19.5 * value;
+      return (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }).join('');
+  }
+
+  function update() {
+    const read = name => form.elements.namedItem(name).value;
+    const mode = read('signal');
+    const count = Number(read('count'));
+    const hann = read('window') === 'hann';
+    const phase = Number(read('phase')) * Math.PI / 180;
+    phaseLabel.style.display = mode === 'two' ? '' : 'none';
+    const generators = {
+      two: t => tone(16, t) + tone(24, t, phase),
+      off: t => tone(17.5, t),
+      close: t => tone(20, t) + 0.65 * tone(22, t),
+      am: t => (1 + 0.6 * tone(8, t)) * tone(48, t),
+      alias: t => tone(166, t)
+    };
+    const source = Array.from({ length: count }, (_, i) => generators[mode](i / sampleRate));
+    const weights = source.map((_, i) => hann ? 0.5 - 0.5 * Math.cos(tau * i / count) : 1);
+    const weighted = source.map((value, i) => value * weights[i]);
+    const levels = spectrum(weighted, weights.reduce((sum, weight) => sum + weight, 0));
+    const spacing = sampleRate / count;
+
+    rawWave.setAttribute('d', timePath(source));
+    windowedWave.setAttribute('d', hann ? timePath(weighted) : '');
+    timeEnd.textContent = (count / sampleRate).toFixed(2);
+    const stems = levels.map((amplitude, i) => {
+      const x = (40 + 306 * i / (levels.length - 1)).toFixed(2);
+      const db = Math.max(-80, Math.min(6, 20 * Math.log10(amplitude)));
+      const y = (121 - 94 * (db + 80) / 86).toFixed(2);
+      return 'M' + x + ' 121V' + y;
+    });
+    fftBins.setAttribute('d', stems.join(''));
+
+    const peaks = levels.map((amplitude, i) => ({ amplitude, i }))
+      .filter(({ amplitude, i }) => amplitude > 0.001 &&
+        amplitude > (levels[i - 1] ?? -1) && amplitude >= (levels[i + 1] ?? -1))
+      .sort((a, b) => b.amplitude - a.amplitude)
+      .slice(0, 3)
+      .sort((a, b) => a.i - b.i);
+    const labels = peaks.map(({ amplitude, i }) => {
+      const db = 20 * Math.log10(amplitude);
+      const rounded = Math.abs(db) < 0.05 ? '0.0' : db.toFixed(1);
+      return (i * spacing) + ' Hz (' + rounded + ' dB)';
+    });
+    output.textContent = 'Bin spacing ' + spacing + ' Hz · Nyquist frequency 128 Hz\n' +
+      'Strongest local peak bins: ' + (labels.join(', ') || 'none above −60 dB') +
+      (mode === 'alias' ? '\n166 Hz input folds to 90 Hz with this sample rate.' : '');
+  }
+
+  form.addEventListener('change', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+
+  const progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+    progress.style.width = 100 * fraction + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
