@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-06 — Carriers, Channels and Bandwidth · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf6-table { overflow-x:auto; margin:1rem 0; }
+.rf6-table table { width:100%; border-collapse:collapse; }
+.rf6-table th,.rf6-table td { text-align:left; vertical-align:top; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
+.rf6-table th,.rf6-quiz summary { font-family:var(--sans); }
+.rf6-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf6-quiz summary { cursor:pointer; }
+.rf6-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf6-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf6-form input { width:100%; background:var(--white); color:var(--ink); padding:.45rem; border:1px solid var(--line); font:inherit; }
+.rf6-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf6-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf6-figure { margin:1rem 0; }
+.rf6-figure svg { width:100%; display:block; height:auto; }
+.rf6-figure figcaption { color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 06 OF 24</span>
+  <span>PART 02 — SPECTRUM, FREQUENCIES AND CHANNELIZATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-06 · Spectrum engineering</div>
+  <h1>Carriers, Channels and Bandwidth</h1>
+  <p class="lesson-intro">An aircraft modem transmits at 14.250 GHz in a 40 MHz channel. Where does the 40 MHz come from? What does it look like on a spectrum analyzer? How close can the next modem transmit? Start with a single sine wave, then build a frequency plan and test it in the lab.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#carrier">01 — From a sine wave to a carrier</a>
+  <a href="#bandwidth">02 — Five meanings of bandwidth</a>
+  <a href="#edges">03 — Centers, edges and frequency offsets</a>
+  <a href="#symbols">04 — Symbol rate, roll-off and MODCOD</a>
+  <a href="#adjacent">05 — Adjacent channels, guard bands and masks</a>
+  <a href="#bonding">06 — Channel numbering, bonding and aggregation</a>
+  <a href="#ofdm">07 — OFDM subcarriers inside a channel</a>
+  <a href="#measurement">08 — What the analyzer and modem measure</a>
+  <a href="#case">09 — Worked aircraft SATCOM case</a>
+  <a href="#lab">10 — Interactive channel-planning lab</a>
+  <a href="#check">11 — Knowledge check</a>
+  <a href="#sources">12 — Reference documents</a>
+</nav>
+
+<section id="carrier" class="section">
+  <h2>01 · From a sine wave to a carrier</h2>
+  <p>A pure sine wave at 14.250 GHz repeats 14.250 billion times per second. A time plot shows that fast oscillation. A frequency plot shows where its power is concentrated. An ideal sine wave that continues forever has one spectral line. A real instrument shows a finite-width trace because its observation and filters have finite resolution.</p>
+  <p>To send data, the modem changes the wave. In QPSK it chooses among four phases. In APSK it can also choose among amplitudes. A <strong>symbol</strong> is one of those choices, made at a defined interval. Those changes make the transmitted signal contain frequencies around the carrier center. In a suppressed-carrier modulation, a prominent spectral line at the center may be absent. The center still tells the receiver where to tune.</p>
+  <p>Imagine multiplying a 14.250 GHz cosine by a 1 MHz cosine. The product contains components 1 MHz below and 1 MHz above the center, at 14.249 and 14.251 GHz. The two components add to produce a single time waveform at the antenna. A digital modulator uses more complicated amplitude and phase changes, so its spectrum spreads over a range instead of consisting of that simple pair.</p>
+  <div class="callout"><p>In space the fields from all the spectral components add. At a fixed point, an antenna sees one combined field varying over time. Frequency plots represent how that waveform is composed. A channel is a slice that engineers define on the frequency axis.</p></div>
+</section>
+
+<section id="bandwidth" class="section">
+  <h2>02 · Five meanings of bandwidth</h2>
+  <div class="rf6-table"><table>
+    <thead><tr><th scope="col">Which bandwidth?</th><th scope="col">What it measures</th><th scope="col">Where it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Operating block</td><td>Width of the spectrum interval assigned or considered in a plan</td><td>Several carriers may fit inside a 500 MHz block.</td></tr>
+      <tr><td>Nominal channel bandwidth</td><td>Width of one channel in the system’s frequency plan</td><td>A 40 MHz slot can contain one narrower shaped signal.</td></tr>
+      <tr><td>Ideal waveform span</td><td>Edge-to-edge width of a theoretical spectrum, when it has finite support</td><td>30 MBd at 0.20 roll-off gives a 36 MHz ideal raised-cosine span.</td></tr>
+      <tr><td>Occupied bandwidth (OBW)</td><td>Measured frequency interval containing a defined share of average emitted power</td><td>The usual 99% definition leaves 0.5% below and 0.5% above the interval.</td></tr>
+      <tr><td>Equivalent noise bandwidth</td><td>Width of an ideal rectangular filter that would pass the same white noise power as the actual filter, with the same reference gain</td><td>Use it to calculate noise power and interpret C/N.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Specifications can also state <strong>necessary bandwidth</strong>, the width needed to convey information at the specified rate and quality under stated conditions. A <strong>−3 dB bandwidth</strong> instead uses the points where a response has fallen to half its reference power. A spectrum analyzer’s <strong>resolution bandwidth</strong> describes its ability to resolve nearby components. Ask what the number applies to and how it was measured. <a href="#sources">Bandwidth definitions</a>.</p>
+  <p>Even when all the numbers are expressed in MHz, each answers a different question. A signal can fit inside a nominal slot and still fail an emission mask because its power exceeds a limit at one frequency offset.</p>
+</section>
+
+<section id="edges" class="section">
+  <h2>03 · Centers, edges and frequency offsets</h2>
+  <p>Convert everything to MHz before doing the arithmetic. 14.250 GHz is 14,250 MHz. A symmetric 40 MHz slot extends 20 MHz below the center and 20 MHz above it.</p>
+  <p class="rf6-formula">Lower edge = center − width ÷ 2<br>Upper edge = center + width ÷ 2<br>Center = (lower edge + upper edge) ÷ 2</p>
+  <figure class="rf6-figure">
+    <svg viewBox="0 0 360 128" role="img" aria-labelledby="slot-title slot-desc">
+      <title id="slot-title">A 36 MHz signal inside a 40 MHz slot</title>
+      <desc id="slot-desc">The channel covers 14,230 through 14,270 MHz, while the ideal signal spans 14,232 through 14,268 MHz. Both are centered at 14,250 MHz.</desc>
+      <g font-family="var(--sans)" font-size="12" fill="var(--ink)">
+        <text x="180" y="13" text-anchor="middle">40 MHz channel</text>
+        <rect x="30" y="22" width="300" height="19" fill="var(--line)"/>
+        <text x="180" y="60" text-anchor="middle">36 MHz ideal waveform span</text>
+        <rect x="45" y="68" width="270" height="19" fill="var(--blue)"/>
+        <path d="M30 90V100 M180 90V100 M330 90V100" stroke="var(--ink)"/>
+        <text x="30" y="114">14,230</text><text x="180" y="114" text-anchor="middle">14,250 MHz</text><text x="330" y="114" text-anchor="end">14,270</text>
+      </g>
+    </svg>
+    <figcaption>There are 2 MHz between each ideal signal edge and its nominal channel edge.</figcaption>
+  </figure>
+  <p>A receiver typically mixes its input down to baseband or an intermediate frequency. In complex baseband, 14,250 MHz becomes a reference at 0 MHz. A component at 14,232 MHz appears at −18 MHz, and 14,268 MHz appears at +18 MHz. Negative offset means below the tuning reference. The electromagnetic wave still has a positive RF frequency.</p>
+  <p>The edge formula assumes symmetry. If a waveform has an asymmetric spectrum or a channel plan specifies edges directly, use the stated edges. A <strong>frequency raster</strong> is a grid of allowed or defined center positions. Its step can be smaller than the channel width, which is why successive valid center choices can overlap.</p>
+</section>
+
+<section id="symbols" class="section">
+  <h2>04 · Symbol rate, roll-off and MODCOD</h2>
+  <p>A 30 MBd modem sends 30 million symbols per second. Each symbol interval lasts about 33.3 nanoseconds. The modem sends shaped pulses rather than abruptly starting and stopping an ideal sine wave at every boundary. Adjacent pulses extend into one another. With a suitable overall raised-cosine response and correct timing, the neighboring pulses contribute zero at the ideal decision instant for the symbol being sampled.</p>
+  <p><strong>Roll-off</strong> α sets how much excess spectrum is used for the transition beyond the minimum Nyquist width in this model. A matched pair of root-raised-cosine filters is a common way to obtain the overall raised-cosine response. DVB-S2 defines representative roll-offs including 0.20, 0.25 and 0.35. <a href="#sources">DVB-S2 spectral shaping reference</a>.</p>
+  <p class="rf6-formula">Ideal RF span = symbol rate × (1 + α)</p>
+  <div class="rf6-table"><table>
+    <thead><tr><th scope="col">Symbol rate</th><th scope="col">Roll-off</th><th scope="col">Ideal RF span</th></tr></thead>
+    <tbody><tr><td>30 MBd</td><td>0.20</td><td>36 MHz</td></tr><tr><td>30 MBd</td><td>0.35</td><td>40.5 MHz</td></tr><tr><td>35 MBd</td><td>0.20</td><td>42 MHz</td></tr></tbody>
+  </table></div>
+  <p>With the same 30 MBd and 0.20 roll-off, QPSK ½ and 16APSK ¾ both have a 36 MHz ideal span in this model. QPSK maps two coded bits per symbol and 16APSK maps four. Their code rates turn those into about 30 Mb/s and 90 Mb/s of information respectively before framing overhead. Changing the symbol rate widens or narrows the waveform. Changing only MODCOD changes the data carried in that span and the quality needed to decode it.</p>
+  <p>Real transmitters also have amplifier and filter limitations. A mode with larger envelope peaks can require additional amplifier back-off to control <strong>spectral regrowth</strong>, the appearance of unwanted power outside the original spectrum after nonlinear amplification. Assess measured emissions alongside ideal bandwidth.</p>
+</section>
+
+<section id="adjacent" class="section">
+  <h2>05 · Adjacent channels, guard bands and masks</h2>
+  <p>Start with two centers 40 MHz apart. Each ideal signal is 36 MHz wide. Carrier A extends 18 MHz to its right, and carrier B extends 18 MHz to its left. That leaves 40 − 18 − 18 = <strong>4 MHz</strong> between the ideal signal edges. Two nominal 40 MHz slots could touch at their boundaries while their signals still have a 4 MHz gap.</p>
+  <p class="rf6-formula">Ideal edge gap = center separation − (span A + span B) ÷ 2</p>
+  <p>A <strong>guard band</strong> is intentionally left to ease coexistence. System documents may describe a gap between nominal blocks or a clearance between modeled emissions. Say which edges you used. If a design needs 3 MHz between ideal emissions, a 4 MHz modeled gap leaves 1 MHz beyond that planning target.</p>
+  <h3>Why two signals can interfere even when their ideal edges clear</h3>
+  <ul>
+    <li><strong>Transmitter leakage.</strong> Imperfect filtering, nonlinear amplification or oscillator phase noise puts energy beyond the intended band.</li>
+    <li><strong>Receiver selectivity.</strong> A real channel filter passes some nearby energy. A very strong adjacent carrier can also overload parts of the receive chain before filtering removes it.</li>
+    <li><strong>Frequency offset.</strong> Oscillator error and Doppler move the observed signal relative to the receiver’s expected center. Common motion of both carriers preserves their separation. Different offsets can change it.</li>
+  </ul>
+  <p>An <strong>emission mask</strong> specifies permitted power versus frequency offset, often with a reference measurement bandwidth. A link can also have a metric for leakage integrated over an adjacent channel. Review the transmitter mask and receiver selectivity together. A gap calculated from the ideal shape is useful for planning, while measured compatibility determines performance.</p>
+</section>
+
+<section id="bonding" class="section">
+  <h2>06 · Channel numbering, bonding and aggregation</h2>
+  <p>A channel number is an index defined by a standard or operator. It gets its meaning from the band, raster and channel width. As a familiar Wi-Fi example, channels 36, 40, 44 and 48 have centers at 5180, 5200, 5220 and 5240 MHz. Each can identify a 20 MHz channel. The four form a nominal 80 MHz block centered at 5210 MHz. A device can identify a primary 20 MHz segment for operations that use that segment while supporting wider transmissions over the bonded channel.</p>
+  <div class="rf6-table"><table>
+    <thead><tr><th scope="col">Arrangement</th><th scope="col">What the radio uses</th><th scope="col">What to ask</th></tr></thead>
+    <tbody>
+      <tr><td>Channel bonding</td><td>A wider operating channel formed from smaller segments in the applicable channel plan</td><td>Which segments are permitted, and which one is primary?</td></tr>
+      <tr><td>Carrier aggregation</td><td>Multiple component carriers coordinated as one service, potentially across separated spectrum</td><td>Which combinations and simultaneous RF chains does the equipment support?</td></tr>
+      <tr><td>Separate RF carriers</td><td>Independently placed signals that can be tuned and demodulated separately</td><td>How do the network and receiver identify and schedule each?</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two separate 20 MHz carriers supply 40 MHz of nominal channel bandwidth in total. If separated by a 30 MHz gap, the span from their outer edges is 70 MHz. When evaluating a digitizer, antenna or wideband filter, the outer span can matter. When counting assigned bandwidth, the separate widths may matter.</p>
+</section>
+
+<section id="ofdm" class="section">
+  <h2>07 · OFDM subcarriers inside a channel</h2>
+  <p><strong>Orthogonal frequency-division multiplexing</strong> (OFDM) places many closely spaced subcarriers inside one RF channel. Each active subcarrier can carry a complex symbol, represented by a constellation dot. These subcarriers coexist for the same OFDM symbol interval. The antenna sends their sum as one waveform.</p>
+  <p>In a basic OFDM model with 15 kHz spacing, the useful symbol duration is 1 ÷ 15,000 ≈ 66.7 microseconds. Over that interval, each subcarrier differs from its neighbor by exactly one cycle. This is what lets an ideally synchronized receiver separate them even though their individual spectra overlap. A <strong>cyclic prefix</strong> repeats the tail of the useful symbol at the start to help handle delayed copies of the signal. It adds time overhead. At 30 kHz spacing the useful duration is about 33.3 microseconds before the prefix.</p>
+  <p>For a concrete teaching grid, place 60 active tones on bins −30 through −1 and +1 through +30, with 15 kHz spacing. The outer active centers are ±450 kHz from the grid center, so they are separated by 900 kHz. The center bin is unused in this example. The tones’ sidelobes extend beyond those centers. A channel plan can leave additional unused bins near the outer edges for filtering and emissions control.</p>
+  <div class="callout"><p>A 36 MHz ideal single-carrier span and a 40 MHz nominal OFDM channel use different bandwidth models. For OFDM, check the active grid, edge guards, windowing or filtering, and measured emissions. The single-carrier roll-off formula does not determine the OFDM channel width.</p></div>
+</section>
+
+<section id="measurement" class="section">
+  <h2>08 · What the analyzer and modem measure</h2>
+  <ol>
+    <li><strong>Tune and set the span.</strong> Place the expected carrier near the middle of the display. Include both channel edges and the adjacent spectrum you want to inspect.</li>
+    <li><strong>Set the measurement bandwidth and averaging.</strong> Use the detector, resolution bandwidth and averaging specified by the test. A resolution setting that is too wide can blur narrow gaps. Changing it also changes the displayed noise per measurement bin.</li>
+    <li><strong>Measure the requested quantity.</strong> Channel power integrates power over a defined interval. Occupied bandwidth finds power-percentile edges. Mask testing checks power versus offset against limits. Each can produce a different result from the same trace.</li>
+    <li><strong>Check the reference plane.</strong> A downconverter, cable or coupler changes the measured frequency or power. Convert back to the RF center and apply the appropriate loss or gain corrections before comparing with the spec.</li>
+  </ol>
+  <p>For white noise at fixed density, doubling the receiver’s equivalent noise bandwidth doubles integrated noise, a rise of about 3 dB. If wanted power stays fixed, measured C/N falls by 3 dB. At fixed received power and noise density, doubling symbol rate halves average energy per symbol. These are related effects with different denominators. RF-04 develops the calculations.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>09 · Worked aircraft SATCOM case</h2>
+  <p>An illustrative Ku modem transmits a 30 MBd carrier centered at 14.250 GHz. An adjacent carrier at 14.290 GHz also uses 30 MBd. Both use α = 0.20. On the aircraft downlink, the modem separately tunes to a 12.000 GHz center in a nominal 20 MHz receive channel. The two directions have their own centers, channel widths, rates and operating limits.</p>
+  <div class="rf6-table"><table>
+    <thead><tr><th scope="col">Entry</th><th scope="col">Center</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td>Aircraft transmit A</td><td>14,250 MHz</td><td>Ideal span 36 MHz, edges 14,232–14,268 MHz</td></tr>
+      <tr><td>Adjacent carrier B</td><td>14,290 MHz</td><td>Ideal span 36 MHz, edges 14,272–14,308 MHz</td></tr>
+      <tr><td>Aircraft receive channel</td><td>12,000 MHz</td><td>Nominal width 20 MHz, edges 11,990–12,010 MHz</td></tr>
+    </tbody>
+  </table></div>
+  <p>Increasing both uplink rates to 35 MBd produces 42 MHz per carrier. For fixed 40 MHz center spacing, the ideal edges overlap by 2 MHz. Keeping 30 MBd and changing to α = 0.35 also creates overlap, this time by 0.5 MHz. A higher MODCOD at the original rate can increase throughput without either change in ideal span, if the received link quality supports it.</p>
+  <p>At 12 GHz, an illustrative LEO radial speed of 6 km/s gives a one-way Doppler magnitude of about 240 kHz before compensation. This is small relative to a 20 MHz channel and large relative to a 15 kHz OFDM subcarrier spacing. A receiver must acquire and track the shifted waveform. Tuning to the nominal channel and correcting the residual frequency error are both part of reception.</p>
+  <p>For a lab acceptance test, log the center, symbol rate, roll-off, MODCOD and receive power for each run. Confirm acquisition at expected offsets, then introduce the adjacent carrier at realistic power ratios. Compare the measured emission mask, decoder error rate and throughput as you adjust spacing.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>10 · Interactive channel-planning lab</h2>
+  <p>Enter two carrier shapes and a target guard. The lab plots ideal raised-cosine power spectra against frequency offset from carrier A. Both curves have the same normalized peak. Measured emissions and receiver interference depend on more than these shapes.</p>
+  <form id="rf6-form" class="rf6-form">
+    <label>Carrier A center (MHz)<input type="number" name="center" min="100" max="1000000" step="any" value="14250" required></label>
+    <label>Center spacing (MHz)<input type="number" name="spacing" min="0" max="1000" step="any" value="40" required></label>
+    <label>A symbol rate (MBd)<input type="number" name="rateA" min="0.1" max="500" step="any" value="30" required></label>
+    <label>B symbol rate (MBd)<input type="number" name="rateB" min="0.1" max="500" step="any" value="30" required></label>
+    <label>A roll-off<input type="number" name="alphaA" min="0" max="1" step="any" value="0.2" required></label>
+    <label>B roll-off<input type="number" name="alphaB" min="0" max="1" step="any" value="0.2" required></label>
+    <label>Target guard (MHz)<input type="number" name="guard" min="0" max="1000" step="any" value="3" required></label>
+  </form>
+  <output id="rf6-output" class="rf6-result" aria-live="polite"></output>
+  <figure class="rf6-figure" id="rf6-plot">
+    <svg viewBox="0 0 360 150" role="img" aria-labelledby="plot-title plot-desc">
+      <title id="plot-title">Two ideal carrier spectra</title>
+      <desc id="plot-desc">Carrier A is solid and carrier B is dashed.</desc>
+      <path d="M15 22V111H345" stroke="var(--muted)" fill="none"/>
+      <path id="curve-a" stroke="var(--blue)" stroke-width="2.5" fill="none"/>
+      <path id="curve-b" stroke="var(--orange)" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/>
+      <g font-size="12" font-family="var(--sans)" fill="var(--ink)">
+        <text x="15" y="14">Relative power</text>
+        <text id="tick-left" x="15" y="127"></text>
+        <text id="tick-right" x="345" y="127" text-anchor="end"></text>
+        <text x="180" y="144" text-anchor="middle">Frequency offset from A (MHz)</text>
+      </g>
+    </svg>
+    <figcaption>Solid line represents A. Dashed line represents B.</figcaption>
+  </figure>
+  <ol>
+    <li>Start with 30 MBd and α = 0.20 on both carriers. Confirm the 4 MHz edge gap and 1 MHz margin over the target.</li>
+    <li>Raise only B to 35 MBd. The gap drops to 1 MHz. The target needs 2 MHz more center spacing.</li>
+    <li>Raise A to 35 MBd too. The signed edge gap becomes −2 MHz. Try 45 MHz spacing to restore the 3 MHz target.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf6-quiz">
+  <h2>11 · Knowledge check</h2>
+  <details><summary>What does a 14.250 GHz carrier center tell you?</summary><p>Where the modulated signal is centered in RF. Its bandwidth must be specified separately.</p></details>
+  <details><summary>What are the edges of a symmetric 40 MHz channel at 14.250 GHz?</summary><p>14,230 and 14,270 MHz.</p></details>
+  <details><summary>Why does phase modulation occupy bandwidth?</summary><p>Phase changes alter the time waveform, introducing spectral components around the carrier center.</p></details>
+  <details><summary>What is the ideal span at 30 MBd with α = 0.25?</summary><p>37.5 MHz.</p></details>
+  <details><summary>Does a change from QPSK ½ to 16APSK ¾ imply wider ideal bandwidth?</summary><p>At the same symbol rate and shaping, both use the same modeled span. Throughput, decoding requirements and real amplifier behavior can change.</p></details>
+  <details><summary>Two ideal 36 MHz carriers are 40 MHz apart. What gap remains?</summary><p>40 − 18 − 18 = 4 MHz.</p></details>
+  <details><summary>When does a 99% bandwidth measurement establish mask compliance?</summary><p>Mask compliance needs its own offset-by-offset evaluation. The 99% measurement gives integrated-power edges.</p></details>
+  <details><summary>Why might neighboring channel numbers overlap?</summary><p>The raster spacing can be smaller than the channel width.</p></details>
+  <details><summary>Can several OFDM subcarriers transmit at the same time?</summary><p>Yes. The transmitter adds them, and a synchronized receiver can separate them over the useful symbol interval.</p></details>
+  <details><summary>How long is the useful symbol at 30 kHz OFDM spacing?</summary><p>About 33.3 microseconds, before adding the cyclic prefix.</p></details>
+  <details><summary>What changes in C/N when noise bandwidth doubles at constant noise density and carrier power?</summary><p>It drops by about 3 dB because integrated noise doubles.</p></details>
+  <details><summary>Which width should you check when two aggregated carriers are separated by a gap?</summary><p>Check total assigned width for spectrum accounting and the full outer span for RF chains that need to receive both simultaneously.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>12 · Reference documents</h2>
+  <ul>
+    <li>Definitions and measurement of emission bandwidth. <a href="https://www.itu.int/rec/R-REC-SM.328">ITU-R SM.328, Spectra and bandwidth of emissions</a>.</li>
+    <li>Occupied and necessary bandwidth in US rules. <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title47-vol1/xhtml/CFR-2025-title47-vol1-part2-subpartC.html">47 CFR § 2.202</a>.</li>
+    <li>Worked reference for satellite pulse shaping and roll-off. <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/302307/01.02.01_60/en_302307v010201p.pdf">ETSI EN 302 307, DVB-S2</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-07, <em>Time Domain vs. Frequency Domain</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-5.html"><span class="dir">← PREVIOUS</span><span class="ttl">Frequency Bands and Allocation</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-06 · Carriers, Channels and Bandwidth</footer>
+<script>
+  const form = document.getElementById('rf6-form');
+  const output = document.getElementById('rf6-output');
+  const plot = document.getElementById('rf6-plot');
+  const paths = ['curve-a', 'curve-b'].map(id => document.getElementById(id));
+  const tickLeft = document.getElementById('tick-left');
+  const tickRight = document.getElementById('tick-right');
+  const number = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+
+  function spectrumPath(carrier, start, end) {
+    const { offset, rate, alpha, halfSpan } = carrier;
+    const flat = rate * (1 - alpha) / 2;
+    const x = f => (15 + 330 * (f - start) / (end - start)).toFixed(2);
+    const y = power => (111 - 79 * power).toFixed(2);
+    const left = offset - halfSpan;
+    const right = offset + halfSpan;
+    const points = alpha === 0
+      ? [[left, 0], [left, 1], [right, 1], [right, 0]]
+      : Array.from({ length: 121 }, (_, i) => {
+        const f = left + (right - left) * i / 120;
+        const distance = Math.abs(f - offset);
+        const power = distance <= flat ? 1 : (1 + Math.cos(Math.PI * (distance - flat) / (rate * alpha))) / 2;
+        return [f, power];
+      });
+    const commands = points.map(([f, p]) => 'L' + x(f) + ' ' + y(p));
+    return 'M' + x(start) + ' ' + y(0) + commands.join('') + 'L' + x(end) + ' ' + y(0);
+  }
+
+  function update() {
+    plot.hidden = !form.matches(':valid');
+    if (plot.hidden) {
+      output.textContent = 'Enter a value within the allowed range in every field.';
+      return;
+    }
+    const names = ['center', 'spacing', 'rateA', 'rateB', 'alphaA', 'alphaB', 'guard'];
+    const [center, spacing, rateA, rateB, alphaA, alphaB, guard] = names.map(name => form.elements.namedItem(name).valueAsNumber);
+    const a = { offset: 0, rate: rateA, alpha: alphaA, halfSpan: rateA * (1 + alphaA) / 2 };
+    const b = { offset: spacing, rate: rateB, alpha: alphaB, halfSpan: rateB * (1 + alphaB) / 2 };
+    const gap = spacing - a.halfSpan - b.halfSpan;
+    const margin = gap - guard;
+    const edgeText = carrier => number.format(center + carrier.offset - carrier.halfSpan) + '–' +
+      number.format(center + carrier.offset + carrier.halfSpan) + ' MHz';
+    output.textContent = [
+      'A edges ' + edgeText(a),
+      'B edges ' + edgeText(b),
+      'Signed edge gap ' + number.format(gap) + ' MHz',
+      'Margin to target guard ' + number.format(margin) + ' MHz',
+      'Minimum center spacing for the target ' + number.format(a.halfSpan + b.halfSpan + guard) + ' MHz'
+    ].join('\n');
+    const left = Math.min(-a.halfSpan, spacing - b.halfSpan);
+    const right = Math.max(a.halfSpan, spacing + b.halfSpan);
+    const padding = (right - left) * 0.07;
+    const start = left - padding;
+    const end = right + padding;
+    paths[0].setAttribute('d', spectrumPath(a, start, end));
+    paths[1].setAttribute('d', spectrumPath(b, start, end));
+    tickLeft.textContent = number.format(start);
+    tickRight.textContent = number.format(end);
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+
+  const progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+    progress.style.width = 100 * fraction + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
