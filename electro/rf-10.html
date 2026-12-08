@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-10 — Modulation Fundamentals · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf10-table { overflow-x:auto; margin:1rem 0; }
+.rf10-table table { width:100%; border-collapse:collapse; }
+.rf10-table th,.rf10-table td { vertical-align:top; text-align:left; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
+.rf10-table th,.rf10-quiz summary { font-family:var(--sans); }
+.rf10-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf10-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf10-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf10-form input,.rf10-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf10-form [hidden] { display:none; }
+.rf10-result { display:block; margin:1rem 0; white-space:pre-line; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf10-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf10-quiz summary { cursor:pointer; }
+.rf10-plot { margin:1rem 0; }
+.rf10-plot svg { width:100%; height:auto; display:block; }
+.rf10-plot figcaption { color:var(--muted); font-size:.92rem; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 10 OF 24</span>
+  <span>PART 03 — HOW ELECTROMAGNETIC WAVES CARRY INFORMATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-10 · Analog and digital modulation</div>
+  <h1>Modulation Fundamentals</h1>
+  <p class="lesson-intro">How can the same radio carrier represent a voice, a zero, or a pair of bits? Change the height of its oscillation, how fast its cycles pass, or where the wave sits within a cycle. Follow those changes from the time waveform to the spectrum and the receiver.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#carrier">01 — Amplitude, frequency and phase</a>
+  <a href="#am">02 — Analog amplitude modulation</a>
+  <a href="#angle">03 — Frequency and phase modulation</a>
+  <a href="#keying">04 — From analog modulation to digital keying</a>
+  <a href="#psk">05 — BPSK and QPSK</a>
+  <a href="#spectrum">06 — Why modulation occupies bandwidth</a>
+  <a href="#receive">07 — How the receiver decides</a>
+  <a href="#case">08 — Worked Ku-band comparison</a>
+  <a href="#lab">09 — Interactive waveform and spectrum lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="carrier" class="section">
+  <h2>01 · Amplitude, frequency and phase</h2>
+  <p>Start with a pure carrier, a steady oscillation at a chosen center frequency. <strong>Modulation</strong> changes some property of that waveform according to information you want to send. The information fed into the modulator is called the message or baseband signal. The modulator’s output is the passband waveform carried around the chosen radio frequency.</p>
+  <div class="rf10-table"><table>
+    <thead><tr><th scope="col">Property</th><th scope="col">What you see on a time plot</th></tr></thead>
+    <tbody>
+      <tr><td>Amplitude</td><td>How far the positive and negative swings reach. Trace the outline of the swings to see the envelope.</td></tr>
+      <tr><td>Frequency</td><td>How many cycles pass per second. Closely spaced peaks indicate a higher local frequency.</td></tr>
+      <tr><td>Phase</td><td>Where a cycle lines up relative to a reference. A 180° phase difference places a peak against the reference’s trough.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="rf10-formula">x(t) = A(t) cos[2πf꜀t + φ(t)]</p>
+  <p><em>A(t)</em> is the amplitude envelope, <em>f꜀</em> is the nominal carrier frequency, and <em>φ(t)</em> is additional phase relative to that carrier. Phase is written in radians in the equations. One full cycle is 2π radians or 360°. A constant additional phase moves the wave relative to the reference while preserving its cycle rate. A phase that changes continuously also changes the local cycle rate. Where the signal has a well-defined differentiable phase, that link is:</p>
+  <p class="rf10-formula">Instantaneous frequency = f꜀ + (1 / 2π) × dφ(t) / dt</p>
+  <p>Read the derivative as “how fast the extra phase is changing.” Frequency and phase modulation differ in which of these quantities the message directly controls. <a href="#sources">Signals and Systems reference</a>.</p>
+</section>
+
+<section id="am" class="section">
+  <h2>02 · Analog amplitude modulation</h2>
+  <p>Suppose the message <em>m(t)</em> is a slow sine wave that ranges from −1 to +1. Conventional <strong>amplitude modulation</strong> (AM) multiplies the carrier by an envelope of 1 + μ<em>m(t)</em>, where μ is the modulation depth. With μ = 0.6, the envelope runs from 0.4 to 1.6 times the unmodulated amplitude. It rises when the message rises and falls when the message falls.</p>
+  <p class="rf10-formula">AM: x(t) = A꜀ [1 + μm(t)] cos(2πf꜀t)</p>
+  <p>If a 100 kHz carrier is AM-modulated by a single 1 kHz tone, the spectrum contains the carrier at 100 kHz and two <strong>sidebands</strong> at 99 and 101 kHz. Each sideband has μ/2 of the carrier’s amplitude. They appear because multiplication by a cosine shifts a copy of the message spectrum to either side of the carrier. With a baseband message extending to 3 kHz, conventional double-sideband AM spans 6 kHz.</p>
+  <p>An <strong>envelope detector</strong> tracks the outline of the RF swings. For conventional AM with a nonnegative envelope, removing the constant part of that outline yields the message. If μ exceeds one for this normalized message, the expression can go negative, producing phase reversals and confusing a simple envelope detector. A coherent receiver can instead use a synchronized carrier reference. Suppressed-carrier and single-sideband methods change which spectrum components the transmitter sends.</p>
+</section>
+
+<section id="angle" class="section">
+  <h2>03 · Frequency and phase modulation</h2>
+  <h3>FM · the message controls the cycle rate</h3>
+  <p>In <strong>frequency modulation</strong> (FM), the instantaneous frequency follows the message. If the center is 100 kHz and peak deviation is 5 kHz, a normalized message of +1 gives 105 kHz and −1 gives 95 kHz. To generate a continuous wave, the modulator accumulates phase at the instructed rate. As frequency changes, phase continues from its current value.</p>
+  <p class="rf10-formula">FM: fᵢ(t) = f꜀ + Δf m(t)</p>
+  <p>For a sinusoidal message at frequency <em>fₘ</em>, a useful number is β = Δf / <em>fₘ</em>, the single-tone FM modulation index. Its spectrum contains components spaced by <em>fₘ</em> around the carrier. Which sidebands matter depends on β. A common bandwidth estimate for FM is <strong>Carson’s rule</strong>, approximately 2(Δf + <em>fₘ,max</em>) using peak deviation and the highest relevant message frequency. For 5 kHz deviation and a 1 kHz tone, the estimate is 12 kHz. It is an engineering estimate, not a hard spectral cutoff.</p>
+  <h3>PM · the message controls phase offset</h3>
+  <p>In <strong>phase modulation</strong> (PM), the phase offset follows the message. If the sensitivity is 1 radian per normalized message unit, +1 gives a +1 radian offset and −1 gives −1 radian. When the message holds steady, the wave runs at the nominal carrier frequency with the specified phase offset. When the message changes quickly, the phase changes quickly and instantaneous frequency moves farther from nominal.</p>
+  <p class="rf10-formula">PM: φ(t) = kₚ m(t)<br>Frequency deviation in PM = (kₚ / 2π) × dm(t) / dt</p>
+  <div class="callout"><p>Use a sine message as a test. In FM, frequency peaks when the message peaks. In PM, frequency deviation peaks where the message crosses zero fastest. At a PM message crest, phase offset is largest but instantaneous frequency is back at the carrier center.</p></div>
+</section>
+
+<section id="keying" class="section">
+  <h2>04 · From analog modulation to digital keying</h2>
+  <p>Analog modulation follows a continuously valued message. In <strong>digital keying</strong>, the transmitter chooses from a finite alphabet of symbol values. Pulse shaping still gives the actual waveform a continuous physical form. For binary modes each symbol represents one bit. Higher-order modes can represent groups of bits.</p>
+  <div class="rf10-table"><table>
+    <thead><tr><th scope="col">Family</th><th scope="col">Example choices</th><th scope="col">What the receiver distinguishes</th></tr></thead>
+    <tbody>
+      <tr><td>Amplitude-shift keying (ASK)</td><td>0.3 or 1.0 times the reference amplitude</td><td>Which envelope level was sent. On-off keying (OOK) is the case where one level is zero.</td></tr>
+      <tr><td>Frequency-shift keying (FSK)</td><td>Two frequency choices around a center</td><td>Which frequency best matches the symbol interval.</td></tr>
+      <tr><td>Phase-shift keying (PSK)</td><td>Two or more phase choices at a common carrier frequency</td><td>Which phase the symbol has relative to the recovered reference.</td></tr>
+    </tbody>
+  </table></div>
+  <p>In a binary FSK example, choose 98 kHz for zero and 102 kHz for one. The receiver can compare energy or correlation in the two candidate tones. <strong>Continuous-phase FSK</strong> maintains accumulated phase at each switch. The cycle spacing changes, while the waveform starts the next interval from the phase reached in the previous one. Frequency separation, symbol duration and shaping determine how well the tones can be distinguished and how much bandwidth they occupy.</p>
+</section>
+
+<section id="psk" class="section">
+  <h2>05 · BPSK and QPSK</h2>
+  <p><strong>Binary PSK</strong> (BPSK) has two opposite phase choices, typically illustrated as 0° and 180°. If one symbol multiplies the carrier by +1, the other multiplies it by −1. The receiver with a correct reference can distinguish the two signs. <strong>Quadrature PSK</strong> (QPSK) uses four phases. Four choices hold two bits per symbol.</p>
+  <div class="rf10-table"><table>
+    <thead><tr><th scope="col">Mode</th><th scope="col">Teaching mapping</th><th scope="col">Send 0110</th></tr></thead>
+    <tbody>
+      <tr><td>BPSK</td><td>0 → 0°, 1 → 180°</td><td>Four symbols: 0°, 180°, 180°, 0°</td></tr>
+      <tr><td>QPSK</td><td>00 → 45°, 01 → 135°, 11 → 225°, 10 → 315°</td><td>Two symbols: 135°, 315°</td></tr>
+    </tbody>
+  </table></div>
+  <p>The QPSK labels have one bit of difference between neighboring points. That is a <strong>Gray mapping</strong>. It can limit the bit errors caused by some nearest-neighbor symbol mistakes. A symbol error still depends on the noise, synchronization and channel. Actual waveforms can use a rotated constellation, other labels or differential encoding.</p>
+  <p>At a common symbol rate and pulse shape, QPSK provides twice the coded bit rate of BPSK at the same ideal occupied spectral span. At a common coded bit rate the illustrative QPSK signal needs half the symbol rate. Compare link performance under the same power, code and rate assumptions. Equal energy per bit is different from equal energy per symbol.</p>
+</section>
+
+<section id="spectrum" class="section">
+  <h2>06 · Why modulation occupies bandwidth</h2>
+  <p>A pure infinite-duration tone has a single frequency in its ideal positive-frequency spectrum. A time-varying amplitude or phase changes the waveform and adds other frequency components. Even switching a tone on for a finite burst spreads its spectrum. Abrupt transitions tend to put more energy far from the center. A shaped transition controls that spread.</p>
+  <p>For linear single-carrier modulation with a raised-cosine spectral shape, the ideal edge-to-edge RF bandwidth is <strong>Rₛ(1 + α)</strong>, where <em>Rₛ</em> is symbol rate and α is roll-off. This model applies to shaped PSK and ASK. FSK and analog FM have different spectrum models. Channel width, measured occupied bandwidth and compliance with an emission mask remain separate RF requirements.</p>
+  <p>The teaching lab intentionally uses abrupt amplitude and phase changes for ASK and PSK so the symbol boundaries are easy to see. FSK preserves continuous phase but switches between two instantaneous frequencies. Practical transmitters use shaping that suits the waveform and the channel plan.</p>
+</section>
+
+<section id="receive" class="section">
+  <h2>07 · How the receiver decides</h2>
+  <div class="rf10-table"><table>
+    <thead><tr><th scope="col">Waveform</th><th scope="col">One receive method</th><th scope="col">What can go wrong</th></tr></thead>
+    <tbody>
+      <tr><td>AM or ASK</td><td>Track envelope or estimate amplitude using a coherent reference, then compare with expected levels.</td><td>Fading changes the apparent amplitude. For ASK, the decision threshold may need to follow channel gain.</td></tr>
+      <tr><td>FM or FSK</td><td>Use a frequency discriminator for FM. For binary FSK, compare the two candidate tone measurements over a symbol.</td><td>Frequency offset or bad symbol timing can blur the distinction.</td></tr>
+      <tr><td>PM or PSK</td><td>Recover a phase reference and compare the estimated phase with the expected message or symbol.</td><td>A fixed phase offset rotates the constellation. A frequency offset makes it rotate over time.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Coherent detection uses a phase reference aligned to the received carrier. Some noncoherent detectors can recover the chosen FSK tone without knowing its absolute phase. A preamble or pilots can help a modem acquire and track timing and frequency. The receiver still needs to know the modulation, mapping and framing conventions. Those are defined or signaled by the system.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>08 · Worked Ku-band comparison</h2>
+  <p>Take an illustrative 14.250 GHz single carrier, 10 MBd symbol rate, α = 0.20 and a ¾ code rate. For this comparison both modulation modes use the same shaping and occupy the same ideal 12 MHz span. The carrier’s center and its nominal channel remain fixed.</p>
+  <div class="rf10-table"><table>
+    <thead><tr><th scope="col">Setting</th><th scope="col">BPSK ¾</th><th scope="col">QPSK ¾</th></tr></thead>
+    <tbody>
+      <tr><td>Bits per mapped symbol</td><td>1</td><td>2</td></tr>
+      <tr><td>Coded bit rate</td><td>10 Mb/s</td><td>20 Mb/s</td></tr>
+      <tr><td>Information rate before framing</td><td>7.5 Mb/s</td><td>15 Mb/s</td></tr>
+      <tr><td>Ideal RF span</td><td>12 MHz</td><td>12 MHz</td></tr>
+    </tbody>
+  </table></div>
+  <p>In a LEO pass, motion can shift the entire received band. That Doppler shift is a channel effect. The intended modulation still describes the sequence the transmitter sent. At 14.250 GHz, 6 km/s of radial speed gives about 285 kHz of one-way Doppler in magnitude. After acquisition and compensation, the modem estimates the symbol phases relative to the corrected reference. If it sees a rotation that grows steadily, the remaining frequency error is a candidate cause.</p>
+  <p>When comparing two modulation modes on a bench, record transmit power, symbol rate, pulse-shaping settings, the code rate, and the error or goodput metric. A change in one of those settings can hide or exaggerate the effect of modulation alone.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive waveform and spectrum lab</h2>
+  <p>The lab uses a 16 Hz teaching carrier and a 2 Hz sine message. In digital modes it maps four bits over a one-second record. QPSK uses two symbols in that second, while ASK, FSK and BPSK use four. This makes their grouping visible for the same input word. The spectrum is a rectangular-window, one-second DFT of the displayed waveform, shown as one-sided amplitude.</p>
+  <form id="rf10-form" class="rf10-form">
+    <label>Modulation<select name="mode">
+      <option value="am">AM · amplitude modulation</option>
+      <option value="fm">FM · frequency modulation</option>
+      <option value="pm">PM · phase modulation</option>
+      <option value="ask">ASK · two amplitudes</option>
+      <option value="fsk">FSK · two frequencies</option>
+      <option value="bpsk">BPSK · two phases</option>
+      <option value="qpsk">QPSK · four phases</option>
+    </select></label>
+    <label id="depth-field"><span id="depth-label">AM depth (%)</span><input name="depth" type="number" value="60" min="0" max="100" step="1"></label>
+    <label id="bits-field" hidden>Four coded bits<input name="bits" value="0110" inputmode="numeric" maxlength="4" pattern="[01]{4}"></label>
+  </form>
+  <output id="rf10-output" class="rf10-result" aria-live="polite"></output>
+  <div id="rf10-plots">
+    <figure class="rf10-plot">
+      <svg viewBox="0 0 360 134" role="img" aria-labelledby="wave-title">
+        <title id="wave-title">Passband waveform over one second</title>
+        <path d="M25 25V106H348 M25 65H348" fill="none" stroke="var(--line)"/>
+        <path id="rf10-guides" stroke="var(--line)" stroke-dasharray="3 3"/>
+        <path id="rf10-upper" stroke="var(--orange)" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>
+        <path id="rf10-lower" stroke="var(--orange)" stroke-width="1.3" stroke-dasharray="4 2" fill="none"/>
+        <path id="rf10-wave" stroke="var(--blue)" stroke-width="1.6" fill="none"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="25" y="13">Passband amplitude (normalized)</text><text x="25" y="121">0</text><text x="348" y="121" text-anchor="end">1 s</text><text x="183" y="131" text-anchor="middle">Time</text></g>
+      </svg>
+      <figcaption>Blue is the transmitted waveform. Dashed orange shows its signed envelope bounds ±A. Vertical guides mark digital symbol boundaries.</figcaption>
+    </figure>
+    <figure class="rf10-plot">
+      <svg viewBox="0 0 360 139" role="img" aria-labelledby="spec-title">
+        <title id="spec-title">One-sided spectrum from 0 through 40 Hz</title>
+        <path d="M32 22V107H348 M32 48H348 M32 78H348" fill="none" stroke="var(--line)"/>
+        <path id="rf10-spectrum" stroke="var(--blue)" stroke-width="2" fill="none"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="32" y="13">Amplitude (normalized)</text><text x="27" y="52" text-anchor="end">1.0</text><text x="27" y="82" text-anchor="end">0.5</text><text x="32" y="122">0</text><text x="190" y="122" text-anchor="middle">20</text><text x="348" y="122" text-anchor="end">40 Hz</text><text x="190" y="135" text-anchor="middle">Frequency</text></g>
+      </svg>
+      <figcaption>Each line is one DFT bin. The 1 Hz bin spacing comes from the one-second observation. Frequencies above 40 Hz are outside this plot.</figcaption>
+    </figure>
+  </div>
+  <ol>
+    <li>Start with AM at 60%. The envelope follows the message and the spectral lines at 14 and 18 Hz are 0.3 times the 16 Hz carrier amplitude.</li>
+    <li>Switch between FM and PM. With FM, the maximum cycle density occurs at the message crest. With PM it occurs at a rising zero crossing because the phase changes fastest there.</li>
+    <li>Compare ASK and FSK with <code>0110</code>. ASK changes swing height. FSK changes cycle spacing while maintaining phase continuity.</li>
+    <li>Compare BPSK and QPSK with the same word. The guides show four symbol intervals for BPSK and two for QPSK. Change the word to <code>0000</code> to see why a repeating symbol can look like a steady carrier.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf10-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What can modulation change about a carrier?</summary><p>It can change amplitude, phase or frequency according to the message. Some waveforms vary more than one property.</p></details>
+  <details><summary>Where are the sidebands for a 100 kHz AM carrier with a 1 kHz sine message?</summary><p>At 99 kHz and 101 kHz. Conventional AM also retains the 100 kHz carrier.</p></details>
+  <details><summary>With AM depth 0.6, what is the amplitude of either sideband relative to the carrier?</summary><p>0.3 times the carrier amplitude.</p></details>
+  <details><summary>What is the difference between phase and instantaneous frequency?</summary><p>Phase is the position within the oscillation. Instantaneous frequency is the rate of change of total phase expressed in cycles per second.</p></details>
+  <details><summary>What does a constant message do in FM and PM?</summary><p>FM gives a constant frequency offset proportional to the message. PM gives a constant phase offset and the nominal frequency.</p></details>
+  <details><summary>Why does Carson’s rule give an estimate?</summary><p>FM sidebands can extend past the estimated range. The rule summarizes where most of the power is expected for ordinary conditions.</p></details>
+  <details><summary>How is OOK related to ASK?</summary><p>It is a binary ASK case with one amplitude level set to zero.</p></details>
+  <details><summary>Why does continuous-phase FSK accumulate phase?</summary><p>Each symbol changes the rate at which phase advances while preserving the previous phase at the boundary.</p></details>
+  <details><summary>How many QPSK symbols represent 0110?</summary><p>Two, representing 01 and 10.</p></details>
+  <details><summary>What changes in the ideal spectrum if BPSK is replaced by QPSK at the same symbol rate and shaping?</summary><p>The ideal span stays the same. QPSK maps two coded bits per symbol, doubling the coded bit rate.</p></details>
+  <details><summary>What does residual frequency error do to received PSK symbols?</summary><p>It creates a phase error that grows with time, so the constellation rotates relative to the receiver’s reference.</p></details>
+  <details><summary>Why can a short carrier burst show energy away from its nominal center?</summary><p>Gating the carrier in time changes its spectrum. Sharper edges generally spread energy farther out.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>AM sidebands and the relation between phase and instantaneous frequency. <a href="https://web.mit.edu/6.003/F11/www/handouts/lec24.pdf">MIT 6.003, Amplitude, Phase, and Frequency Modulation</a>.</li>
+    <li>Baseband and passband modulation, pulse shaping and coherent demodulation. <a href="https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/1e8d60eb6c0a68cc48e81af039fd4af6_book_6.pdf">MIT 6.450, Chapter 6</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-11, <em>I/Q and QAM</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-9.html"><span class="dir">← PREVIOUS</span><span class="ttl">From Bits to Electromagnetic Signals</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-10 · Modulation Fundamentals</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf10-form');
+  const output = id('rf10-output');
+  const tau = 2 * Math.PI;
+  const carrier = 16;
+  const messageHz = 2;
+  const samples = 1024;
+  const qpsk = {'00':45,'01':135,'11':225,'10':315};
+  const analogLabels = {
+    am:'AM depth (%)',
+    fm:'FM deviation (% of 6 Hz)',
+    pm:'PM peak phase (% of 180°)'
+  };
+
+  function waveform(mode, fraction, bits) {
+    const groups = mode === 'qpsk' ? bits.match(/../g) : [...bits];
+    const duration = 1 / groups.length;
+    const offsets = [...bits].map(bit => bit === '1' ? 3 : -3);
+    const priorCycles = offsets.map((_, index) =>
+      offsets.slice(0,index).reduce((sum, offset) => sum + offset * duration, 0)
+    );
+    return time => {
+      const index = Math.min(groups.length - 1,Math.floor(time / duration));
+      const messageAngle = tau * messageHz * time;
+      const message = Math.sin(messageAngle);
+      let amplitude = 1;
+      let phase = tau * carrier * time;
+      if (mode === 'am') amplitude += fraction * message;
+      if (mode === 'fm') phase += 6 * fraction / messageHz * (1 - Math.cos(messageAngle));
+      if (mode === 'pm') phase += Math.PI * fraction * message;
+      if (mode === 'ask') amplitude = groups[index] === '1' ? 1 : 0.3;
+      if (mode === 'fsk') phase += tau * (priorCycles[index] + offsets[index] * (time - index * duration));
+      if (mode === 'bpsk') phase += groups[index] === '1' ? Math.PI : 0;
+      if (mode === 'qpsk') phase += Math.PI * qpsk[groups[index]] / 180;
+      return {amplitude, value:amplitude * Math.cos(phase)};
+    };
+  }
+
+  function spectrum(values) {
+    return Array.from({length:41},(_,frequency) => {
+      let i = 0, q = 0;
+      for (let n = 0; n < values.length; n++) {
+        const angle = tau * frequency * n / values.length;
+        i += values[n] * Math.cos(angle);
+        q -= values[n] * Math.sin(angle);
+      }
+      return Math.hypot(i,q) * (frequency === 0 ? 1 : 2) / values.length;
+    });
+  }
+
+  function update() {
+    const field = name => form.elements.namedItem(name);
+    const mode = field('mode').value;
+    const depth = field('depth').valueAsNumber;
+    const bits = field('bits').value;
+    const analog = Object.hasOwn(analogLabels,mode);
+    id('depth-field').hidden = !analog;
+    id('bits-field').hidden = analog;
+    field('depth').disabled = !analog;
+    field('bits').disabled = analog;
+    const valid = analog ? Number.isInteger(depth) && depth >= 0 && depth <= 100 : /^[01]{4}$/.test(bits);
+    id('rf10-plots').hidden = !valid;
+    if (!valid) {
+      output.textContent = analog ? 'Enter a whole number from 0 to 100.' : 'Enter exactly four binary digits.';
+      return;
+    }
+    id('depth-label').textContent = analogLabels[mode] || 'Depth (%)';
+    const evaluate = waveform(mode,depth / 100,analog ? '0000' : bits);
+    const points = Array.from({length:samples + 1},(_,n) => evaluate(n / samples));
+    const x = n => (25 + 323 * n / samples).toFixed(2);
+    const y = v => (65 - 19 * v).toFixed(2);
+    function line(project) {
+      return points.map((point,n) => (n ? 'L' : 'M') + x(n) + ' ' + y(project(point))).join('');
+    }
+    id('rf10-wave').setAttribute('d',line(point=>point.value));
+    id('rf10-upper').setAttribute('d',line(point=>point.amplitude));
+    id('rf10-lower').setAttribute('d',line(point=>-point.amplitude));
+    const groups = mode === 'qpsk' ? bits.match(/../g) : [...bits];
+    const guides = analog ? '' : groups.slice(1).map((_,n) => 'M' + x(samples * (n + 1) / groups.length) + ' 25V106').join('');
+    id('rf10-guides').setAttribute('d',guides);
+    const levels = spectrum(points.slice(0,samples).map(point=>point.value));
+    id('rf10-spectrum').setAttribute('d',levels.map((amplitude,n) =>
+      'M' + (32 + 316 * n / 40).toFixed(2) + ' 107V' + (107 - 59 * amplitude).toFixed(2)
+    ).join(''));
+    const peaks = levels.map((amplitude,frequency)=>({amplitude,frequency})).filter(bin=>bin.amplitude > 0.005)
+      .sort((a,b)=>b.amplitude-a.amplitude).slice(0,3).sort((a,b)=>a.frequency-b.frequency)
+      .map(bin=>bin.frequency + ' Hz (' + bin.amplitude.toFixed(2) + ')').join(' · ');
+    const descriptions = {
+      am:'Envelope range ' + (1-depth/100).toFixed(2) + '–' + (1+depth/100).toFixed(2),
+      fm:'Instantaneous frequency ' + (16-6*depth/100).toFixed(2) + '–' + (16+6*depth/100).toFixed(2) + ' Hz',
+      pm:'Peak phase deviation ' + (180*depth/100).toFixed(1) + '° · peak frequency deviation ' + (tau/2 * messageHz * depth/100).toFixed(2) + ' Hz',
+      ask:'Amplitude sequence: ' + groups.map(bit=>bit==='1'?'1.0':'0.3').join(' | '),
+      fsk:'Frequency sequence: ' + groups.map(bit=>bit==='1'?'19':'13').join(' | ') + ' Hz',
+      bpsk:'Phase sequence: ' + groups.map(bit=>bit==='1'?'180°':'0°').join(' | '),
+      qpsk:'Phase sequence: ' + groups.map(pair=>qpsk[pair]+'°').join(' | ')
+    };
+    output.textContent = descriptions[mode] + '\nStrongest displayed bins: ' + peaks;
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  update();
+
+  const progress = id('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = range > 0 ? Math.min(1,Math.max(0,window.scrollY / range)) : 0;
+    progress.style.width = 100 * fraction + '%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
