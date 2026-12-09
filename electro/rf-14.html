@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-14 — Building an OFDM Waveform · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf14-table { overflow-x:auto; margin:1rem 0; }
+.rf14-table table { width:100%; border-collapse:collapse; }
+.rf14-table td,.rf14-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf14-table th,.rf14-quiz summary { font-family:var(--sans); }
+.rf14-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf14-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf14-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf14-form input,.rf14-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf14-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf14-plot { margin:1rem 0; }
+.rf14-plot svg { width:100%; height:auto; display:block; }
+.rf14-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf14-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf14-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 14 OF 24</span>
+  <span>PART 04 — OFDM AND MODERN RADIO SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-14 · Waveform engineering</div>
+  <h1>Building an OFDM Waveform</h1>
+  <p class="lesson-intro">Start with a handful of coded bits. Place their symbols in a grid, reserve space for pilots and guards, and turn the grid into a waveform. Then introduce a reflected copy and see what the cyclic prefix protects and what the receiver still needs to correct.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#grid">01 — Build one frequency-domain block</a>
+  <a href="#synthesis">02 — Turn the block into time samples</a>
+  <a href="#prefix">03 — Copy the tail to form the cyclic prefix</a>
+  <a href="#guards">04 — Separate guards, DC and pilots</a>
+  <a href="#estimate">05 — Estimate and equalize the channel</a>
+  <a href="#papr">06 — Why composite peaks matter</a>
+  <a href="#case">07 — Worked timing and throughput example</a>
+  <a href="#lab">08 — Interactive waveform lab</a>
+  <a href="#check">09 — Knowledge check</a>
+  <a href="#sources">10 — Reference documents</a>
+</nav>
+
+<section id="grid" class="section">
+  <h2>01 · Build one frequency-domain block</h2>
+  <p>OFDM starts with a row of frequency bins. Each bin gets one complex value for the duration of a useful symbol. The horizontal frequency position is the subcarrier’s offset from the channel center. Repeating the operation for successive symbol intervals builds a <strong>resource grid</strong> indexed by frequency and time. One position in that grid is a <strong>resource element</strong> in 5G NR terminology.</p>
+  <p>In the lab, the transform has 64 positions. We activate eight, indexed −4 to −1 and +1 to +4. The pilots are at −3 and +3, leaving six bins for data. Index 0 is explicitly empty and the remaining outer bins are unused. This deliberately sparse grid makes the individual contributions easy to inspect. It is not a standards-compliant 5G grid.</p>
+  <div class="rf14-table"><table>
+    <thead><tr><th scope="col">Offset index</th><th scope="col">−4</th><th scope="col">−3</th><th scope="col">−2</th><th scope="col">−1</th><th scope="col">0</th><th scope="col">+1</th><th scope="col">+2</th><th scope="col">+3</th><th scope="col">+4</th></tr></thead>
+    <tbody><tr><th scope="row">Use</th><td>Data</td><td>Pilot</td><td>Data</td><td>Data</td><td>Null</td><td>Data</td><td>Data</td><td>Pilot</td><td>Data</td></tr></tbody>
+  </table></div>
+  <p>With QPSK, two coded bits choose one data constellation point. Six data positions therefore carry 12 coded bits per OFDM block. A pilot is also a constellation point, but its value is already known to the receiver. Changing the data bits changes the I/Q coefficients at the data positions. It does not move those positions in frequency.</p>
+</section>
+
+<section id="synthesis" class="section">
+  <h2>02 · Turn the block into time samples</h2>
+  <p>Take each occupied position <em>k</em>, generate a rotating complex tone at frequency <em>kΔf</em>, multiply it by that bin’s coefficient <em>X[k]</em>, and add all the results at each sample instant. This is the inverse discrete Fourier transform. An <strong>IFFT</strong> calculates it efficiently. A later RF stage shifts the baseband signal to the channel center and feeds the antenna.</p>
+  <p class="rf14-formula">Useful duration Tᵤ = 1/Δf<br>Sample rate fₛ = NΔf<br>Complex useful samples x[n] = (1/N) Σ X[k]e^(j2πkn/N)</p>
+  <p>For a 64-point transform at 15 kHz spacing, the complex sample rate is 960 kS/s. One sample interval is about 1.042 µs and 64 samples make a 66.667 µs useful block. The number of active frequencies is eight in our model, but the useful record still has 64 samples. Transform length, occupied-grid width and advertised RF channel width are separate quantities.</p>
+  <p>An integer index such as −1 is a position below the baseband center. In a conventional FFT array it is stored near the end, at index N − 1. It is not the final sample in time. Keep arrays of frequency values and arrays of time samples distinct, even when both contain N complex numbers.</p>
+</section>
+
+<section id="prefix" class="section">
+  <h2>03 · Copy the tail to form the cyclic prefix</h2>
+  <p>Suppose the useful block has samples x[0] through x[63]. For an eight-sample <strong>cyclic prefix</strong> (CP), copy x[56] through x[63] and send that copy immediately before x[0]. The receiver knows where to start its FFT and discards the copied interval. Sending a copy instead of just waiting is what makes a delayed version of the signal wrap around the current block in the useful receive window.</p>
+  <p>Imagine the receiver hears a direct signal and an echo six samples behind it. At the first useful sample, the direct path supplies x[0]. The echo supplies the sample transmitted six positions before x[0], the copy of x[58]. The entire useful receive window now looks like the sum of an ordinary block and a circularly shifted version of the same block. In frequency, a circular shift adds a predictable phase ramp across bins.</p>
+  <p>If the echo is ten samples late with an eight-sample prefix, the first two useful samples can contain energy from the previous block. The FFT then sees a mixture that one gain correction per bin cannot fully undo. This can cause both intersymbol interference and inter-carrier interference. The simple condition “prefix length at least the largest excess delay” assumes correctly placed timing, a causal finite channel referenced to the earliest path, and negligible change over the block.</p>
+  <div class="callout"><p>Use excess delay between relevant copies. A satellite path can take milliseconds to reach the receiver. Once acquisition locates the arrival, the prefix covers the difference between arrival times in the effective channel and the timing margin. It does not cover the full trip to the satellite.</p></div>
+</section>
+
+<section id="guards" class="section">
+  <h2>04 · Separate guards, DC and pilots</h2>
+  <div class="rf14-table"><table>
+    <thead><tr><th scope="col">Resource</th><th scope="col">Where it lives</th><th scope="col">What it does</th></tr></thead>
+    <tbody>
+      <tr><td>Cyclic prefix</td><td>Before the useful block in time</td><td>Provides room for delayed copies before the FFT window.</td></tr>
+      <tr><td>Edge guard bins</td><td>Near the ends of the assigned frequency grid</td><td>Leave space for filtering and emissions management near channel edges.</td></tr>
+      <tr><td>DC null</td><td>At zero baseband offset, when the chosen design leaves it empty</td><td>Can help avoid artifacts around the receiver’s local oscillator and DC offsets.</td></tr>
+      <tr><td>Pilot or reference signal</td><td>Known time-frequency positions</td><td>Helps estimate channel response or track timing and phase, depending on the waveform.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Leaving guard bins empty does not produce a perfect brick-wall spectrum. OFDM tones have sidelobes, and a real transmitter can add windowing or filtering to meet its emission mask. A pilot is an occupied position with a known value. A null is deliberately unoccupied. Both reduce the number of positions available for new user bits, for different reasons.</p>
+  <p>In 5G NR, <strong>demodulation reference signals</strong> (DM-RS) have defined sequences and resource mappings that depend on the physical channel and configuration. The two-pilot teaching layout here illustrates why a receiver needs a known value before it can infer what the channel did. <a href="#sources">NR resource grid and reference signals</a>.</p>
+</section>
+
+<section id="estimate" class="section">
+  <h2>05 · Estimate and equalize the channel</h2>
+  <p>After timing alignment, prefix removal and the FFT, a synchronized receiver with a sufficiently long prefix can model each bin by <em>Y[k] = H[k]X[k] + W[k]</em>. X is the transmitted point, Y is the measured one, H is the channel’s complex gain, and W is noise or other residual error. For a known nonzero pilot P, the received pilot divided by P is an estimate of H at that location.</p>
+  <p class="rf14-formula">Pilot estimate: Ĥ[k] = Y[k]/P[k]<br>Simple zero-forcing equalizer: X̂[k] = Y[k]/Ĥ[k]</p>
+  <p>For a pilot sent as 1 + j0 and received as 0.6 + j0.2, the estimate is 0.6 + j0.2. If a data point at a nearby bin experiences that same gain, dividing by it undoes that amplitude and phase change. A receiver can interpolate estimates across frequency and time or use a channel model. Widely spaced pilots can miss fast variation. A deep fade makes division by a small number amplify the noise. A practical equalizer may prefer a noise-aware approach, such as minimum mean square error (MMSE).</p>
+  <p>A two-path teaching channel with a direct coefficient of one and echo coefficient <em>a</em> delayed by <em>d</em> samples has theoretical bin gain <em>H[k] = 1 + a e<sup>−j2πkd/N</sup></em>. The lab’s ideal equalizer uses this exact response. Its pilot estimates are displayed separately. That separation lets you see whether a longer prefix fixes the FFT window even when the channel response is already known exactly.</p>
+</section>
+
+<section id="papr" class="section">
+  <h2>06 · Why composite peaks matter</h2>
+  <p>The tones can all point in the same complex direction at one instant and partially cancel at another. Even if each subcarrier uses constant-radius QPSK, their <em>sum</em> has a varying envelope. <strong>Peak-to-average power ratio</strong> (PAPR) compares the maximum instantaneous power to the average power over a stated interval.</p>
+  <p class="rf14-formula">PAPR (dB) = 10 log₁₀(max |x[n]|² / mean |x[n]|²)</p>
+  <p>With eight equal-power orthogonal tones, all phases aligned at a sample can make the composite amplitude eight times one tone’s amplitude. Its peak power is 64 times one tone’s power, while its useful-block mean power is eight times one tone’s power. That gives a PAPR of eight, or about 9.03 dB, for the aligned example. Mixed phases often yield smaller peaks for this block, but random mixtures can still produce large peaks.</p>
+  <p>A power amplifier needs enough headroom to preserve peaks. Operating at lower average output to leave headroom is called <strong>back-off</strong>. Clipping deforms the constellation and can create unwanted energy outside the intended band. Measure PAPR at a sufficiently fine sample rate, since the continuous peak can fall between ordinary IFFT samples. The lab evaluates the useful-block sum at four times the base sample density. It does not model the amplifier or estimate the PAPR distribution across traffic.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>07 · Worked timing and throughput example</h2>
+  <p>In this teaching design, 15 kHz spacing gives 66.667 µs of useful time. With an eight-sample prefix at 960 kS/s, the prefix adds 8.333 µs and the total block is 75.000 µs. A six-sample echo arrives 6.250 µs after the direct copy. The nominal timing margin is two samples, or about 2.083 µs before considering other effects.</p>
+  <p>Six data bins × two QPSK bits = 12 coded bits per block, or 160 kb/s with the prefix. At a hypothetical ¾ code rate that is 120 kb/s before further overhead. For the same six data bins and no prefix, the geometric coded rate would be 180 kb/s if the channel allowed it. Removing the guard time can make decoding fail even while the arithmetic rate rises.</p>
+  <p>With 30 kHz spacing at the same transform size, the sample interval and useful duration halve. An eight-sample prefix then covers about 4.167 µs. To compare the <em>same physical echo</em>, a 6.250 µs delay is now 12 samples, not six. In the lab, changing spacing keeps the echo delay in samples fixed until you change it. This matters when comparing numerologies in an aircraft or direct-to-device channel model.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>08 · Interactive waveform lab</h2>
+  <p>Two successive blocks pass through a direct path and a delayed echo with amplitude 0.55 and phase 30°. The receiver takes the nominal useful window from the second block. Compare its FFT with the expected grid. A second chart shows useful-block transmit power for this same block so you can inspect PAPR independently of the receive equalizer.</p>
+  <form id="rf14-form" class="rf14-form">
+    <label>Subcarrier spacing<select name="spacing"><option value="15">15 kHz</option><option value="30">30 kHz</option></select></label>
+    <label>Cyclic prefix (samples)<input name="prefix" type="number" min="0" max="24" step="1" value="8" required></label>
+    <label>Echo excess delay (samples)<input name="delay" type="number" min="0" max="24" step="1" value="6" required></label>
+    <label>Transmitted phases<select name="pattern"><option value="mixed">Mixed QPSK data</option><option value="aligned">All eight tones aligned</option></select></label>
+    <label>Receiver equalization<select name="equalizer"><option value="on">Ideal two-path gain correction</option><option value="off">Off</option></select></label>
+  </form>
+  <output id="rf14-output" class="rf14-result" aria-live="polite"></output>
+  <div id="rf14-visuals">
+    <figure class="rf14-plot">
+      <svg viewBox="0 0 360 112" role="img" aria-labelledby="window-title">
+        <title id="window-title">Prefix, receive FFT window and the samples used by the echo</title>
+        <rect x="6" y="24" width="90" height="19" fill="var(--line)"/>
+        <rect id="rf14-cp" y="24" height="19" fill="var(--orange)"/>
+        <rect x="96" y="24" width="240" height="19" fill="var(--blue)"/>
+        <rect id="rf14-echo" y="64" width="240" height="15" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect id="rf14-isi" y="64" height="15" fill="#a93835"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="24" y="15">Leading time context</text><text x="216" y="15" text-anchor="middle">Receiver FFT window</text>
+          <text x="24" y="100">Source samples observed through the echo</text>
+        </g>
+      </svg>
+      <figcaption>Orange is the copied prefix. Blue is the useful window. The outlined bar shifts left by the echo delay because the echo comes from earlier transmitted samples. Red marks energy sourced from the previous block.</figcaption>
+    </figure>
+    <figure class="rf14-plot">
+      <svg viewBox="0 0 360 128" role="img" aria-labelledby="power-title">
+        <title id="power-title">Oversampled useful-block transmit power relative to mean</title>
+        <path d="M37 24V98H346 M37 89H346" fill="none" stroke="var(--line)"/>
+        <path id="rf14-power" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="37" y="13">Power ÷ mean power</text><text x="31" y="28" text-anchor="end">8</text><text x="31" y="93" text-anchor="end">1</text>
+          <text x="37" y="114">0</text><text id="rf14-duration" x="346" y="114" text-anchor="end"></text>
+        </g>
+      </svg>
+      <figcaption>The vertical scale runs from 0 to 8. The aligned pattern reaches the theoretical eight-tone peak.</figcaption>
+    </figure>
+    <div class="rf14-table"><table>
+      <thead><tr><th scope="col">Bin</th><th scope="col">Use</th><th scope="col">Sent I, Q</th><th scope="col">Received after selected correction</th><th scope="col">Pilot H estimate</th></tr></thead>
+      <tbody id="rf14-bins"></tbody>
+    </table></div>
+  </div>
+  <ol>
+    <li>Start at eight prefix samples and six echo samples with equalization on. The lab should recover the original data points. Turn equalization off to see the gain and phase changes that remain despite a sufficient prefix.</li>
+    <li>Restore equalization and reduce the prefix to four samples. The first two useful FFT samples now receive some energy from the previous block. Inspect the error at the nominally unused DC bin and the difference between sent and recovered points.</li>
+    <li>Set the prefix exactly equal to the echo delay, then one sample shorter. The ideal model recovers the first case exactly. The second can have residual error even with perfect knowledge of the channel.</li>
+    <li>Restore the long prefix and switch to aligned phases. See how the transmit PAPR changes even though the carrier count, symbol duration and code-free mapped bit rate stay fixed.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf14-quiz">
+  <h2>09 · Knowledge check</h2>
+  <details><summary>What is a resource element?</summary><p>One position in a time-frequency grid, a particular subcarrier in a particular OFDM symbol interval.</p></details>
+  <details><summary>How many coded bits do six QPSK data bins carry per block?</summary><p>12 coded bits.</p></details>
+  <details><summary>How do you make an eight-sample cyclic prefix for a 64-sample block?</summary><p>Copy the last eight useful samples and place them before the block.</p></details>
+  <details><summary>Can an echo with six samples of excess delay fit within an eight-sample prefix?</summary><p>Yes under the model’s timing assumptions, with two samples of margin.</p></details>
+  <details><summary>Does the prefix need to cover the full satellite propagation delay?</summary><p>It covers relevant excess delays and timing uncertainty after the receiver has acquired the arrival.</p></details>
+  <details><summary>What is the difference between a pilot and a null?</summary><p>A pilot contains a known nonzero signal. A null is unoccupied.</p></details>
+  <details><summary>How does a known pilot let you estimate H?</summary><p>Divide the measured complex pilot value by the complex pilot you expected.</p></details>
+  <details><summary>Why is equalization still needed with a sufficient prefix?</summary><p>The prefix preserves the per-bin model. The channel can still attenuate or rotate each bin.</p></details>
+  <details><summary>What can go wrong with division by a small H?</summary><p>Zero-forcing equalization can greatly amplify noise on a deeply faded bin.</p></details>
+  <details><summary>Why can QPSK subcarriers still produce large transmit peaks?</summary><p>Their individual phases can align and the component amplitudes add at the same instant.</p></details>
+  <details><summary>How long is an eight-sample prefix at 960 kS/s?</summary><p>About 8.333 µs.</p></details>
+  <details><summary>What does a 6.250 µs echo become at 1.92 MS/s?</summary><p>12 samples. Holding a delay fixed in seconds changes the sample count when the sample rate changes.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>10 · Reference documents</h2>
+  <ul>
+    <li>Multipath, circular convolution and per-bin OFDM equalization. <a href="https://web.stanford.edu/~dntse/papers/book121004.pdf#page=119">Tse and Viswanath, section 3.4.4</a>.</li>
+    <li>NR resource grid, OFDM signal generation and demodulation reference signals. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.09.00_60/ts_138211v170900p.pdf">3GPP TS 38.211, clauses 4.4, 5.3, 6.4 and 7.4</a>.</li>
+    <li>Peak-to-average power ratio and RF nonlinearity. <a href="https://www.ee.iitm.ac.in/uday/notes/wsd/ofdmimp.html">IIT Madras, OFDM impairments</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-15, <em>OFDMA and Resource Allocation</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-13.html"><span class="dir">← PREVIOUS</span><span class="ttl">OFDM from First Principles</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-14 · Building an OFDM Waveform</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf14-form');
+  const output = id('rf14-output');
+  const N = 64;
+  const tau = 2*Math.PI;
+  const a = Math.SQRT1_2;
+  const zero = {i:0,q:0};
+  const aligned = {i:a,q:a};
+  const echo = {i:.55*Math.cos(Math.PI/6),q:.55*Math.sin(Math.PI/6)};
+  const active = [-4,-3,-2,-1,1,2,3,4];
+  const pilots = new Set([-3,3]);
+  const mixed = [[-a,a],[a,a],[a,-a],[-a,-a],[a,a],[a,-a],[a,a],[-a,a]];
+
+  function rotate({i,q},turns) {
+    const angle=tau*turns, c=Math.cos(angle), s=Math.sin(angle);
+    return {i:i*c-q*s,q:i*s+q*c};
+  }
+
+  function multiply(a,b) {
+    return {i:a.i*b.i-a.q*b.q,q:a.i*b.q+a.q*b.i};
+  }
+
+  function energy({i,q}) {
+    return i*i+q*q;
+  }
+
+  function divide(a,b) {
+    const p=multiply(a,{i:b.i,q:-b.q});
+    const norm=energy(b);
+    return {i:p.i/norm,q:p.q/norm};
+  }
+
+  function synthesize(bins,length) {
+    return Array.from({length},(_,n)=>{
+      let i=0,q=0;
+      for(const [k,symbol] of bins){
+        const component=rotate(symbol,k*n/length);
+        i+=component.i; q+=component.q;
+      }
+      return {i:i/N,q:q/N};
+    });
+  }
+
+  function analyze(samples,k) {
+    let i=0,q=0;
+    for(let n=0;n<N;n++){
+      const component=rotate(samples[n],-k*n/N);
+      i+=component.i; q+=component.q;
+    }
+    return {i,q};
+  }
+
+  function addPrefix(samples,prefix) {
+    return [...samples.slice(N-prefix),...samples];
+  }
+
+  function buildBins(pattern) {
+    return new Map(active.map((k,n)=>{
+      const [i,q]=mixed[n];
+      return [k,pattern==='aligned'?aligned:{i,q}];
+    }));
+  }
+
+  function simulate(bins,prefix,delay,equalize) {
+    const previous=new Map([...bins].map(([k,symbol])=>[k,rotate(symbol,0.25)]));
+    const stream=[...addPrefix(synthesize(previous,N),prefix),...addPrefix(synthesize(bins,N),prefix)];
+    const start=N+2*prefix;
+    const window=Array.from({length:N},(_,n)=>{
+      const current=stream[start+n], delayed=multiply(stream[start+n-delay],echo);
+      return {i:current.i+delayed.i,q:current.q+delayed.q};
+    });
+    const recovered=new Map();
+    const pilotEstimates=new Map();
+    for(const k of [...active,0]){
+      const raw=analyze(window,k);
+      const response=rotate(echo,-k*delay/N);
+      const h={i:1+response.i,q:response.q};
+      recovered.set(k,equalize?divide(raw,h):raw);
+      if(pilots.has(k)) pilotEstimates.set(k,divide(raw,bins.get(k)));
+    }
+    return {recovered,pilotEstimates};
+  }
+
+  function number(value,digits=3) {
+    return (Math.abs(value)<0.5*10**(-digits)?0:value).toFixed(digits);
+  }
+
+  function renderWindows(prefix,delay) {
+    const px=240/N;
+    const cpLeft=96-prefix*px, echoLeft=96-delay*px;
+    id('rf14-cp').setAttribute('x',cpLeft);
+    id('rf14-cp').setAttribute('width',prefix*px);
+    id('rf14-echo').setAttribute('x',echoLeft);
+    id('rf14-isi').setAttribute('x',echoLeft);
+    id('rf14-isi').setAttribute('width',Math.max(0,cpLeft-echoLeft));
+  }
+
+  function renderPower(bins,duration) {
+    const powers=synthesize(bins,4*N).map(energy);
+    const mean=powers.reduce((sum,p)=>sum+p,0)/powers.length;
+    const peak=Math.max(...powers);
+    const line=powers.map((p,n)=>(n?'L':'M')+(37+309*n/powers.length).toFixed(2)+' '+(98-74*p/(8*mean)).toFixed(2));
+    id('rf14-power').setAttribute('d',line.join(''));
+    id('rf14-duration').textContent=number(duration)+' µs';
+    return 10*Math.log10(peak/mean);
+  }
+
+  function renderBins(bins,recovered,pilotEstimates) {
+    const pair = ({i,q}) => '('+number(i)+', '+number(q)+')';
+    const rows = Array.from({length:9},(_,index)=>{
+      const k=index-4;
+      const row=document.createElement('tr');
+      const use=k===0?'DC null':pilots.has(k)?'Pilot':'Data';
+      for(const value of [k,use,pair(bins.get(k)||zero),pair(recovered.get(k)),pilots.has(k)?pair(pilotEstimates.get(k)):'—']){
+        const cell=document.createElement('td');
+        cell.textContent=value;
+        row.append(cell);
+      }
+      return row;
+    });
+    id('rf14-bins').replaceChildren(...rows);
+    const data=active.filter(k=>!pilots.has(k));
+    const error=data.reduce((sum,k)=>{
+      const sent=bins.get(k), received=recovered.get(k);
+      return sum+energy({i:received.i-sent.i,q:received.q-sent.q});
+    },0);
+    return 100*Math.sqrt(error/data.length);
+  }
+
+  function update() {
+    const visuals=id('rf14-visuals');
+    visuals.hidden=!form.matches(':valid');
+    if(visuals.hidden){
+      output.textContent='Enter whole sample counts from 0 to 24.';
+      return;
+    }
+    const field = name=>form.elements.namedItem(name);
+    const spacing=Number(field('spacing').value);
+    const prefix=field('prefix').valueAsNumber, delay=field('delay').valueAsNumber;
+    const bins=buildBins(field('pattern').value);
+    const equalize=field('equalizer').value==='on';
+    const duration=1000/spacing, sampleTime=duration/N;
+    const total=duration+prefix*sampleTime;
+    const {recovered,pilotEstimates}=simulate(bins,prefix,delay,equalize);
+    renderWindows(prefix,delay);
+    const papr=renderPower(bins,duration);
+    const evm=renderBins(bins,recovered,pilotEstimates);
+    const margin=prefix-delay;
+    output.textContent=[
+      'Useful block '+number(duration)+' µs · Prefix '+number(prefix*sampleTime)+' µs · Echo '+number(delay*sampleTime)+' µs',
+      margin>=0?'Prefix margin '+margin+' samples':'Echo exceeds prefix by '+(-margin)+' samples',
+      'Data EVM '+number(evm,2)+'% · DC-bin magnitude '+number(Math.sqrt(energy(recovered.get(0)))),
+      'Transmit PAPR '+number(papr,2)+' dB · Coded mapping rate '+number(12000/total,2)+' kb/s'
+    ].join('\n');
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  update();
+
+  const progress=id('readingProgress');
+  function updateProgress(){
+    const range=document.documentElement.scrollHeight-window.innerHeight;
+    const fraction=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+    progress.style.width=100*fraction+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
