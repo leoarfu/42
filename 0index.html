@@ -38,14 +38,11 @@ header button:hover { background: #ff004f; color: black; }
 .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(26px, 5vw, 44px); margin-bottom: 20px; font-weight: 800; }
 .hero p { max-width: 650px; margin: auto; font-size: 14px; line-height: 1.7; opacity: 0; transform: translateY(15px); animation: fadeUpIn 1.2s ease-out forwards; animation-delay: 0.5s; }
 @keyframes fadeUpIn { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 0.85; transform: translateY(0); } }
-@media (max-height: 500px) and (orientation: landscape) { .hero { padding-top: 20px; min-height: auto; } .hero h1 { font-size: 28px; } .invader { font-size: 20px; top: 80%; } }
+@media (max-height: 500px) and (orientation: landscape) { .hero { padding-top: 20px; min-height: auto; } .hero h1 { font-size: 28px; } }
 
 .lightning { width: clamp(60px, 6vw, 110px); margin: 0 auto 18px; display: block; animation: boltGlow 3s ease-in-out infinite; }
 @keyframes boltGlow { 0% { filter: drop-shadow(0 0 8px #ff004f); } 50% { filter: drop-shadow(0 0 20px #00d9ff); } 100% { filter: drop-shadow(0 0 8px #ff004f); } }
 
-.invader { position: fixed; font-size: clamp(26px, 3vw, 40px); top: 40%; left: -50px; animation: orbitDrift 25s linear infinite; cursor: pointer; z-index: 50; }
-@keyframes orbitDrift { 0% { transform: translate(0, -20px); } 25% { transform: translate(30vw, -60px); } 50% { transform: translate(65vw, 10px); } 75% { transform: translate(40vw, 60px); } 100% { transform: translate(110vw, -10px); } }
-.invader-inner { display: inline-block; transform-origin: center; }
 
 /* ---------- AUTH MODAL ---------- */
 .auth-btn { background: transparent; border: 1px solid #ff004f; color: #ff004f; padding: 8px 18px; font-size: 12px; margin: 8px 6px; cursor: pointer; transition: 0.3s ease; letter-spacing: 1px; }
@@ -87,29 +84,67 @@ header button:hover { background: #ff004f; color: black; }
 .close-btn { position: absolute; top:10px; right:15px; background: transparent; border: none; color: #ffffff; font-size: 24px; cursor: pointer; z-index: 3; transition: 0.2s ease; }
 .close-btn:hover { transform: scale(1.2); color: #ff004f; }
 
-/* ---------- INVADER EXPLOSION & ENDGAME ---------- */
+.invader {
+    position: fixed;
+    top: clamp(4rem, 42vh, 26rem);
+    left: 10px;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(26px, 3vw, 40px);
+    animation: orbitDrift 11s ease-in-out infinite;
+    cursor: pointer;
+    touch-action: manipulation;
+    z-index: 50;
+}
+.invader[aria-disabled="true"] { pointer-events: none; }
+.invader.is-respawning { visibility: hidden; }
+.invader-inner { display: block; transform-origin: center; }
+.invader.is-spinning .invader-inner { animation: invaderSpin .35s ease-in both; }
+
+@keyframes orbitDrift {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(calc(47vw - 26px), -3vh); }
+    50% { transform: translate(calc(100vw - 68px), 2vh); }
+    75% { transform: translate(calc(53vw - 26px), 7vh); }
+}
+@keyframes invaderSpin { to { transform: rotate(540deg) scale(1.4); } }
+
 .baby-invader {
     position: fixed;
-    top: 0; left: 0;
-    font-size: clamp(16px, 2vw, 24px);
-    z-index: 9999;
-    pointer-events: none; /* So they don't block you from clicking other things */
+    top: 0;
+    left: 0;
+    font-size: 18px;
+    z-index: 60;
+    pointer-events: none;
     will-change: transform;
 }
 
-@keyframes endgameShake {
-    0% { transform: translate(0,0) rotate(0deg); }
-    10% { transform: translate(-20px, 20px) rotate(-2deg); }
-    20% { transform: translate(20px, -20px) rotate(2deg); }
-    30% { transform: translate(-20px, -20px) rotate(-4deg); }
-    40% { transform: translate(20px, 20px) rotate(4deg); }
-    50% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
-    100% { transform: translateY(100vh) rotate(180deg) scale(0); opacity: 0; }
+html.warp-active { overflow: hidden; overscroll-behavior: none; }
+#flight-scene.is-warping {
+    transform-origin: var(--warp-x) var(--warp-y);
+    animation: whirlpoolReturn var(--warp-duration) linear both;
+    will-change: transform, opacity;
 }
-
-body.tumbling {
-    animation: endgameShake 3s ease-in-out forwards;
-    overflow: hidden;
+#warpCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 70;
+}
+@keyframes whirlpoolReturn {
+    0%   { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+    18%  { transform: translate(-2vmin, 3vmin) rotate(-27deg) scale(.92); opacity: 1; }
+    33%  { transform: translate(2vmin, -1vmin) rotate(-220deg) scale(.42); opacity: .84; }
+    50%  { transform: translate(0, 0) rotate(-702deg) scale(.018); opacity: .08; }
+    56%  { transform: translate(0, 0) rotate(-720deg) scale(.012); opacity: 0; }
+    67%  { transform: translate(0, 0) rotate(-720deg) scale(.055); opacity: .45; }
+    84%  { transform: translate(0, 0) rotate(-720deg) scale(.76); opacity: .88; }
+    95%  { transform: translate(0, 0) rotate(-720deg) scale(1.015); opacity: 1; }
+    100% { transform: translate(0, 0) rotate(-720deg) scale(1); opacity: 1; }
 }
 
 :root {
@@ -185,7 +220,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
     .resource-list { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .lightning, .invader, .tumbling, .modal-lodge-container,
+    .lightning, .modal-lodge-container,
     .hero .intro-copy { animation: none !important; }
     .progress-fill { transition: none; }
 }
@@ -201,15 +236,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
     background: none; border: 0; font-family: inherit; line-height: 1.2;
 }
 .modal-backdrop { z-index: 110; }
-@media (prefers-reduced-motion: reduce) {
-    .invader { top: auto; bottom: 1rem; left: auto; right: 1rem; }
-}
 </style>
 
 </head>
 <body>
 
 <canvas id="starsCanvas" aria-hidden="true"></canvas>
+<canvas id="warpCanvas" aria-hidden="true" hidden></canvas>
+<div id="flight-scene">
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header>
@@ -234,7 +268,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
     </svg>
         <h1 id="site-title">LEO Architecture Fundamentals</h1>
         <p class="intro-copy">A self-directed learning hub for satellite architecture, RF engineering and mobile connectivity. Choose a track to study, or jump to a technical reference.</p>
-        <button class="invader" type="button" aria-label="Space Invader"><span class="invader-inner" aria-hidden="true">👾</span></button>
     </section>
 
 <section id="tracks" class="section-block" aria-labelledby="tracks-title">
@@ -290,6 +323,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 </main>
 
 <footer class="site-footer">© 2026 LEOAF · ESTABLISHED IN THE FUTURE</footer>
+<button class="invader" type="button" aria-label="Space Invader"><span class="invader-inner" aria-hidden="true">👾</span></button>
+</div>
 
 <div id="authModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-lodge-container">
@@ -325,117 +360,179 @@ animateStars();
 </script>
 
 <script>
-const invader = document.querySelector('.invader');
-const invaderInner = document.querySelector('.invader-inner');
+(() => {
+    const invader = document.querySelector(".invader");
+    const sprite = invader.querySelector(".invader-inner");
+    const scene = document.getElementById("flight-scene");
+    const warpCanvas = document.getElementById("warpCanvas");
+    const warpContext = warpCanvas.getContext("2d");
+    const characters = [
+        ["👾", "Space Invader"],
+        ["👽", "Alien"],
+        ["🛸", "Spaceship"]
+    ];
+    const warpDuration = 3600;
+    let character = 0;
+    let busy = false;
+    let warpFrame = 0;
+    let restoreFocus = false;
 
-// The sequence of invaders that will show up
-const invaderEmojis = ['👾', '👽', '🛸']; 
-let clickCount = 0;
-let babies = [];
-let animationFrameId;
+    function showCharacter() {
+        const [emoji, name] = characters[character];
+        sprite.textContent = emoji;
+        invader.setAttribute("aria-label", name);
+        invader.removeAttribute("aria-disabled");
+        invader.classList.remove("is-spinning", "is-respawning");
+        busy = false;
+    }
 
-invader.addEventListener('click', () => {
-    if (invader.style.pointerEvents === 'none') return; // Prevent spam clicking
-    clickCount++;
-    invader.style.pointerEvents = 'none';
-
-    // 1. Spin and grow the current invader
-    invaderInner.style.transition = 'transform 0.4s ease-in';
-    invaderInner.style.transform = 'rotate(1080deg) scale(1.5)';
-
-    // 2. Explode after the spin finishes
-    setTimeout(() => {
-        const rect = invader.getBoundingClientRect();
-        explodeBabies(rect, invaderEmojis[clickCount - 1]);
-
-        // Hide the parent invader and stop its orbit
-        invader.style.animation = 'none';
-        invader.style.opacity = '0';
-
-        if (clickCount < 3) {
-            // 3. Bring in the next invader after a short delay
-            setTimeout(() => {
-                invaderInner.textContent = invaderEmojis[clickCount];
-                invaderInner.style.transition = 'none';
-                invaderInner.style.transform = 'rotate(0deg) scale(1)';
-
-                // Respawn it and restart the orbit animation
-                invader.style.opacity = '1';
-                void invader.offsetWidth; // Force a browser reflow to restart CSS animation
-                invader.style.animation = 'orbitDrift 25s linear infinite';
-                invader.style.pointerEvents = 'auto'; // Re-enable clicks
-            }, 2000); // Wait 2 seconds before the new invader appears
-        } else {
-            // 4. Endgame: Let them bounce for a bit, then shake, tumble, and reset
-            setTimeout(() => {
-                document.body.classList.add('tumbling');
-                setTimeout(() => {
-                    location.reload(); // Refresh the page to cleanly reset to the initial state
-                }, 3000); // Wait for the 3s CSS tumble animation to finish
-            }, 4000); // Let the 3rd batch of babies bounce for 4 seconds first
-        }
-    }, 400); // 400ms matches the spin animation duration
-});
-
-function explodeBabies(rect, emoji) {
-    const numBabies = 15; // How many babies per explosion
-    const startX = rect.left + rect.width / 2;
-    const startY = rect.top + rect.height / 2;
-
-    for (let i = 0; i < numBabies; i++) {
-        const baby = document.createElement('div');
-        baby.className = 'baby-invader';
-        baby.textContent = emoji;
-
-        // Give them random vibrant colors using CSS hue-rotate
-        const hue = Math.floor(Math.random() * 360);
-        baby.style.filter = `hue-rotate(${hue}deg) saturate(3) brightness(1.2)`;
-
-        document.body.appendChild(baby);
-
-        // Calculate a random direction and speed for the physics engine
-        const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 4 + 4; // Speed between 4 and 8
-
-        babies.push({
-            el: baby,
-            x: startX,
-            y: startY,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed
+    function burst(bounds, emoji) {
+        const particles = Array.from({ length: 15 }, (_, index) => {
+            const node = document.createElement("span");
+            node.className = "baby-invader";
+            node.setAttribute("aria-hidden", "true");
+            node.textContent = emoji;
+            scene.append(node);
+            const angle = (index + Math.random()) * Math.PI * 2 / 15;
+            const speed = 100 + Math.random() * 160;
+            return {
+                node, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2,
+                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed
+            };
         });
+        let last = performance.now();
+        const start = last;
+        function move(now) {
+            const age = now - start;
+            if (age >= 950) {
+                particles.forEach(({ node }) => node.remove());
+                return;
+            }
+            const dt = Math.min(.05, (now - last) / 1000);
+            last = now;
+            const right = Math.max(0, innerWidth - 22);
+            const bottom = Math.max(0, innerHeight - 22);
+            for (const particle of particles) {
+                particle.x += particle.vx * dt;
+                particle.y += particle.vy * dt;
+                if (particle.x < 0 || particle.x > right) particle.vx *= -1;
+                if (particle.y < 0 || particle.y > bottom) particle.vy *= -1;
+                particle.x = Math.max(0, Math.min(right, particle.x));
+                particle.y = Math.max(0, Math.min(bottom, particle.y));
+                particle.node.style.transform = `translate(${particle.x}px, ${particle.y}px)`;
+                particle.node.style.opacity = String(Math.min(1, (950 - age) / 300));
+            }
+            requestAnimationFrame(move);
+        }
+        requestAnimationFrame(move);
     }
 
-    // Start the physics loop if it isn't already running
-    if (!animationFrameId) {
-        animateBabies();
+    function paintTunnel() {
+        if (!warpContext) return;
+        const streaks = Array.from({ length: 145 }, (_, index) => ({
+            angle: Math.random() * Math.PI * 2,
+            distance: Math.random(),
+            hue: index % 9 === 0 ? 330 : index % 5 === 0 ? 190 : 220
+        }));
+        const start = performance.now();
+
+        function draw(now) {
+            const p = Math.min(1, (now - start) / warpDuration);
+            const width = innerWidth;
+            const height = innerHeight;
+            if (warpCanvas.width !== width || warpCanvas.height !== height) {
+                warpCanvas.width = width;
+                warpCanvas.height = height;
+            }
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.hypot(centerX, centerY);
+            const collapse = p < .55;
+            const intensity = Math.min(1, p / .12, (1 - p) / .23);
+            const sweep = collapse ? p / .55 : (p - .55) / .45;
+            warpContext.clearRect(0, 0, width, height);
+            warpContext.fillStyle = `rgba(0, 7, 20, ${intensity * .32})`;
+            warpContext.fillRect(0, 0, width, height);
+            warpContext.lineCap = "round";
+
+            for (const star of streaks) {
+                const travel = (star.distance + sweep * (collapse ? 1.4 : 2.2)) % 1;
+                const r = radius * (collapse ? 1 - travel : travel ** 1.65);
+                const angle = star.angle + (collapse ? -sweep * 5 - r / radius * 2.3 : -2.75);
+                const tail = collapse ? angle + .20 : angle;
+                const inner = collapse ? r * 1.11 + 9 : r * (.83 - .26 * Math.sin(Math.PI * sweep));
+                const alpha = intensity * (.35 + .6 * star.distance);
+                warpContext.strokeStyle = `hsla(${star.hue}, 100%, ${67 + 23 * star.distance}%, ${alpha})`;
+                warpContext.lineWidth = .6 + star.distance * 1.7;
+                warpContext.beginPath();
+                warpContext.moveTo(centerX + Math.cos(tail) * inner, centerY + Math.sin(tail) * inner);
+                warpContext.lineTo(centerX + Math.cos(angle) * r, centerY + Math.sin(angle) * r);
+                warpContext.stroke();
+            }
+            const core = radius * (.026 + .17 * Math.exp(-((p - .55) ** 2) / .017));
+            const glow = warpContext.createRadialGradient(centerX, centerY, 0, centerX, centerY, core);
+            glow.addColorStop(0, `rgba(235, 249, 255, ${intensity * .78})`);
+            glow.addColorStop(.2, `rgba(119, 227, 255, ${intensity * .5})`);
+            glow.addColorStop(1, "rgba(53, 105, 255, 0)");
+            warpContext.fillStyle = glow;
+            warpContext.fillRect(centerX - core, centerY - core, core * 2, core * 2);
+            if (p < 1) warpFrame = requestAnimationFrame(draw);
+        }
+
+        warpFrame = requestAnimationFrame(draw);
     }
-}
 
-// The physics engine loop
-function animateBabies() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const babySize = 24; // Approximate bounding box of a baby
+    function startWarp() {
+        document.documentElement.classList.add("warp-active");
+        const bounds = scene.getBoundingClientRect();
+        scene.style.setProperty("--warp-x", `${innerWidth / 2 - bounds.left}px`);
+        scene.style.setProperty("--warp-y", `${innerHeight / 2 - bounds.top}px`);
+        scene.style.setProperty("--warp-duration", `${warpDuration}ms`);
+        scene.inert = true;
+        warpCanvas.hidden = false;
+        scene.classList.add("is-warping");
+        paintTunnel();
+    }
 
-    babies.forEach(b => {
-        // Move them
-        b.x += b.vx;
-        b.y += b.vy;
+    function endWarp() {
+        cancelAnimationFrame(warpFrame);
+        warpCanvas.hidden = true;
+        scene.classList.remove("is-warping");
+        document.documentElement.classList.remove("warp-active");
+        scene.inert = false;
+        character = 0;
+        showCharacter();
+        if (restoreFocus) invader.focus({ preventScroll: true });
+    }
 
-        // Bounce off the screen limits
-        if (b.x <= 0) { b.x = 0; b.vx *= -1; }
-        if (b.x >= w - babySize) { b.x = w - babySize; b.vx *= -1; }
-        if (b.y <= 0) { b.y = 0; b.vy *= -1; }
-        if (b.y >= h - babySize) { b.y = h - babySize; b.vy *= -1; }
-
-        // Apply new positions to the DOM
-        b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
+    scene.addEventListener("animationend", event => {
+        if (event.target === scene && event.animationName === "whirlpoolReturn") endWarp();
+    });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && scene.classList.contains("is-warping")) endWarp();
     });
 
-    // Request the next frame
-    animationFrameId = requestAnimationFrame(animateBabies);
-}
+    invader.addEventListener("click", event => {
+        if (busy) return;
+        busy = true;
+        restoreFocus = event.detail === 0;
+        invader.setAttribute("aria-disabled", "true");
+        invader.classList.add("is-spinning");
+        setTimeout(() => {
+            burst(invader.getBoundingClientRect(), characters[character][0]);
+            invader.classList.add("is-respawning");
+            setTimeout(() => {
+                character++;
+                if (character === characters.length) {
+                    startWarp();
+                    return;
+                }
+                showCharacter();
+                if (restoreFocus) invader.focus({ preventScroll: true });
+            }, 1000);
+        }, 350);
+    });
+})();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -470,7 +567,7 @@ const requestedDestination = catalogRoutes.get(query.get("open"));
 let loginDestination = requestedDestination || defaultDestination;
 let loginReturnFocus = launchBtn;
 let loginOpened = false;
-const pageContent = document.querySelectorAll("body > header, body > main, body > footer, .skip-link");
+const pageContent = document.getElementById("flight-scene");
 
 function openLogin(destination, trigger) {
     loginDestination = destination;
@@ -479,7 +576,7 @@ function openLogin(destination, trigger) {
     authModal.style.display = "flex";
     authMessage.innerText = "";
     authMessage.style.color = "white";
-    pageContent.forEach(element => { element.inert = true; });
+    pageContent.inert = true;
     emailInput.focus({ preventScroll: true });
 }
 
@@ -533,7 +630,7 @@ for (const link of document.querySelectorAll("[data-login-entry]")) {
 function dismissLogin() {
     loginOpened = false;
     authModal.style.display = "none";
-    pageContent.forEach(element => { element.inert = false; });
+    pageContent.inert = false;
     loginReturnFocus.focus({ preventScroll: true });
 }
 
