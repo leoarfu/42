@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-12 — Bandwidth and Data Throughput · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf12-table { overflow-x:auto; margin:1rem 0; }
+.rf12-table table { width:100%; border-collapse:collapse; }
+.rf12-table td,.rf12-table th { padding:.55rem .65rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.rf12-table th,.rf12-quiz summary { font-family:var(--sans); }
+.rf12-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf12-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf12-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf12-form input,.rf12-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf12-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf12-bars { margin:1rem 0; }
+.rf12-bars dt { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3em; font-family:var(--sans); }
+.rf12-bars dd { margin:0 0 .65rem; background:var(--line); }
+.rf12-bars dd span { display:block; height:.5rem; background:var(--blue); }
+.rf12-bars dd:last-child span { background:var(--orange); }
+.rf12-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf12-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 12 OF 24</span>
+  <span>PART 03 — HOW ELECTROMAGNETIC WAVES CARRY INFORMATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-12 · Link performance</div>
+  <h1>Bandwidth and Data Throughput</h1>
+  <p class="lesson-intro">A satellite modem sends 30 million symbols per second in a 40 MHz slot. How many bits does that carry? How much goes to error correction and framing? Follow the numbers until you can explain what an application sees, and why that rate can fall even when the carrier and symbol rate stay fixed.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#units">01 — Hz, baud and bits per second</a>
+  <a href="#rates">02 — Modulation, coding and useful bits</a>
+  <a href="#shaping">03 — Pulse shaping, Nyquist and roll-off</a>
+  <a href="#efficiency">04 — Spectral efficiency and bandwidth budgets</a>
+  <a href="#goodput">05 — From modem rate to application goodput</a>
+  <a href="#frame">06 — Count an actual DVB-S2 frame</a>
+  <a href="#capacity">07 — Shannon capacity and received power</a>
+  <a href="#case">08 — Worked aircraft Ku-band link</a>
+  <a href="#lab">09 — Interactive throughput lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="units" class="section">
+  <h2>01 · Hz, baud and bits per second</h2>
+  <p>One symbol is one choice the transmitter makes from a set of allowed signal states. In QPSK, for example, the transmitter selects one of four phases each symbol interval. The rate of those choices is measured in <strong>baud</strong>. One baud is one symbol per second. A 30 MBd signal uses 30 million symbol intervals per second, each about 33.3 nanoseconds long.</p>
+  <div class="rf12-table"><table>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">Example</th><th scope="col">What it counts</th></tr></thead>
+    <tbody>
+      <tr><td>RF center</td><td>14.250 GHz</td><td>Oscillations per second at the nominal carrier center.</td></tr>
+      <tr><td>Channel bandwidth</td><td>40 MHz</td><td>Width of the channel’s frequency allocation in this example.</td></tr>
+      <tr><td>Symbol rate</td><td>30 MBd</td><td>Symbol intervals per second on this single carrier.</td></tr>
+      <tr><td>Coded mapping rate with QPSK</td><td>60 Mb/s</td><td>Coded bits per second if every interval carries a mapped data symbol.</td></tr>
+      <tr><td>Application goodput</td><td>Depends on the link and traffic</td><td>Useful application payload delivered once per second of elapsed time.</td></tr>
+    </tbody>
+  </table></div>
+  <p>At 14.250 GHz and 30 MBd there are about 475 carrier cycles per symbol interval. A GHz carrier can carry a modest bit rate. The radio center determines where the signal sits in spectrum, while the symbol clock and mapping determine how fast the modem presents data.</p>
+</section>
+
+<section id="rates" class="section">
+  <h2>02 · Modulation, coding and useful bits</h2>
+  <p>If there are M distinct and equally labeled choices in a fixed binary mapping, where M is a power of two, each symbol can represent log₂(M) bits. QPSK uses four choices, so it carries two coded bits per mapped symbol. 16APSK or 16-QAM uses 16 choices, so it carries four. The word “coded” matters because the mapper sees the output of the forward error correction encoder.</p>
+  <p class="rf12-formula">Mapped coded rate = Rₛ × log₂(M)<br>Nominal information rate = Rₛ × log₂(M) × code rate</p>
+  <p>The <strong>code rate</strong> is the fraction of coded bits represented by the encoder’s input bits. With a ¾ code, four coded bits correspond to three input bits on average. A QPSK ¾ carrier at 30 MBd therefore maps at 60 Mb/s and represents 45 Mb/s before further overhead. A 16APSK ¾ carrier at the same rate maps at 120 Mb/s and represents 90 Mb/s in the same nominal accounting.</p>
+  <p>Those rates assume every interval carries a mapped data symbol. A pilot is a known symbol sent to help the receiver estimate the channel. A physical-layer header tells the receiver how to interpret the following frame. These consume intervals. A standard can also have an outer code and a baseband header that make the useful fraction smaller than the nominal code label suggests.</p>
+</section>
+
+<section id="shaping" class="section">
+  <h2>03 · Pulse shaping, Nyquist and roll-off</h2>
+  <p>The transmitter gives each symbol a <strong>pulse shape</strong> and adds delayed copies weighted by the symbols. Pulses can extend into neighboring intervals. The receiver can still separate them if the combined transmit, channel and receive response gives each neighboring pulse a zero contribution at the ideal decision instant. This is the <strong>Nyquist zero-ISI condition</strong>. ISI means intersymbol interference.</p>
+  <p>The ideal sinc pulse is one example of a pulse with zeros one symbol interval apart. Its ideal complex-baseband spectrum extends from −Rₛ/2 to +Rₛ/2. Its time-domain tails decay slowly. Raised-cosine shaping trades more frequency width for a smoother transition at the frequency edges. A practical split uses root-raised-cosine filters at the transmitter and receiver so their ideal combined response is raised cosine.</p>
+  <p class="rf12-formula">Ideal complex-baseband edges = ±Rₛ(1 + α)/2<br>Corresponding RF span around the carrier = Rₛ(1 + α)</p>
+  <p>The <strong>roll-off factor</strong> α is the fractional expansion over the zero-roll-off width in this model. A 30 MBd carrier with α = 0.20 spans 36 MHz, or 18 MHz to each side of its center. At α = 0.35 it spans 40.5 MHz. Filters are finite in practice. Meet the measured emission mask and operating limits as well as the ideal geometric fit. <a href="#sources">DVB-S2 pulse-shaping reference</a>.</p>
+  <div class="callout"><p>Nyquist’s zero-ISI criterion concerns <strong>symbol decisions</strong>. The Nyquist sampling condition concerns how fast a waveform must be <strong>sampled</strong> to prevent aliasing. Both depend on bandwidth, but they answer different engineering questions.</p></div>
+</section>
+
+<section id="efficiency" class="section">
+  <h2>04 · Spectral efficiency and bandwidth budgets</h2>
+  <p><strong>Spectral efficiency</strong> divides a stated data rate by a stated bandwidth. For the 30 MBd QPSK ¾ example, 45 Mb/s divided by the 36 MHz ideal RF span gives 1.25 bit/s/Hz. Divide by the full 40 MHz slot instead and you get 1.125 bit/s/Hz. The answer changes because you asked how efficiently the waveform uses its own span in one case and how efficiently the service uses its allocation in the other.</p>
+  <div class="rf12-table"><table>
+    <thead><tr><th scope="col">Bandwidth used in denominator</th><th scope="col">Question answered</th></tr></thead>
+    <tbody>
+      <tr><td>Ideal RF span</td><td>How dense is this modeled waveform?</td></tr>
+      <tr><td>Nominal channel slot</td><td>How much rate does the plan get per assigned hertz?</td></tr>
+      <tr><td>Receiver noise bandwidth</td><td>How much noise is integrated for this measurement?</td></tr>
+    </tbody>
+  </table></div>
+  <p>To fit a single carrier in a 40 MHz slot while allowing 2 MHz on each edge, plan for at most 36 MHz of ideal span. With roll-off 0.20 that permits 36 ÷ 1.20 = 30 MBd. The geometric limit rises to about 32.73 MBd at α = 0.10, if that shaping is actually supported and complies with the emission mask. At fixed received power, increasing symbol rate also reduces average energy per symbol. A marginal link might need a more robust code or modulation after the change.</p>
+</section>
+
+<section id="goodput" class="section">
+  <h2>05 · From modem rate to application goodput</h2>
+  <p>Separate the losses by what consumes capacity. <strong>Framing and pilots</strong> take physical-layer intervals. <strong>Scheduling</strong> determines how much time or capacity this user receives. <strong>Protocol overhead</strong> takes bytes for headers and related functions. <strong>Loss and retransmission</strong> can use capacity without delivering a new payload byte. Rates that use different denominators cannot be compared directly.</p>
+  <p class="rf12-formula">Modeled goodput = nominal information rate × frame efficiency × share × payload fraction × new-delivery fraction</p>
+  <p>Each ratio should account for a distinct step. In a simple 90 Mb/s example with 96% framing efficiency, a 50% share, 94% payload efficiency and 98% of that payload opportunity delivering new data, the result is 39.80 Mb/s. This is a steady-state teaching calculation. A measured session also responds to latency, congestion windows, queues, competing traffic, application limits and the direction being measured.</p>
+  <p>For adaptive coding and modulation (ACM), average rate over the time spent in each mode. If an aircraft sees 90 Mb/s for 70% of an interval and 30 Mb/s for the remaining 30%, the time-weighted nominal rate is 72 Mb/s. This example holds all other factors fixed. If airtime or retransmissions also vary with the mode, apply those factors per interval first.</p>
+</section>
+
+<section id="frame" class="section">
+  <h2>06 · Count an actual DVB-S2 frame</h2>
+  <p>Consider conventional DVB-S2 QPSK ½, a normal frame, enabled pilots and a full data field. Count the bits delivered and the symbol time used. The <strong>BCH</strong> outer code and <strong>LDPC</strong> inner code are two error-correction stages. The standard specifies 32,208 bits entering the outer code and 64,800 coded bits at the mapper for this mode. <a href="#sources">ETSI EN 302 307-1, tables 5a and 11 and clause 5.5</a>.</p>
+  <div class="rf12-table"><table>
+    <thead><tr><th scope="col">Item</th><th scope="col">Calculation</th></tr></thead>
+    <tbody>
+      <tr><td>Full data field</td><td>32,208 − 80 baseband header bits = 32,128 bits</td></tr>
+      <tr><td>QPSK data symbols</td><td>64,800 ÷ 2 = 32,400 symbols, arranged in 360 slots of 90 symbols</td></tr>
+      <tr><td>Physical header and pilots</td><td>90 header symbols + floor((360 − 1)/16) × 36 pilot symbols = 882 symbols</td></tr>
+      <tr><td>Whole physical-layer frame</td><td>33,282 symbols. At 10 MBd each frame lasts 3.3282 ms.</td></tr>
+      <tr><td>Full data-field rate</td><td>32,128 bits ÷ 3.3282 ms ≈ 9.653 Mb/s</td></tr>
+    </tbody>
+  </table></div>
+  <p>The rough multiplication 10 MBd × 2 × ½ yields 10 Mb/s. The frame count explains the difference. It includes the outer code, baseband header, physical header and pilots. The data-field rate still depends on loading and encapsulation before it can be called application goodput.</p>
+</section>
+
+<section id="capacity" class="section">
+  <h2>07 · Shannon capacity and received power</h2>
+  <p>With a bandwidth B and an ideal additive white Gaussian noise channel (AWGN), the Shannon capacity is the theoretical upper limit on reliable information rate under the model’s power and bandwidth assumptions. It allows coding and signaling optimized for the channel. A particular modem, finite constellation, or short code does not automatically achieve it.</p>
+  <p class="rf12-formula">Capacity = B × log₂(1 + SNR)<br>SNR = received signal power / noise power within B</p>
+  <p>SNR must be a linear power ratio. For 10 dB, use 10 in the formula. At 36 MHz and 10 dB, capacity is about 124.54 Mb/s. The result is a channel benchmark. It does not declare that a specific 90 Mb/s modulation and code will decode cleanly. The practical threshold comes from performance data at a specified error target.</p>
+  <h3>What if bandwidth changes?</h3>
+  <p>With fixed received signal power and white noise density, doubling bandwidth doubles integrated noise. If 36 MHz starts with a linear SNR of 10, 72 MHz has an SNR of 5. Capacity becomes about 186.12 Mb/s, not twice the starting value. If SNR is held fixed instead, doubling bandwidth does double the formula’s result, but maintaining that SNR requires more received power when the noise density stays fixed. <a href="#sources">AWGN capacity reference</a>.</p>
+  <h3>Relate carrier quality to the symbol clock</h3>
+  <p>In the simple white-noise model, C/N₀ is received carrier power divided by noise power density. Express it in dB-Hz. Subtract 10 log₁₀(B in Hz) to get C/N over B. Subtract 10 log₁₀(Rₛ in symbols/s) to get Eₛ/N₀, a measure of average energy per symbol relative to noise density. Use the actual noise bandwidth for a measurement. The lab uses the ideal signal span for its Shannon comparison so the denominator is explicit.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>08 · Worked aircraft Ku-band link</h2>
+  <p>Use a teaching uplink centered at 14.250 GHz in a nominal 40 MHz slot. At 30 MBd and α = 0.20, its ideal span is 36 MHz. Its edges are 14,232 and 14,268 MHz. A symmetric 40 MHz slot extends from 14,230 to 14,270 MHz, leaving 2 MHz on each side before any additional spectral-mask or coordination constraints.</p>
+  <p>In clear sky, assume the link can use 16APSK ¾. Its nominal rate is 90 Mb/s. During a fade it moves to QPSK ½, which yields 30 Mb/s at the same symbol rate. Both modes use the same modeled 36 MHz span. With the default framing, sharing and payload fractions from the goodput example, the estimated application rate changes from about 39.80 to 13.27 Mb/s. The specific switching threshold depends on the receiver, mode and required reliability.</p>
+  <p>When diagnosing a slow transfer, capture the symbol rate, active MODCOD, C/N₀, packet drops, scheduler grants and traffic direction over the same period. A change in the link mode can explain a step in throughput during a fade. Low grants or blocked acknowledgments can also slow the transfer while the downlink modulation looks healthy.</p>
+  <p>OFDM needs a different resource calculation. Count the active data-bearing subcarriers assigned to the user over successive OFDM symbols, account for pilots and the cyclic prefix, and then apply modulation and coding. The single-carrier roll-off formula does not determine the size of an OFDM resource grid.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive throughput lab</h2>
+  <p>Change the modulation, code rate or assigned share and follow the rates through each layer. The lab treats C/N₀ as fixed when you change symbol rate or roll-off. Its spectral-fit test includes the specified guard on each side. Its Shannon calculation is an ideal AWGN benchmark over the modeled signal span. A favorable comparison does not certify that the selected MODCOD will work.</p>
+  <form id="rf12-form" class="rf12-form">
+    <label>Modulation<select name="mod"><option value="1">BPSK</option><option value="2">QPSK</option><option value="3">8PSK</option><option value="4" selected>16APSK / 16-QAM</option><option value="5">32APSK</option><option value="6">64-QAM</option></select></label>
+    <label>Code rate<select name="rate"><option value="0.5">½</option><option value="0.6666666666666666">⅔</option><option value="0.75" selected>¾</option><option value="0.8">⅘</option><option value="0.9">9/10</option></select></label>
+    <label>Symbol rate (MBd)<input name="symbols" type="number" min="0.01" max="1000" step="any" value="30" required></label>
+    <label>Roll-off α<input name="rolloff" type="number" min="0" max="1" step="any" value="0.20" required></label>
+    <label>Channel width (MHz)<input name="channel" type="number" min="0.01" max="2000" step="any" value="40" required></label>
+    <label>Required guard per edge (MHz)<input name="guard" type="number" min="0" max="1000" step="any" value="2" required></label>
+    <label>Carrier-to-noise density C/N₀ (dB-Hz)<input name="cn0" type="number" min="0" max="150" step="any" value="85.56" required></label>
+    <label>Framing efficiency (%)<input name="frame" type="number" min="0" max="100" step="any" value="96" required></label>
+    <label>Terminal share (%)<input name="share" type="number" min="0" max="100" step="any" value="50" required></label>
+    <label>Application payload fraction (%)<input name="payload" type="number" min="0" max="100" step="any" value="94" required></label>
+    <label>New-delivery fraction (%)<input name="delivery" type="number" min="0" max="100" step="any" value="98" required></label>
+  </form>
+  <output id="rf12-output" class="rf12-result" aria-live="polite"></output>
+  <dl class="rf12-bars" id="rf12-bars">
+    <dt>Mapped coded rate <span id="rf12-coded-value"></span></dt><dd aria-hidden="true"><span id="rf12-coded-bar"></span></dd>
+    <dt>Nominal information rate <span id="rf12-info-value"></span></dt><dd aria-hidden="true"><span id="rf12-info-bar"></span></dd>
+    <dt>After physical framing <span id="rf12-frame-value"></span></dt><dd aria-hidden="true"><span id="rf12-frame-bar"></span></dd>
+    <dt>After terminal share <span id="rf12-share-value"></span></dt><dd aria-hidden="true"><span id="rf12-share-bar"></span></dd>
+    <dt>Estimated application goodput <span id="rf12-app-value"></span></dt><dd aria-hidden="true"><span id="rf12-app-bar"></span></dd>
+  </dl>
+  <ol>
+    <li>Start at the defaults. The modeled signal uses 36 MHz, fitting exactly with 2 MHz reserved on each edge. Trace the drop from 120 Mb/s mapped to roughly 39.80 Mb/s of estimated goodput.</li>
+    <li>Change to QPSK ½. The symbol rate and bandwidth stay fixed, while the estimated goodput falls to roughly 13.27 Mb/s.</li>
+    <li>Raise roll-off to 0.35. The waveform spans 40.5 MHz and exceeds the guard-aware plan by 4.5 MHz in total. Lower symbol rate to 26 MBd to fit again. Note the change in Eₛ/N₀ at fixed C/N₀.</li>
+    <li>Lower C/N₀ with the other settings held fixed. The calculated capacity falls. The lab keeps your requested bit rates visible so you can see when the plan becomes inconsistent with the ideal benchmark.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf12-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What does 30 MBd tell you?</summary><p>The modem sends 30 million symbol intervals per second.</p></details>
+  <details><summary>What coded mapping rate does QPSK give at 30 MBd?</summary><p>60 Mb/s if each interval carries a mapped data symbol.</p></details>
+  <details><summary>What nominal information rate does 16APSK ¾ give at 30 MBd?</summary><p>90 Mb/s before further overhead.</p></details>
+  <details><summary>How can pulses overlap without intersymbol interference?</summary><p>At the ideal decision instant, the neighboring pulses contribute zero when the combined response satisfies the Nyquist condition.</p></details>
+  <details><summary>What ideal span does 30 MBd use at 0.20 roll-off?</summary><p>36 MHz.</p></details>
+  <details><summary>What is the geometric symbol-rate limit in a 40 MHz slot with 2 MHz per edge and roll-off 0.20?</summary><p>30 MBd. The allowance leaves 36 MHz for the waveform.</p></details>
+  <details><summary>Why can one waveform have two valid spectral-efficiency figures?</summary><p>Each may name a different numerator or bandwidth denominator. An ideal waveform span and its reserved channel width can be different.</p></details>
+  <details><summary>Why is actual DVB-S2 QPSK ½ data-field rate below 10 Mb/s at 10 MBd?</summary><p>The outer code, baseband header, physical header and pilots consume part of the data budget or time.</p></details>
+  <details><summary>What SNR should you pass into Shannon’s formula for 10 dB?</summary><p>A linear power ratio of 10.</p></details>
+  <details><summary>What happens to SNR if bandwidth doubles at fixed received power and white noise density?</summary><p>Integrated noise doubles, so SNR halves, a loss of about 3 dB.</p></details>
+  <details><summary>Can ACM reduce throughput without changing bandwidth?</summary><p>Yes. With symbol rate and shaping held fixed, a more robust MODCOD can carry fewer information bits per symbol in the same modeled span.</p></details>
+  <details><summary>Why can a user with strong C/N receive low goodput?</summary><p>Scheduling share, congestion, queueing, protocol overhead or a bottleneck on the return path can limit delivery even when the radio signal is clean.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>DVB-S2 baseband and physical framing, coding and pulse shaping. <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf">ETSI EN 302 307-1, clauses 5.1–5.6</a>.</li>
+    <li>Digital modulation and Nyquist pulse shaping. <a href="https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/1e8d60eb6c0a68cc48e81af039fd4af6_book_6.pdf">MIT 6.450, Chapter 6</a>.</li>
+    <li>Continuous-time AWGN capacity and the role of bandwidth and received power. <a href="https://web.stanford.edu/~dntse/papers/main.pdf#page=250">Tse and Viswanath, Fundamentals of Wireless Communication, Chapter 5</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-13, <em>OFDM from First Principles</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-11.html"><span class="dir">← PREVIOUS</span><span class="ttl">I/Q and QAM</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-12 · Bandwidth and Data Throughput</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf12-form');
+  const output = id('rf12-output');
+  const bars = id('rf12-bars');
+  const format = new Intl.NumberFormat('en', { minimumFractionDigits:2, maximumFractionDigits:2 });
+
+  function calculate({mod,rate,symbols,rolloff,channel,guard,cn0,frame,share,payload,delivery}) {
+    const span = symbols * (1 + rolloff);
+    const allowance = channel - 2*guard;
+    const clearance = allowance - span;
+    const maxSymbols = Math.max(0,allowance) / (1 + rolloff);
+    const coded = symbols * mod;
+    const info = coded * rate;
+    const framed = info * frame / 100;
+    const scheduled = framed * share / 100;
+    const goodput = scheduled * payload / 100 * delivery / 100;
+    const cn = cn0 - 10 * Math.log10(span * 1e6);
+    const esn0 = cn0 - 10 * Math.log10(symbols * 1e6);
+    const capacity = span * Math.log1p(10 ** (cn / 10)) / Math.LN2;
+    return {span,clearance,maxSymbols,coded,info,framed,scheduled,goodput,cn,esn0,capacity};
+  }
+
+  function update() {
+    bars.hidden = !form.matches(':valid');
+    if (bars.hidden) {
+      output.textContent = 'Enter values within the allowed ranges.';
+      return;
+    }
+    const names = ['mod','rate','symbols','rolloff','channel','guard','cn0','frame','share','payload','delivery'];
+    const values = Object.fromEntries(names.map(name=>[name,Number(form.elements.namedItem(name).value)]));
+    const result = calculate(values);
+    const {span,clearance,maxSymbols,coded,info,framed,scheduled,goodput,cn,esn0,capacity} = result;
+    const f = value => format.format(value);
+    const status = clearance < -1e-8
+      ? 'Exceeds guard-aware channel budget by ' + f(-clearance) + ' MHz in total'
+      : 'Fits with ' + f(Math.max(0,clearance)) + ' MHz to spare after guards';
+    output.textContent = [
+      'Ideal span ' + f(span) + ' MHz · ' + status,
+      'Maximum geometric symbol rate ' + f(maxSymbols) + ' MBd',
+      'C/N across ideal span ' + f(cn) + ' dB · Eₛ/N₀ ' + f(esn0) + ' dB',
+      'Shannon AWGN benchmark ' + f(capacity) + ' Mb/s',
+      'Nominal efficiency ' + f(info/span) + ' bit/s/Hz over waveform span',
+      'Application efficiency ' + f(goodput/values.channel) + ' bit/s/Hz over full slot',
+      framed > capacity ? 'The modeled information rate after framing exceeds this AWGN benchmark.' : ''
+    ].filter(Boolean).join('\n');
+    for (const [key,value] of Object.entries({coded,info,frame:framed,share:scheduled,app:goodput})) {
+      id('rf12-'+key+'-value').textContent = f(value) + ' Mb/s';
+      id('rf12-'+key+'-bar').style.width = 100 * value / coded + '%';
+    }
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event => event.preventDefault());
+  update();
+
+  const progress = id('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight-window.innerHeight;
+    const fraction = range > 0 ? Math.min(1,Math.max(0,window.scrollY/range)) : 0;
+    progress.style.width = 100*fraction + '%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
