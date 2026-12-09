@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-20 — Inside a Radio Transceiver · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf20-table { overflow-x:auto; margin:1rem 0; }
+.rf20-table table { width:100%; border-collapse:collapse; }
+.rf20-table td,.rf20-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf20-table th,.rf20-quiz summary { font-family:var(--sans); }
+.rf20-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf20-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf20-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf20-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf20-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf20-plot { margin:1rem 0; }
+.rf20-plot svg { width:100%; height:auto; display:block; }
+.rf20-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf20-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf20-quiz summary { cursor:pointer; }
+
+.rf20-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.55rem; margin:.8rem 0 1.2rem; padding:0; list-style:none; }
+.rf20-flow li { border-top:3px solid var(--blue); background:var(--white); margin:0; padding:.7rem; }
+.rf20-flow strong { display:block; font-family:var(--sans); }
+.rf20-result { background:var(--white); padding:.8rem; }
+.rf20-radio { border:0; display:flex; flex-wrap:wrap; gap:.6rem 1rem; margin:1rem 0; }
+.rf20-radio label { display:flex; align-items:center; gap:.35rem; }
+.rf20-presets { display:flex; flex-wrap:wrap; gap:.5rem; }
+.rf20-presets button { border:1px solid var(--blue); background:var(--white); color:var(--ink); padding:.5rem .7rem; cursor:pointer; font:inherit; }
+.rf20-presets button:hover { background:#E5ECF3; }
+.rf20-plot[hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 20 OF 24</span>
+  <span>PART 05 — ANTENNAS, PROPAGATION AND RF HARDWARE</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-20 · RF hardware</div>
+  <h1>Inside a Radio Transceiver</h1>
+  <p class="lesson-intro">Follow a packet from bits to an electromagnetic wave and back. See how a receiver translates a Ku-band signal into a lower band it can sample, and why tuning to the right frequency is only the first step.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#overview">01 — The two directions of a radio</a>
+  <a href="#transmit">02 — Transmit, from bits to field</a>
+  <a href="#lo">03 — Local oscillators and phase</a>
+  <a href="#mixer">04 — Mixers, IF and images</a>
+  <a href="#receive">05 — Receive, from field to bits</a>
+  <a href="#architectures">06 — Receiver architectures</a>
+  <a href="#converters">07 — ADCs, DACs and software-defined radio</a>
+  <a href="#ku">08 — Worked Ku-band receive chain</a>
+  <a href="#lab">09 — Interactive frequency-conversion lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="overview" class="section">
+  <h2>01 · The two directions of a radio</h2>
+  <p>A <strong>transceiver</strong> combines a transmitter and a receiver. The transmitter turns digital information into a controlled RF signal that an antenna radiates. The receiver takes the tiny electrical signal induced at its antenna and estimates which information was sent. The <strong>modem</strong> performs modulation, demodulation, and related jobs such as framing, coding and synchronization. Those operations can live on the same chip as the radio circuitry or in separate equipment.</p>
+  <div class="rf20-table"><table>
+    <thead><tr><th scope="col">Representation</th><th scope="col">What you would see or measure</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Bits</th><td>Binary values stored or processed by logic</td><td>01</td></tr>
+      <tr><th scope="row">Symbol</th><td>One selected constellation point during a symbol interval</td><td>QPSK point at 135° in an illustrative mapping</td></tr>
+      <tr><th scope="row">Digital I/Q samples</th><td>Pairs of numbers describing the shaped waveform at successive sample times</td><td>I and Q near −0.707 and +0.707 at an ideal symbol instant</td></tr>
+      <tr><th scope="row">Analog electrical signal</th><td>Time-varying voltage and current in circuitry, cable or waveguide</td><td>A carrier centered at 12 GHz with sidebands</td></tr>
+      <tr><th scope="row">Radiated electromagnetic field</th><td>Time-varying electric and magnetic fields traveling through space</td><td>One transmitted RF waveform from an antenna</td></tr>
+    </tbody>
+  </table></div>
+  <p>A <strong>sample</strong> is a measurement at one time. A <strong>symbol</strong> is one modulation choice. With four samples per symbol at 10 million symbols per second, the digital modem processes 40 million sample instants per second. It may process both I and Q at each instant.</p>
+</section>
+
+<section id="transmit" class="section">
+  <h2>02 · Transmit, from bits to field</h2>
+  <ol class="rf20-flow" aria-label="Transmit signal path">
+    <li><strong>Frame and code</strong> Add synchronization fields and error-correction redundancy.</li>
+    <li><strong>Map and shape</strong> Turn coded bit groups into I/Q symbols and shape their transitions.</li>
+    <li><strong>Convert and mix</strong> Create analog signals and translate the waveform to the RF band.</li>
+    <li><strong>Amplify and radiate</strong> Drive the antenna through the output filter and RF path.</li>
+  </ol>
+  <p>Suppose the input to a simple QPSK mapper is the coded pair <code>01</code>. In our example the mapper selects the point at 135°. Its coordinates are I = −1/√2 and Q = +1/√2. Repeat that operation for every pair, and you have a sequence of constellation points. A <strong>pulse-shaping filter</strong> turns that sequence into smoothly varying I(t) and Q(t) waveforms with controlled bandwidth. Several adjacent symbols can contribute to the waveform between symbol instants.</p>
+  <p class="rf20-formula">v(t) = I(t) cos(2πf<sub>LO</sub>t) − Q(t) sin(2πf<sub>LO</sub>t)</p>
+  <p>In this sign convention, the two terms combine into one RF voltage. For the idealized 135° point they give cos(2πf<sub>LO</sub>t + 135°). The angle describes timing relative to the reference sinusoid. The radius describes the voltage envelope magnitude in the modem’s normalization. The antenna carries one resulting waveform in this example. I and Q are the coordinates used to construct it.</p>
+  <p>The <strong>power amplifier</strong> (PA) increases RF power before the antenna. Near saturation the gain can compress, and the phase can also shift with drive level. A clipped or compressed waveform can move received constellation points and spill energy into adjacent channels. <strong>Output back-off</strong> is the gap in decibels between a specified high-output reference, often saturation, and the operating power. Waveforms with large peaks generally need more headroom for a given amplifier and distortion target. A post-PA filter can suppress harmonics while passing the assigned channel.</p>
+</section>
+
+<section id="lo" class="section">
+  <h2>03 · Local oscillators and phase</h2>
+  <p>An <strong>oscillator</strong> uses a powered circuit to generate a repeating electrical signal. A crystal reference can provide a stable starting frequency. A <strong>phase-locked loop</strong> (PLL) compares a divided version of a controlled oscillator against a reference and adjusts the oscillator until the comparison is locked. The resulting <strong>local oscillator</strong> (LO) provides the sinusoid used for conversion. Radios can tune it to different channels.</p>
+  <p>At a fixed LO setting, the transmitter can change the I and Q values to make the waveform’s phase and amplitude follow the symbols. The circuit still produces oscillating voltages, currents and antenna fields. A phase step in the symbol model can be synthesized by changing the weighting of the two quadrature references. Practical pulse shaping spreads the transition over time.</p>
+  <p>At the other end the receiver generates its own reference. A constant phase error rotates the constellation. A frequency error makes it continue rotating. For instance, a residual +5 kHz offset advances the received baseband phase by 360° every 200 µs. <strong>Phase noise</strong> is short-term random phase variation in the oscillator signal. Satellite Doppler and LO errors both contribute to frequency mismatch. Acquisition searches for the signal and fine tracking follows its remaining offset and phase.</p>
+</section>
+
+<section id="mixer" class="section">
+  <h2>04 · Mixers, IF and images</h2>
+  <p>A <strong>mixer</strong> intentionally couples two signals to create new frequency components. An ideal real mixer can be modeled as a multiplier. For a single input tone it gives this identity.</p>
+  <p class="rf20-formula">cos(A) · cos(B) = ½ cos(A − B) + ½ cos(A + B)</p>
+  <p>Mix 12,000 MHz with a 10,750 MHz LO. The difference is 1,250 MHz and the sum is 22,750 MHz. A filter selects the desired product. The selected lower band is an <strong>intermediate frequency</strong> (IF). The mixer translates the offsets of an entire band and the filter must pass its occupied width. With low-side injection in this example, 11,990–12,010 MHz maps to 1,240–1,260 MHz.</p>
+  <p>Now imagine an unwanted 9,500 MHz tone. It sits 1,250 MHz <em>below</em> the same LO. Its real mixer difference also appears at 1,250 MHz. That is the <strong>image</strong>. An IF filter centered at 1,250 MHz passes both. A suitably selective RF filter before the mixer, or an image-reject architecture, can separate them. For the ideal frequency plan the mirror is f<sub>image</sub> = 2f<sub>LO</sub> − f<sub>wanted</sub>. A positive result is a physical candidate. High-side LO injection also reverses spectral order when mapping a band to a positive real IF.</p>
+  <p>With complex mixing, the convention used here is to multiply by e<sup>−j2πf<sub>LO</sub>t</sup> and keep the desired translated band. The wanted 12,000 MHz center appears at +1,250 MHz, and the mirror appears at −1,250 MHz. The sign labels the direction of rotation of the I/Q pair. These center frequencies are distinguishable in an ideal complex representation. Real I/Q gain and phase mismatch limits that rejection.</p>
+</section>
+
+<section id="receive" class="section">
+  <h2>05 · Receive, from field to bits</h2>
+  <ol class="rf20-flow" aria-label="Receive signal path">
+    <li><strong>Collect and select</strong> Antenna, transmit/receive isolation and RF preselection.</li>
+    <li><strong>Amplify and translate</strong> Low-noise amplifier and mixer or direct sampling front end.</li>
+    <li><strong>Condition and sample</strong> Band selection, gain control and analog-to-digital conversion.</li>
+    <li><strong>Synchronize and decode</strong> Recover timing, frequency, symbols, coded bits and frames.</li>
+  </ol>
+  <p>The RF front end is where the radio interfaces with the antenna. Depending on the design, a switch can time-share an antenna, a <strong>duplexer</strong> can separate transmit and receive bands, or separate antennas can provide isolation. Isolation matters because the local transmitter can be far stronger than the distant received signal.</p>
+  <p>The <strong>low-noise amplifier</strong> (LNA) raises the wanted signal and existing noise while adding relatively little of its own. A low-noise first stage with adequate gain reduces the effect of noise from later stages. A passive loss ahead of it worsens sensitivity. A preselector ahead of it may still be needed to keep strong out-of-band signals from driving the amplifier or mixer into compression.</p>
+  <p><strong>Noise figure</strong> expresses the degradation of signal-to-noise ratio contributed by a device under the standard input reference conditions. In a cascade, use linear power gain G and linear noise factor F in the Friis equation. Convert each dB figure using 10<sup>dB/10</sup> first.</p>
+  <p class="rf20-formula">F<sub>total</sub> = F₁ + (F₂ − 1)/G₁ + (F₃ − 1)/(G₁G₂) + …</p>
+  <p><strong>Automatic gain control</strong> (AGC) manages the signal level presented to later stages, especially the ADC. Too high causes clipping. Too low wastes converter scale. AGC cannot undo clipping or distortion that already happened upstream. A strong blocker can cause <strong>desensitization</strong>, a loss of ability to receive the weak wanted signal.</p>
+  <p>Digital processing typically filters the channel, acquires carrier and symbol timing, and uses known preamble or pilot symbols for synchronization and channel estimation. A demapper estimates the coded bits, often with soft confidence values. Error correction and integrity checks follow. Link-layer addressing or scheduling determines which decoded traffic is for this terminal. RF tuning limits the candidates before that addressing step.</p>
+</section>
+<section id="architectures" class="section">
+  <h2>06 · Receiver architectures</h2>
+  <div class="rf20-table"><table>
+    <thead><tr><th scope="col">Architecture</th><th scope="col">What happens before digital processing</th><th scope="col">What the designer manages</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Superheterodyne</th><td>One or more analog conversions bring RF to a nonzero IF. Filters can work at a fixed IF while the first LO tunes.</td><td>RF image rejection, spurs from mixer products and extra conversion stages.</td></tr>
+      <tr><th scope="row">Low IF</th><td>Quadrature conversion moves the wanted center to a small nonzero offset.</td><td>The wanted center avoids DC. The nearby mirror calls for I/Q accuracy and image rejection.</td></tr>
+      <tr><th scope="row">Direct conversion</th><td>The LO is set near the wanted center and analog I/Q goes to baseband.</td><td>DC offset, low-frequency noise, LO leakage and I/Q mismatch. Leakage of the LO into the input can mix with the LO itself and produce DC.</td></tr>
+      <tr><th scope="row">Direct RF sampling</th><td>An RF-capable ADC samples the band, then a digital mixer and filter select the channel.</td><td>Input bandwidth, frequency planning, sample clock jitter, dynamic range, RF filtering and data throughput.</td></tr>
+    </tbody>
+  </table></div>
+  <p>An architecture can combine these ideas. A terminal may do its first conversion in the outdoor unit and perform a second conversion in a digital receiver. The exact split depends on the radio, the transport to the modem, and where channel selection and calibration are implemented.</p>
+</section>
+
+<section id="converters" class="section">
+  <h2>07 · ADCs, DACs and software-defined radio</h2>
+  <p>An <strong>analog-to-digital converter</strong> (ADC) measures signal voltage at regular instants and rounds each measurement to a digital level. A <strong>digital-to-analog converter</strong> (DAC) turns digital values into analog output. An analog filter before an ADC limits unwanted signals that could fold into the sampled band. A reconstruction filter after a DAC suppresses unwanted spectral copies of the output. A 12-bit converter has 4,096 nominal codes. Real noise, distortion, clock jitter and available headroom affect the usable precision.</p>
+  <p>For a real low-pass input extending from DC to 20 MHz, 40 MS/s is the ideal Nyquist boundary. A practical design gives the filter a transition band and samples above that boundary. In a complex baseband representation covering −10 to +10 MHz, the total occupied width is 20 MHz. Its ideal sampling boundary is 20 million complex samples per second, with one I value and one Q value at each sample instant. Real passband sampling can also use intentional bandpass aliasing when the band fits a suitable Nyquist zone and filtering isolates it.</p>
+  <p>For example, after a real ADC samples at 50 MS/s, a 30 MHz input tone is indistinguishable by frequency from a 20 MHz tone in the resulting samples. Digital filtering alone cannot determine which frequency originally entered. Hardware anti-alias filtering keeps such unwanted signals out.</p>
+  <p>A <strong>software-defined radio</strong> (SDR) implements functions such as digital tuning, filtering and demodulation with configurable processing on a CPU, DSP or FPGA. A <strong>digital downconverter</strong> multiplies samples by a digitally generated oscillator, filters the desired band, and can reduce the sample rate after filtering. The RF hardware still sets constraints on usable frequencies, sensitivity, maximum input level and instantaneous bandwidth.</p>
+</section>
+
+<section id="ku" class="section">
+  <h2>08 · Worked Ku-band receive chain</h2>
+  <p>Use a 20 MHz signal centered at 12.000 GHz. A <strong>low-noise block downconverter</strong> (LNB) can put the LNA, mixer, oscillator and filtering close to the feed. A 10.750 GHz LO gives the illustrative plan below. Frequency values and the location of the second conversion are design choices for this example.</p>
+  <div class="rf20-table"><table>
+    <thead><tr><th scope="col">Where</th><th scope="col">Frequency</th><th scope="col">What happens there</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Antenna and RF preselector</th><td>11.990–12.010 GHz</td><td>Pass the wanted band and attenuate unwanted RF, including a potential image centered at 9.500 GHz.</td></tr>
+      <tr><th scope="row">First IF</th><td>1.240–1.260 GHz</td><td>The low-side first LO preserves the order of the wanted band. Filter out the product around 22.750 GHz.</td></tr>
+      <tr><th scope="row">Second I/Q conversion</th><td>−10 to +10 MHz</td><td>With a 1.250 GHz second LO, use quadrature mixers and low-pass filters to obtain the I and Q waveforms.</td></tr>
+      <tr><th scope="row">Baseband ADCs</th><td>Example 40 MS/s on each branch</td><td>Capture 40 million I/Q pairs per second. Analog filters have room to roll off before the 20 MHz Nyquist edge of each branch.</td></tr>
+      <tr><th scope="row">Modem</th><td>Symbol and frame timing</td><td>Acquire the preamble, track residual frequency, estimate symbols and decode the frame.</td></tr>
+    </tbody>
+  </table></div>
+  <p>RF-19 asks whether enough carrier power reaches the receiver relative to its noise. Here, that margin can be lost through front-end noise, oscillator errors, clipping or insufficient image rejection. An amplifier can raise the signal to the right level for conversion. Its gain cannot recover SNR already lost ahead of it.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive frequency-conversion lab</h2>
+  <p>Enter a wanted center, its occupied bandwidth and an LO. The model calculates ideal translated frequencies in MHz. It assumes ideal sum and difference products, and the I/Q mode uses a signed frequency axis. The graphic shows band locations and widths, with no power or filter response model.</p>
+  <div class="rf20-presets" aria-label="Frequency plan presets">
+    <button type="button" data-plan="ku">Ku-band IF</button>
+    <button type="button" data-plan="high">High-side LO</button>
+    <button type="button" data-plan="zero">Zero IF</button>
+  </div>
+  <form id="rf20-form">
+    <div class="rf20-form">
+      <label>Wanted RF center (MHz)<input name="rf" type="number" min="1" max="100000" step="any" value="12000" required></label>
+      <label>LO (MHz)<input name="lo" type="number" min="1" max="100000" step="any" value="10750" required></label>
+      <label>Occupied bandwidth (MHz)<input name="bw" type="number" min="0.001" max="5000" step="any" value="20" required></label>
+    </div>
+    <fieldset class="rf20-radio">
+      <legend>Frequency display</legend>
+      <label><input type="radio" name="mode" value="real" checked> Real difference</label>
+      <label><input type="radio" name="mode" value="iq"> Complex I/Q difference</label>
+    </fieldset>
+  </form>
+  <output id="rf20-output" class="rf20-result" aria-live="polite"></output>
+  <figure id="rf20-plot" class="rf20-plot">
+    <svg viewBox="0 0 360 142" role="img" aria-labelledby="rf20-plot-title rf20-plot-desc">
+      <title id="rf20-plot-title">Wanted and mirror band locations after downconversion</title>
+      <desc id="rf20-plot-desc"></desc>
+      <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+        <text x="12" y="34">Wanted</text><text x="12" y="65">Mirror</text>
+        <text id="rf20-min" x="68" y="109"></text>
+        <text id="rf20-max" x="345" y="109" text-anchor="end"></text>
+        <text x="206" y="132" text-anchor="middle">Output frequency (MHz)</text>
+      </g>
+      <path d="M68 90H345" fill="none" stroke="var(--ink)"/>
+      <line id="rf20-dc" y1="13" y2="90" stroke="var(--muted)" stroke-dasharray="4 3"/>
+      <rect id="rf20-wanted" y="20" height="19" fill="var(--blue)"/>
+      <rect id="rf20-image" y="51" height="19" fill="var(--orange)"/>
+    </svg>
+    <figcaption>Bars on separate rows with the same horizontal position occupy the same frequencies. A dashed vertical line marks DC where it is visible. The axis rescales with each input change. Read the numeric edges in the output.</figcaption>
+  </figure>
+  <ol>
+    <li>Start with the Ku-band preset. The wanted band and its hypothetical image land on the same real IF.</li>
+    <li>Select complex I/Q. The two bands now appear on opposite sides of DC.</li>
+    <li>Choose high-side LO. The wanted center goes negative in the signed I/Q view. In real IF the input band’s frequency order reverses.</li>
+    <li>Choose zero IF. The wanted band straddles DC in I/Q. There is no separate mirror channel center in this case. A real-only mixer would fold the two sides together.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf20-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What is the difference between an I/Q sample and a symbol?</summary><p>A sample gives waveform values at a specific time. A symbol is a modulation choice. Several samples can describe a single symbol interval.</p></details>
+  <details><summary>Where does the RF phase of the illustrative QPSK pair come from?</summary><p>The I and Q weights determine the phase of the sum of two quadrature references. The example uses I = −1/√2 and Q = +1/√2.</p></details>
+  <details><summary>Does the LO need to retune for each QPSK symbol?</summary><p>The symbol mapper and pulse shaper change the I and Q waveforms while the oscillator can stay tuned to the same carrier frequency.</p></details>
+  <details><summary>What products does an ideal real multiplier give for 12,000 and 10,750 MHz?</summary><p>1,250 MHz and 22,750 MHz.</p></details>
+  <details><summary>Why does the 9,500 MHz image get through a 1,250 MHz IF filter?</summary><p>Its real difference product shares the wanted 1,250 MHz output.</p></details>
+  <details><summary>Why can ideal I/Q separate the Ku example from its mirror?</summary><p>The desired center rotates at +1,250 MHz in complex baseband and the mirror at −1,250 MHz. A complex filter can select one band.</p></details>
+  <details><summary>Why place the LNA near the antenna?</summary><p>It limits loss ahead of the low-noise first stage. Its gain reduces the noise contribution of later stages referred to the input.</p></details>
+  <details><summary>Why can a filter ahead of the LNA be worth its loss?</summary><p>It can suppress strong blockers that would otherwise compress the amplifier or cause downstream mixing products. The trade-off is sensitivity.</p></details>
+  <details><summary>Why back off the PA?</summary><p>Peak headroom limits compression and distortion, helping preserve the constellation and control adjacent-channel emissions.</p></details>
+  <details><summary>What does a 30 MHz tone look like at a 50 MS/s real ADC?</summary><p>It aliases to 20 MHz. An analog filter can reject it before the ADC.</p></details>
+  <details><summary>What does a residual carrier offset look like on a constellation?</summary><p>It produces continuing rotation. The offset in hertz equals the rotation rate in turns per second under the stated I/Q convention.</p></details>
+  <details><summary>How does the radio get from the right frequency to the right traffic?</summary><p>It needs to acquire and decode the waveform. The decoded framing and applicable link addressing or schedule then determine which traffic to deliver.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>Ideal mixing, the image response and RF filtering. <a href="https://www.analog.com/media/en/training-seminars/tutorials/MT-080.pdf">Analog Devices, MT-080 Mixers and Modulators</a>.</li>
+    <li>I/Q mismatch and image rejection. <a href="https://www.analog.com/en/resources/app-notes/an-1258.html">Analog Devices, AN-1258</a>.</li>
+    <li>Sampling and analog filtering. <a href="https://www.analog.com/en/resources/technical-articles/guide-to-antialiasing-filter-basics.html">Analog Devices, Filter Basics on Antialiasing</a>.</li>
+    <li>RF and IF receiver stages and zero-IF offset. <a href="https://www.analog.com/media/en/training-seminars/seminar-materials/55364136587122ChapterII_RFIF_ComponentsAndSpecificationsForReceivers.pdf">Analog Devices, RF/IF Components and Specifications for Receivers</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-21, <em>GEO and MEO Satellite Communications</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-19.html"><span class="dir">← PREVIOUS</span><span class="ttl">Propagation and Link Budgets</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-20 · Inside a Radio Transceiver</footer>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const form = byId("rf20-form");
+const output = byId("rf20-output");
+const figure = byId("rf20-plot");
+const preset = {
+  ku: {rf: 12000, lo: 10750, bw: 20, mode: "real"},
+  high: {rf: 12000, lo: 13250, bw: 20, mode: "iq"},
+  zero: {rf: 12000, lo: 12000, bw: 20, mode: "iq"}
+};
+const number = new Intl.NumberFormat("en-US", {maximumFractionDigits: 4});
+const display = value => number.format(Math.abs(value) < 0.00005 ? 0 : value);
+const edgesText = edges => `[${display(edges[0])}, ${display(edges[1])}] MHz`;
+
+function translatedBand(center, width, complex) {
+  const low = center - width / 2;
+  const high = center + width / 2;
+  if (complex || low >= 0) return [low, high];
+  if (high <= 0) return [-high, -low];
+  return [0, Math.max(-low, high)];
+}
+
+function drawBands(wanted, image, message, complex) {
+  const bands = image ? [wanted, image] : [wanted];
+  const minimum = Math.min(...bands.map(band => band[0]));
+  const maximum = Math.max(...bands.map(band => band[1]));
+  const padding = (maximum - minimum) / 8;
+  const left = complex ? minimum - padding : Math.max(0, minimum - padding);
+  const right = maximum + padding;
+  const x = value => 68 + 277 * (value - left) / (right - left);
+
+  function drawBar(id, band) {
+    const rect = byId(id);
+    rect.style.display = band ? "" : "none";
+    if (band) {
+      rect.setAttribute("x", x(band[0]));
+      rect.setAttribute("width", Math.max(2, x(band[1]) - x(band[0])));
+    }
+  }
+
+  drawBar("rf20-wanted", wanted);
+  drawBar("rf20-image", image);
+  const dc = byId("rf20-dc");
+  dc.style.display = left <= 0 && right >= 0 ? "" : "none";
+  dc.setAttribute("x1", x(0));
+  dc.setAttribute("x2", x(0));
+  byId("rf20-min").textContent = display(left);
+  byId("rf20-max").textContent = display(right);
+  byId("rf20-plot-desc").textContent = `Wanted band at ${edgesText(wanted)}. ${message}`;
+}
+
+function updateLab() {
+  const data = new FormData(form);
+  const rf = Number(data.get("rf"));
+  const lo = Number(data.get("lo"));
+  const bw = Number(data.get("bw"));
+  const complex = data.get("mode") === "iq";
+  if (!form.matches(":valid") || bw / 2 >= rf) {
+    output.textContent = "Enter values within the field limits and keep the wanted RF band above 0 MHz.";
+    figure.hidden = true;
+    return;
+  }
+
+  const difference = rf - lo;
+  const wanted = translatedBand(difference, bw, complex);
+  const imageRf = lo - difference;
+  const separateImage = difference !== 0 && imageRf > 0;
+  let image = null;
+  let imageMessage = "The mirror center is at or below 0 MHz. No positive-RF mirror center.";
+  if (difference === 0) {
+    imageMessage = "The mirror center coincides with the wanted RF center.";
+  } else if (separateImage && imageRf > bw / 2) {
+    image = translatedBand(-difference, bw, complex);
+    imageMessage = `Mirror center at RF = ${display(imageRf)} MHz. Mirror output band = ${edgesText(image)}.`;
+  } else if (separateImage) {
+    imageMessage = `Mirror center at RF = ${display(imageRf)} MHz. Its full-width band reaches or crosses DC at the RF input.`;
+  }
+
+  let order = "I/Q retains signed frequency order.";
+  if (!complex) {
+    order = "Real IF preserves wanted RF frequency order.";
+    if (Math.abs(difference) < bw / 2) {
+      order = "The LO lies inside the wanted band. The two sides fold together in real IF.";
+    } else if (difference < 0) {
+      order = "Real IF reverses wanted RF frequency order.";
+    }
+  }
+  output.textContent = [
+    `Wanted difference center = ${display(complex ? difference : Math.abs(difference))} MHz`,
+    `Wanted output band = ${edgesText(wanted)}`,
+    `Real mixer sum center = ${display(rf + lo)} MHz`,
+    imageMessage,
+    order
+  ].join("\n");
+  figure.hidden = false;
+  drawBands(wanted, image, imageMessage, complex);
+}
+
+form.addEventListener("input", updateLab);
+form.addEventListener("submit", event => event.preventDefault());
+document.querySelectorAll("[data-plan]").forEach(button => {
+  button.addEventListener("click", () => {
+    Object.entries(preset[button.dataset.plan]).forEach(([name, value]) => {
+      form.elements.namedItem(name).value = value;
+    });
+    updateLab();
+  });
+});
+
+const progress = byId("readingProgress");
+function updateProgress() {
+  const root = document.documentElement;
+  const scrollable = root.scrollHeight - root.clientHeight;
+  progress.style.width = scrollable > 0
+    ? `${100 * Math.max(0, Math.min(1, root.scrollTop / scrollable))}%`
+    : "0%";
+}
+
+window.addEventListener("scroll", updateProgress, {passive: true});
+window.addEventListener("resize", updateProgress);
+updateLab();
+updateProgress();
+</script>
+</body>
+</html>
