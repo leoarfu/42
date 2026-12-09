@@ -45,14 +45,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 }
 .skip-link:focus { transform: none; }
 .site-overview { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: .2em; font-size: .88rem; }
-.section-jump {
-    display: flex; flex-wrap: wrap; gap: .35rem 1.3rem;
-    border-block: 1px solid var(--line); padding: .25rem 0; margin: .7rem 0 1.8rem;
-}
-.section-jump a {
-    display: inline-flex; min-height: 44px; align-items: center;
-    color: var(--cyan); text-underline-offset: .25em; font: 600 .93rem var(--display);
-}
 .section-block { margin: 0 0 2rem; scroll-margin-top: 6.5rem; }
 .section-block h2 {
     font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.2 var(--display);
@@ -94,7 +86,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-
 }
 @media (max-width: 540px) {
     .resource-list { grid-template-columns: 1fr; }
-    .section-jump { gap: .15rem .85rem; }
 }
 @media (prefers-reduced-motion: reduce) {
     .lightning, .invader, .tumbling, .modal-lodge-container,
@@ -180,18 +171,11 @@ window.leoafAbort = async function () {
     </div>
 </header>
 
-<main id="main" class="site-shell">
+<main id="main" class="site-shell" hidden>
     <div class="dashboard-hero">
         <h1 class="welcome-msg">Mission Dashboard</h1>
         <p class="intro-copy">Open a track, resume an Architecture module, or look up a reference.</p>
     </div>
-
-<nav class="section-jump" aria-label="On this page">
-    <a href="#tracks">Learning tracks</a>
-    <a href="#architecture">Architecture modules</a>
-    <a href="#telecom">Telecom deep dives</a>
-    <a href="#references">References</a>
-</nav>
 
 <section id="tracks" class="section-block" aria-labelledby="tracks-title">
     <h2 id="tracks-title">Learning tracks</h2>
@@ -353,7 +337,7 @@ function initStars() { stars = []; for (let i = 0; i < 200; i++) { stars.push({ 
 function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 resizeCanvas(); initStars();
 window.addEventListener('resize', resizeCanvas);
-function animateStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => { s.y -= s.speed; if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.fillStyle = `hsl(${s.hue},80%,80%)`; ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); }); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(animateStars); }
+function animateStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => { s.y -= s.speed; if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.fillStyle = `hsl(${s.hue},80%,80%)`; ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); }); requestAnimationFrame(animateStars); }
 animateStars();
 </script>
 
@@ -426,6 +410,7 @@ animateStars();
             return;
         }
 
+        document.getElementById("main").hidden = false;
         const email = document.getElementById("userEmail");
         email.textContent = session.user.email || "Signed in";
         const modules = cards.filter(card => publishedCounts[card.dataset.id])
