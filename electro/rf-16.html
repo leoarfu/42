@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-16 — Making Communication Reliable · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf16-table { overflow-x:auto; margin:1rem 0; }
+.rf16-table table { width:100%; border-collapse:collapse; }
+.rf16-table td,.rf16-table th { padding:.55rem .65rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.rf16-table th,.rf16-quiz summary { font-family:var(--sans); }
+.rf16-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf16-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf16-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf16-form input,.rf16-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf16-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf16-plot { margin:1rem 0; }
+.rf16-plot svg { width:100%; height:auto; display:block; }
+.rf16-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf16-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf16-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 16 OF 24</span>
+  <span>PART 04 — OFDM AND MODERN RADIO SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-16 · Link reliability</div>
+  <h1>Making Communication Reliable</h1>
+  <p class="lesson-intro">The receiving modem sees estimates of the transmitted symbols. Some are clear and others are ambiguous. Follow one data block through soft decisions, error correction, an integrity check, and retransmission. Then see why a higher bit rate can deliver less useful data during a fade.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#quality">01 — Noise, SNR and SINR</a>
+  <a href="#errors">02 — BER, BLER and integrity checks</a>
+  <a href="#fec">03 — Forward error correction and soft decisions</a>
+  <a href="#codes">04 — LDPC, polar codes and rate matching</a>
+  <a href="#modcod">05 — MODCOD and adaptive coding and modulation</a>
+  <a href="#harq">06 — ARQ, HARQ and retransmission latency</a>
+  <a href="#case">07 — Worked satellite fade diagnosis</a>
+  <a href="#lab">08 — Interactive reliability lab</a>
+  <a href="#check">09 — Knowledge check</a>
+  <a href="#sources">10 — Reference documents</a>
+</nav>
+
+<section id="quality" class="section">
+  <h2>01 · Noise, SNR and SINR</h2>
+  <p>Start with a receiver expecting four QPSK constellation points. A perfect received symbol would land on the corresponding point. Noise adds a random I/Q contribution to each observation, spreading the points into clouds. If an observation crosses a decision boundary, the modem may favor the wrong bits.</p>
+  <p><strong>SNR</strong> is the ratio of wanted signal power S to noise power N. <strong>SINR</strong> puts interference I in the denominator too. An unwanted co-channel transmission can lower SINR even when the wanted carrier and the thermal noise have not changed. The quantities must refer to the same bandwidth and measurement point.</p>
+  <p class="rf16-formula">SNR = S/N · SINR = S/(N + I)<br>SINR (dB) = −10 log₁₀[10^(−SNR<sub>dB</sub>/10) + 10^(−SIR<sub>dB</sub>/10)]</p>
+  <p>SIR is the signal-to-interference ratio S/I. Suppose SNR and SIR are both 10 dB. The noise and interference are each one tenth of the wanted power. Together they are one fifth, so SINR is 10 log₁₀(5) ≈ 6.99 dB. The loss is about 3 dB from adding two equal unwanted powers. Strong narrowband interference and white Gaussian noise can produce different error behavior even at the same reported SINR.</p>
+  <p><strong>C/N</strong> describes received carrier power relative to noise in a specified bandwidth. <strong>C/N₀</strong> uses noise density instead, usually in dB-Hz. <strong>Eₛ/N₀</strong> compares average symbol energy with noise density. They can support the same link analysis, but carry different units or normalization. Apply the waveform and receiver’s stated conventions when comparing a threshold.</p>
+</section>
+
+<section id="errors" class="section">
+  <h2>02 · BER, BLER and integrity checks</h2>
+  <div class="rf16-table"><table>
+    <thead><tr><th scope="col">Metric</th><th scope="col">What you count</th><th scope="col">Question to ask</th></tr></thead>
+    <tbody>
+      <tr><td>BER · bit error rate</td><td>Incorrect bits divided by observed bits.</td><td>Was it measured before or after decoding?</td></tr>
+      <tr><td>BLER · block error rate</td><td>Failed blocks divided by attempted blocks at a stated point.</td><td>What is a block, and are these initial transmissions or final outcomes after retries?</td></tr>
+      <tr><td>Packet loss</td><td>Packets missing at the chosen networking layer.</td><td>Were failed radio blocks recovered or discarded, and can other devices drop packets?</td></tr>
+    </tbody>
+  </table></div>
+  <p>One wrong bit can cause an entire block to fail its integrity check. If 1,000 bits have an independent error probability of 0.0001 each, the chance of at least one error is 1 − (1 − 0.0001)<sup>1000</sup> ≈ 9.52%. This is a toy uncoded calculation. In a coded modem, errors can cluster, and a decoder’s outcome depends on the code and reliability of the observations.</p>
+  <p>A <strong>cyclic redundancy check</strong> (CRC) computes a check value over a bit sequence. The receiver checks the result after decoding. A failed CRC flags a block as invalid. A passing CRC is strong evidence of a valid block under the design assumptions, with a finite probability of an undetected error. Error correction is a separate job.</p>
+</section>
+
+<section id="fec" class="section">
+  <h2>03 · Forward error correction and soft decisions</h2>
+  <p><strong>Forward error correction</strong> (FEC) adds structured redundancy so the receiver can recover data without waiting for retransmission. In a trivial code, send <code>000</code> for 0 and <code>111</code> for 1. If the receiver sees <code>010</code>, majority voting returns 0. That example tolerates one wrong hard decision, but consumes three channel bits per input bit. Its code rate is ⅓.</p>
+  <p>A <strong>hard decision</strong> forwards only the chosen bit. A <strong>soft decision</strong> also captures confidence. If the receiver observes a point barely across a boundary, it might report a weak preference for 1. A far clearer observation might strongly favor 1. A common numerical representation is the <strong>log-likelihood ratio</strong> (LLR). In one convention, LLR = ln[P(observation given bit 0) ÷ P(observation given bit 1)] for equally likely bits. Positive values favor 0 and negative values favor 1. Magnitude indicates the strength of the preference under the model. Some implementations use the opposite sign convention.</p>
+  <p>The decoder combines these observations with constraints imposed by the code. A weak bit decision may be changed when that makes the block agree with strong observations elsewhere. Redundancy cannot rescue arbitrary corruption. The probability of failure depends on conditions, block size, processing and the available code rate.</p>
+</section>
+
+<section id="codes" class="section">
+  <h2>04 · LDPC, polar codes and rate matching</h2>
+  <p><strong>Low-density parity-check</strong> (LDPC) codes have many parity constraints, each involving a small subset of bits relative to the block length. A decoder can iteratively exchange confidence information between bit nodes and check nodes. If a constraint says a particular group should have even parity, the decoder uses that relation together with the other observations to refine its estimates.</p>
+  <p><strong>Polar coding</strong> recursively combines bit channels so some synthesized positions become more reliable than others. Data is placed in selected reliable positions and some other positions are set to known frozen values. The physical channel’s impairments still matter, but the code structure gives the decoder a better way to use the observations.</p>
+  <div class="rf16-table"><table>
+    <thead><tr><th scope="col">Example</th><th scope="col">Coding choice</th><th scope="col">What the comparison illustrates</th></tr></thead>
+    <tbody>
+      <tr><td>5G NR shared data channels</td><td>LDPC for DL-SCH and UL-SCH</td><td>Forward error correction of scheduled data blocks.</td></tr>
+      <tr><td>5G NR broadcast and downlink control</td><td>Polar coding for BCH and DCI</td><td>Different channel types can use different coding families. Some other NR control payloads use different procedures.</td></tr>
+      <tr><td>DVB-S2 baseband frame</td><td>Outer BCH and inner LDPC</td><td>Two coding stages can be concatenated for one waveform.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Rate matching</strong> converts the coded block to the number of bits the scheduled transmission can carry. Depending on the code and configuration, some coded bits can be omitted from that transmission or repeated. In an incremental redundancy scheme, a later transmission can provide a different selection from the coded block. The receiver puts those soft observations into the corresponding positions before decoding. <a href="#sources">NR channel-coding and DVB-S2 specifications</a>.</p>
+</section>
+
+<section id="modcod" class="section">
+  <h2>05 · MODCOD and adaptive coding and modulation</h2>
+  <p><strong>MODCOD</strong> means modulation and coding. QPSK ½ maps two coded bits per symbol and uses a nominal code rate of one half, so it represents about one information bit per mapped symbol before additional overhead. 16APSK ¾ represents about three. At 10 MBd, the nominal rates are 10 and 30 Mb/s. With unchanged shaping and symbol rate, the ideal bandwidth can remain unchanged as the mode changes.</p>
+  <p>A <strong>BLER curve</strong> plots the fraction of failed blocks against a signal-quality metric. It is often steep near the operating threshold, sometimes called the waterfall. Use a curve matched to the waveform, code, test channel, block size, and target reliability. A threshold of 10% first-pass BLER does not mean 10% final packet loss. It is an operating example, and the final outcome depends on recovery and retries.</p>
+  <p><strong>Adaptive coding and modulation</strong> (ACM) changes mode as channel quality changes. The scheduler or modem can use reported quality, errors, or a predictive margin. A policy may need hysteresis, meaning separate switching criteria or a hold time, to avoid oscillating rapidly between modes. Feedback delay matters because the quality reported for an earlier transmission may no longer describe the channel when the new mode is applied.</p>
+  <div class="callout"><p>Gross bit rate is a capacity offer. Goodput is the useful data delivered per unit time. If higher-order modulation fails often, retries can consume its nominal gain.</p></div>
+</section>
+
+<section id="harq" class="section">
+  <h2>06 · ARQ, HARQ and retransmission latency</h2>
+  <p><strong>Automatic repeat request</strong> (ARQ) uses delivery feedback to decide whether to retransmit. An <strong>ACK</strong> reports success and a <strong>NACK</strong> reports failure in protocols that use explicit negative acknowledgments. Other designs can infer a missing delivery from absence of a timely acknowledgment. <strong>Hybrid ARQ</strong> (HARQ) combines retransmission with FEC and can reuse previously received soft information.</p>
+  <div class="rf16-table"><table>
+    <thead><tr><th scope="col">Recovery method</th><th scope="col">What is retransmitted?</th><th scope="col">What the receiver does</th></tr></thead>
+    <tbody>
+      <tr><td>Simple ARQ model</td><td>A block is sent again.</td><td>Make a new attempt without combining with the earlier failed reception.</td></tr>
+      <tr><td>Chase combining</td><td>The same coded bits are sent again.</td><td>Combine multiple observations. Two equal-quality independent noise observations ideally double the effective SNR, about +3 dB under matched combining.</td></tr>
+      <tr><td>Incremental redundancy</td><td>A different coded-bit selection can provide new redundancy.</td><td>Keep soft information and try decoding the combined observations. Some transmitted bits can still overlap.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A <strong>HARQ process</strong> tracks one outstanding block and the related state. Multiple processes can keep the link busy while earlier blocks await feedback. On a satellite path, feedback can take longer. If a process has to wait for a round trip, sustained traffic needs enough parallel processes, suitable timers, or a policy adapted to that delay. Some NR NTN configurations support disabling downlink HARQ feedback per process. That is a system design option, separate from whether higher layers provide recovery. <a href="#sources">NR HARQ and NTN references</a>.</p>
+  <p>Do not assume all satellite waveforms use NR-style HARQ. A DVB-S2 forward carrier has its own coding and physical framing. The return and recovery mechanisms depend on the complete network design.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>07 · Worked satellite fade diagnosis</h2>
+  <p>Take an illustrative 10 MBd Ku-band link. In clear sky, 16APSK ¾ offers 30 Mb/s before extra overhead. Its first-pass BLER is 5%, giving a first-pass useful rate of 28.5 Mb/s in a simple full-load model. A fade reduces wanted power while an adjacent interferer also raises the receiver’s effective noise-plus-interference. Suppose the same mode now loses 85% of blocks on the first attempt. On first transmissions it delivers only 4.5 Mb/s.</p>
+  <p>At the same symbol clock, QPSK ½ offers 10 Mb/s. If it loses 10% of blocks in that condition, it delivers 9 Mb/s on first transmissions. Robustness beats the higher nominal rate in this example. The exact crossover depends on the measured curves and retry policy. This is separate from changing channel width, reducing symbol rate or raising transmit power.</p>
+  <ol>
+    <li>Compare wanted carrier power, C/N₀ and estimated interference before and during the event. Confirm the units and measurement reference.</li>
+    <li>Check frequency and timing lock before attributing every decoding failure to power. Residual Doppler or loss of tracking can shift or spread observations.</li>
+    <li>Record selected MODCOD, initial BLER, redundancy versions or retry counts, final drops and service goodput over the same interval. A lower first-pass BLER can coexist with poor throughput if grants are scarce.</li>
+  </ol>
+</section>
+
+<section id="lab" class="section">
+  <h2>08 · Interactive reliability lab</h2>
+  <p>Three illustrative modes share a 10 MBd symbol clock. Each synthetic curve reaches 10% first-pass BLER at its labeled SINR. The adaptive option chooses the fastest mode meeting 10% and falls back to the most robust mode if none meet it. These curves are teaching assumptions and do not represent a field modem, DVB-S2 table or NR conformance test.</p>
+  <form id="rf16-form" class="rf16-form">
+    <label>Signal-to-noise ratio SNR (dB)<input name="snr" type="number" min="-10" max="35" step="any" value="12" required></label>
+    <label>Signal-to-interference ratio SIR (dB)<input name="sir" type="number" min="-10" max="60" step="any" value="18" required></label>
+    <label>Link mode<select name="mode"><option value="auto">Adaptive · first-pass BLER ≤ 10%</option><option value="robust">QPSK ½</option><option value="middle">8PSK ⅔</option><option value="fast">16APSK ¾</option></select></label>
+    <label>Recovery model<select name="recovery"><option value="arq">Independent retries</option><option value="chase">Idealized Chase combining</option></select></label>
+    <label>Maximum transmissions<select name="attempts"><option value="1">1 · no retry</option><option value="2">2 · one retry</option><option value="3" selected>3 · up to two retries</option><option value="4">4 · up to three retries</option></select></label>
+  </form>
+  <output id="rf16-output" class="rf16-result" aria-live="polite"></output>
+  <div id="rf16-visuals">
+    <figure class="rf16-plot">
+      <svg viewBox="0 0 360 172" role="img" aria-labelledby="rf16-curve-title">
+        <title id="rf16-curve-title">Illustrative first-pass block failure curves and selected operating point</title>
+        <path d="M37 24V125H346 M37 115.3H346" fill="none" stroke="var(--line)"/>
+        <g id="rf16-curves"></g>
+        <g id="rf16-marker"></g>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="37" y="13">First-pass BLER (%)</text><text x="31" y="32" text-anchor="end">100</text><text x="31" y="121" text-anchor="end">10</text>
+          <text x="37" y="143">−14</text><text x="346" y="143" text-anchor="end">35</text><text x="191" y="164" text-anchor="middle">SINR (dB)</text>
+        </g>
+      </svg>
+      <figcaption>Solid blue is QPSK ½, dashed orange is 8PSK ⅔, and dotted green is 16APSK ¾. The marker shows the selected mode at the computed SINR.</figcaption>
+    </figure>
+    <div class="rf16-table"><table>
+      <thead><tr><th scope="col">Transmissions used</th><th scope="col">Probability this round is needed</th><th scope="col">Probability block is still unresolved after round</th></tr></thead>
+      <tbody id="rf16-rounds"></tbody>
+    </table></div>
+  </div>
+  <p>Independent retries use the same per-attempt error probability p and leave pⁿ unresolved after n attempts. The Chase model approximates residual failure by evaluating the same curve at SINR + 10 log₁₀(n), assuming ideal combining and equal-quality independent noise observations. It is an approximate cumulative curve, not a simulator of a particular HARQ implementation or a correlated satellite fade.</p>
+  <p>The displayed goodput divides delivered information by average transmission airtime, assuming equal airtime per round and a fully occupied link. Feedback delay, headers and scheduling are excluded. Fewer final drops can require more airtime, and independent retries at an unchanged success probability do not improve expected goodput per transmission opportunity in this model.</p>
+  <ol>
+    <li>Start at 12 dB SNR and 18 dB SIR. Compare adaptive selection with forcing 16APSK ¾.</li>
+    <li>Drop SIR to 6 dB without changing SNR. Watch the operating point move left and the estimated mode change.</li>
+    <li>Keep a mode fixed. Compare one transmission with three independent attempts, then switch to idealized Chase combining. Compare initial BLER, residual drops and modeled airtime goodput separately.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf16-quiz">
+  <h2>09 · Knowledge check</h2>
+  <details><summary>What is the difference between SNR and SINR?</summary><p>SINR includes interference as well as noise in the denominator.</p></details>
+  <details><summary>What SINR results from 10 dB SNR and 10 dB SIR?</summary><p>About 6.99 dB because the combined unwanted power is one fifth of the signal power.</p></details>
+  <details><summary>Why is BLER usually different from BER?</summary><p>They count different events. A single residual wrong bit can make a whole block fail.</p></details>
+  <details><summary>What does a CRC do?</summary><p>It helps detect an invalid decoded block. The FEC decoder carries out error correction.</p></details>
+  <details><summary>What does a soft decision add?</summary><p>A measure of how strongly the observation favors one bit value or another.</p></details>
+  <details><summary>What are LDPC and polar codes examples of?</summary><p>Forward error correction. They add structure so a decoder can infer the original bits from imperfect observations.</p></details>
+  <details><summary>How many nominal information bits per symbol does 16APSK ¾ represent?</summary><p>Four coded bits times ¾ equals three before additional overhead.</p></details>
+  <details><summary>Can ACM change rate while the symbol clock stays fixed?</summary><p>Yes. The modulation and code rate determine how many information bits each interval represents.</p></details>
+  <details><summary>What is the difference between Chase combining and incremental redundancy?</summary><p>Chase combines repeated observations of the same coded bits. Incremental redundancy can send a different coded-bit selection.</p></details>
+  <details><summary>At 10% independent failure, how many blocks remain unresolved after two total attempts?</summary><p>About 1% in the independent model, because 0.1 × 0.1 = 0.01.</p></details>
+  <details><summary>Why use several HARQ processes over a long-delay link?</summary><p>They let other blocks use the link while an earlier process waits for feedback.</p></details>
+  <details><summary>Why might a lower MODCOD deliver more goodput?</summary><p>It can reduce block failures and wasted retransmissions enough to compensate for the lower information rate per symbol.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>10 · Reference documents</h2>
+  <ul>
+    <li>NR CRC, coding families, LDPC, polar coding and rate matching. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138212/18.04.00_60/ts_138212v180400p.pdf">3GPP TS 38.212, clauses 5–7</a>.</li>
+    <li>NR MAC HARQ processes and receive combining behavior. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138321/17.13.00_60/ts_138321v171300p.pdf">3GPP TS 38.321, clauses 5.3.2 and 5.4.2</a>.</li>
+    <li>NR NTN HARQ and timing context. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138300/18.03.00_60/ts_138300v180300p.pdf">3GPP TS 38.300, clause 16.14</a>.</li>
+    <li>DVB-S2 coding, framing, modulation and ACM. <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf">ETSI EN 302 307-1</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-17, <em>Antennas and Polarization</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-15.html"><span class="dir">← PREVIOUS</span><span class="ttl">OFDMA and Resource Allocation</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-16 · Making Communication Reliable</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf16-form');
+  const output = id('rf16-output');
+  const namespace = 'http://www.w3.org/2000/svg';
+  const modes = [
+    {key:'robust',label:'QPSK ½',rate:10,threshold:1.5,color:'var(--blue)',dash:''},
+    {key:'middle',label:'8PSK ⅔',rate:20,threshold:6,color:'var(--orange)',dash:'6 3'},
+    {key:'fast',label:'16APSK ¾',rate:30,threshold:11.5,color:'var(--green)',dash:'2 3'}
+  ];
+  const plotMin=-14, plotMax=35;
+  const x = db => 37 + 309*(db-plotMin)/(plotMax-plotMin);
+  const y = probability => 125-97*probability;
+  const percent = probability => {
+    const value=100*probability;
+    return value>0&&value<0.01?'<0.01%':value.toFixed(2)+'%';
+  };
+
+  function failure(mode,sinr) {
+    return 1/(1+9*Math.exp(1.05*(sinr-mode.threshold)));
+  }
+
+  function combineRatios(snr,sir) {
+    return -10*Math.log10(10**(-snr/10)+10**(-sir/10));
+  }
+
+  function selectMode(key,sinr) {
+    if(key!=='auto') return modes.find(mode=>mode.key===key);
+    return [...modes].reverse().find(mode=>failure(mode,sinr)<=0.100000001)||modes[0];
+  }
+
+  function retryModel(mode,sinr,maxAttempts,recovery) {
+    let residual=1, airtime=0;
+    const initial=failure(mode,sinr);
+    const rounds=[];
+    for(let n=1;n<=maxAttempts;n++){
+      const needed=residual;
+      airtime+=needed;
+      residual=recovery==='chase'?failure(mode,sinr+10*Math.log10(n)):initial**n;
+      rounds.push({n,needed,residual});
+    }
+    return {rounds,initial,residual,airtime,goodput:mode.rate*(1-residual)/airtime};
+  }
+
+  function svgMark(tag,attributes){
+    const mark=document.createElementNS(namespace,tag);
+    for(const [name,value] of Object.entries(attributes)) mark.setAttribute(name,value);
+    return mark;
+  }
+
+  function drawCurves(){
+    const paths=modes.map(mode=>{
+      const points=Array.from({length:197},(_,n)=>{
+        const snr=plotMin+(plotMax-plotMin)*n/196;
+        return (n?'L':'M')+x(snr).toFixed(2)+' '+y(failure(mode,snr)).toFixed(2);
+      });
+      return svgMark('path',{d:points.join(''),stroke:mode.color,fill:'none','stroke-width':2,'stroke-dasharray':mode.dash});
+    });
+    id('rf16-curves').replaceChildren(...paths);
+  }
+
+  function renderRounds(rounds){
+    const rows=rounds.map(({n,needed,residual})=>{
+      const row=document.createElement('tr');
+      for(const value of [n,percent(needed),percent(residual)]){
+        const cell=document.createElement('td');
+        cell.textContent=value;
+        row.append(cell);
+      }
+      return row;
+    });
+    id('rf16-rounds').replaceChildren(...rows);
+  }
+
+  function update(){
+    const field = name=>form.elements.namedItem(name);
+    const visuals=id('rf16-visuals');
+    visuals.hidden=!form.matches(':valid');
+    if(visuals.hidden){
+      output.textContent='Enter valid SNR and SIR values.';
+      return;
+    }
+    const sinr=combineRatios(field('snr').valueAsNumber,field('sir').valueAsNumber);
+    const key=field('mode').value;
+    const mode=selectMode(key,sinr);
+    const result=retryModel(mode,sinr,Number(field('attempts').value),field('recovery').value);
+    const px=x(sinr), py=y(result.initial);
+    id('rf16-marker').replaceChildren(
+      svgMark('path',{d:'M'+px+' 24V125',stroke:'var(--muted)','stroke-dasharray':'3 3'}),
+      svgMark('circle',{cx:px,cy:py,r:4.5,fill:mode.color,stroke:'var(--ink)','stroke-width':1})
+    );
+    renderRounds(result.rounds);
+    const lines=[
+      'SINR '+sinr.toFixed(2)+' dB · '+mode.label+' · Nominal '+mode.rate+' Mb/s',
+      'First-pass BLER '+percent(result.initial)+' · Final unresolved '+percent(result.residual),
+      'Average transmissions '+result.airtime.toFixed(3)+' · Airtime goodput '+result.goodput.toFixed(2)+' Mb/s'
+    ];
+    if(key==='auto'&&result.initial>0.100000001) lines.push('No teaching mode meets 10% first-pass BLER. Showing the most robust mode.');
+    output.textContent=lines.join('\n');
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  drawCurves();
+  update();
+
+  const progress=id('readingProgress');
+  function updateProgress(){
+    const range=document.documentElement.scrollHeight-window.innerHeight;
+    const fraction=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+    progress.style.width=100*fraction+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
