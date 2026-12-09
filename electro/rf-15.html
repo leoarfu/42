@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-15 — OFDMA and Resource Allocation · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf15-table { overflow-x:auto; margin:1rem 0; }
+.rf15-table table { width:100%; border-collapse:collapse; }
+.rf15-table td,.rf15-table th { padding:.55rem .65rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.rf15-table th,.rf15-quiz summary { font-family:var(--sans); }
+.rf15-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf15-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf15-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf15-form input,.rf15-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf15-form [hidden] { display:none; }
+.rf15-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf15-plot { margin:1rem 0; }
+.rf15-plot svg { width:100%; height:auto; display:block; }
+.rf15-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf15-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf15-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 15 OF 24</span>
+  <span>PART 04 — OFDM AND MODERN RADIO SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-15 · Scheduling and multiple access</div>
+  <h1>OFDMA and Resource Allocation</h1>
+  <p class="lesson-intro">Two users can receive different data in the same OFDM symbol interval. The scheduler decides which subcarriers and time intervals each user gets. Follow that decision from the resource grid to a grant, then calculate how many bits each user can actually send or receive.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#sharing">01 — What is being shared?</a>
+  <a href="#grid">02 — Resource elements, PRBs and slots</a>
+  <a href="#numerology">03 — Numerology and the bandwidth part</a>
+  <a href="#wifi">04 — Wi-Fi resource units</a>
+  <a href="#grant">05 — From waiting data to a grant</a>
+  <a href="#policies">06 — How a scheduler chooses</a>
+  <a href="#rate">07 — Count useful positions and bits</a>
+  <a href="#ntn">08 — What changes on a satellite link?</a>
+  <a href="#lab">09 — Interactive scheduler lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="sharing" class="section">
+  <h2>01 · What is being shared?</h2>
+  <p>Recall RF-13’s single OFDM waveform. Its transmitter assigns one complex number to each active subcarrier, adds the resulting waves through an inverse Fourier transform, then radiates their sum. The receiver reverses that operation and estimates each subcarrier’s symbol. For one user, all data-bearing positions can belong to that user.</p>
+  <p><strong>Orthogonal Frequency-Division Multiple Access</strong> (OFDMA) shares that same time-frequency structure among users. Suppose one OFDM interval has eight data-bearing tones. The transmitter can put Alice’s constellation symbols on four and Ben’s on the other four. Alice and Ben can receive their data simultaneously. In a later interval the scheduler might give six tones to Alice and two to Ben, or give all eight to one user. Real standards constrain how those allocations are expressed.</p>
+  <p>On a downlink, one base-station transmitter can build both allocations into the same waveform. On an uplink, independent devices can send their allocated portions, so their signals combine over the air at the base-station receiver. The network has to coordinate their frequency and arrival timing closely enough to preserve separation. This is the same idea of sharing seen in RF-08, applied to groups of OFDM subcarriers.</p>
+</section>
+
+<section id="grid" class="section">
+  <h2>02 · Resource elements, PRBs and slots</h2>
+  <p>Draw time horizontally and frequency vertically. One cell represents one subcarrier during one OFDM symbol interval. This is a <strong>resource element</strong> (RE) in 5G NR. A data RE can carry one complex modulation symbol per spatial layer in the simple mapping considered here. Other REs carry reference signals, control, or no transmission.</p>
+  <div class="rf15-table"><table>
+    <thead><tr><th scope="col">Term</th><th scope="col">What it measures</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      <tr><td>Subcarrier</td><td>One frequency index in the OFDM grid</td><td>Neighboring positions separated by 15 kHz</td></tr>
+      <tr><td>Resource element</td><td>One subcarrier × one OFDM symbol</td><td>One QPSK point carrying two coded bits when used for data on one layer</td></tr>
+      <tr><td>Physical resource block (PRB), NR</td><td>12 consecutive subcarriers in frequency</td><td>180 kHz of grid width at 15 kHz spacing</td></tr>
+      <tr><td>Slot, NR normal CP</td><td>A defined interval of 14 OFDM symbols</td><td>1 ms at 15 kHz spacing or 0.5 ms at 30 kHz spacing</td></tr>
+      <tr><td>Scheduled assignment</td><td>Selected frequency resources and time-domain positions</td><td>Four PRBs over 12 OFDM symbols, of which some REs are reserved</td></tr>
+    </tbody>
+  </table></div>
+  <p>A PRB describes the frequency grouping. “One PRB over one full normal-CP slot” describes an area containing 12 × 14 = 168 possible REs before overhead. The actual grant may use fewer symbols, and some REs within it can carry pilots. A transmission occupying fewer than a full slot may be called a <strong>mini-slot</strong> in deployment discussions. Use the actual starting symbol and allocation length in a calculation. <a href="#sources">NR grid and slot definitions</a>.</p>
+</section>
+
+<section id="numerology" class="section">
+  <h2>03 · Numerology and the bandwidth part</h2>
+  <p>In NR, <strong>numerology</strong> sets parameters including subcarrier spacing and cyclic-prefix configuration. At 15 kHz spacing, 12 subcarriers use 180 kHz of grid width. At 30 kHz, the same count uses 360 kHz. With normal cyclic prefix, both slots have 14 symbols. The 30 kHz slot takes half the time. The useful duration of one symbol is 1/Δf, with the cyclic prefix added separately.</p>
+  <p>A <strong>bandwidth part</strong> (BWP) is a contiguous set of common resource blocks for a configured numerology on a carrier, within which a UE can operate. <strong>UE</strong> means user equipment, such as a phone or terminal. A BWP can let the UE monitor and process only part of the carrier’s grid. A UE’s configured BWP gives the operating context. A grant then says which resources it actually gets.</p>
+  <p>If you double subcarrier spacing and keep 12 PRBs, the grid width doubles, from 2.16 to 4.32 MHz, in this teaching lab. There are also twice as many normal-CP slots per second. That is a wider frequency resource, so do not interpret the increased per-second result as a free rate gain. To compare in an equal nominal grid width, halve the PRB count from 12 to six when you double spacing. Band-edge guards and actual carrier configurations still need to be accounted for. <a href="#sources">NR numerology and bandwidth parts</a>.</p>
+</section>
+
+<section id="wifi" class="section">
+  <h2>04 · Wi-Fi resource units</h2>
+  <p>Wi-Fi 6 also uses OFDMA. It groups subcarriers into <strong>resource units</strong> (RUs) defined by the Wi-Fi waveform. An access point can allocate different RUs to different stations for a particular multiuser transmission. An uplink trigger can tell participating stations when and where to send. A 26-tone RU is one common example. At 78.125 kHz subcarrier spacing, 26 grid positions correspond to about 2.03 MHz by tone-count accounting. Individual RU tones can be assigned to data or pilots.</p>
+  <p>Both an NR PRB and a Wi-Fi RU organize frequency allocations, but their sizes, signaling and time organization differ. Think of the RU in the context of a particular Wi-Fi physical-layer transmission. Think of the NR PRB together with its numerology and the time-domain grant. Comparing them by name alone loses the dimensions that matter.</p>
+</section>
+
+<section id="grant" class="section">
+  <h2>05 · From waiting data to a grant</h2>
+  <ol>
+    <li><strong>Find demand.</strong> The scheduler knows its downlink queues. For uplink it can learn about waiting data from procedures such as a scheduling request and a buffer status report. The request asks for resources, while the report helps describe how much data is waiting.</li>
+    <li><strong>Estimate what the channel supports.</strong> Measurements and reports inform decisions about allocation, modulation and coding. In NR, an MCS index is interpreted through the applicable modulation-and-coding table. A report is an input to the scheduler’s decision, not a resource assignment.</li>
+    <li><strong>Send the allocation.</strong> In dynamic NR scheduling, downlink control information (DCI) sent on the physical downlink control channel (PDCCH) conveys scheduling fields for the associated data transmission. The relevant tables and configuration determine the frequency and time interpretation. Configured or recurring allocations are possible in some cases.</li>
+    <li><strong>Send and recover data.</strong> The receiver uses the assigned resource elements and reference signals, estimates the channel, demaps the received points and decodes the transport block. Feedback can drive retransmission or link adaptation.</li>
+  </ol>
+  <p>Receiving a grant for some PRBs does not automatically give one independent MODCOD per subcarrier. In a typical NR allocation, the signaled modulation and coding apply at the scheduled codeword level. The receiver can equalize each subcarrier differently because the channel differs across frequency. That equalization is distinct from selecting a separate data format per tone. <a href="#sources">Physical-layer procedures and uplink buffer reporting</a>.</p>
+</section>
+
+<section id="policies" class="section">
+  <h2>06 · How a scheduler chooses</h2>
+  <p>Consider two downlink queues. User A has a strong channel and can deliver more bits per assigned block. User B has a weaker channel but has recently received less service. Who gets the next block? The answer depends on the network’s objective.</p>
+  <div class="rf15-table"><table>
+    <thead><tr><th scope="col">Policy</th><th scope="col">Teaching rule</th><th scope="col">Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Round robin</td><td>Alternate among users with data waiting.</td><td>Equal blocks can yield unequal throughput when modulation and code rates differ.</td></tr>
+      <tr><td>Maximum rate</td><td>Prefer the largest estimated immediate rate.</td><td>High slot throughput in the toy model. A persistently weak user may get little service.</td></tr>
+      <tr><td>Proportional-fair metric</td><td>Compare current achievable rate divided by a user’s recent average served rate.</td><td>Users under-served recently can win resources even if their current rate is lower.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Actual schedulers can consider deadline, queue age, quality of service, retransmissions, uplink power headroom, per-frequency channel quality, and which transmissions can fit under their signaling constraints. Proportional-fair scheduling normally updates its rate history over time. The lab freezes that history for one slot so the comparison is visible.</p>
+</section>
+
+<section id="rate" class="section">
+  <h2>07 · Count useful positions and bits</h2>
+  <p>Give each of two users six PRBs over 12 OFDM symbols. In a simplified accounting, reserve six REs per PRB for pilots and assume one spatial layer. Each PRB then has 12 × 12 − 6 = 138 data REs. The two users have the same number of data positions, but the selected modulation and code rates differ.</p>
+  <div class="rf15-table"><table>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">User A</th><th scope="col">User B</th></tr></thead>
+    <tbody>
+      <tr><td>Teaching MODCOD</td><td>64-QAM ¾</td><td>QPSK ½</td></tr>
+      <tr><td>Coded bits per data RE</td><td>6</td><td>2</td></tr>
+      <tr><td>Nominal information bits per PRB</td><td>138 × 6 × ¾ = 621</td><td>138 × 2 × ½ = 138</td></tr>
+      <tr><td>Nominal information bits per slot</td><td>3,726</td><td>828</td></tr>
+    </tbody>
+  </table></div>
+  <p class="rf15-formula">Teaching information budget = data REs × bits per modulation symbol × code rate × layers</p>
+  <p>The sum is 4,554 nominal bits in the slot. At 15 kHz normal-CP spacing, repeating that allocation every 1 ms would represent 4.554 Mb/s before further overhead. This is a continuous-load estimate, separate from a real NR transport block size (TBS). A real TBS uses the specified rate and modulation parameters, counts relevant REs, and follows standard rounding and segmentation rules. Padding, MAC overhead, failed blocks and retransmissions change usable delivery. <a href="#sources">NR TBS procedure</a>.</p>
+</section>
+
+<section id="ntn" class="section">
+  <h2>08 · What changes on a satellite link?</h2>
+  <p>Satellite motion can create different timing and frequency errors across terminals. An uplink grant specifies when to transmit in the network’s timing framework. To make several uplinks fit a common receive grid, the terminals may need different timing advances and Doppler precompensation. Frequency or timing errors remaining after compensation can leak energy into another user’s resources.</p>
+  <p>A satellite pass also changes path loss, received quality and the serving beam. A scheduler can change a user’s MCS, time allocation or frequency allocation as conditions evolve. A switch of subcarriers or PRBs comes from scheduling or configuration. Doppler itself shifts the received waveform relative to the reference, which is a synchronization problem. There is no need to change a grant every time the signal drifts by a measurable number of hertz.</p>
+  <p>For an aircraft or direct-to-device service, compare resource assignments and measured channel quality over the same interval. Low throughput can come from conservative MCS, few grants, low offered traffic, retransmissions or other bottlenecks. An actual provider may use a waveform other than NR. The terminology here applies directly only to the named standards and teaching model.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive scheduler lab</h2>
+  <p>The slot has 12 PRBs by default. Each assigned PRB covers OFDM symbols 2–13. Two earlier symbols are reserved in this teaching example. Symbol 4 has six pilot REs and six data REs per assigned PRB. Other assigned symbols carry 12 data REs. Both users have the same allowed positions, one layer and fixed MODCODs. The lab estimates information capacity and subtracts served bits from the queues.</p>
+  <form id="rf15-form" class="rf15-form">
+    <label>Scheduler policy<select name="policy"><option value="rr">Round robin</option><option value="max">Maximum rate</option><option value="pf">Proportional fair · frozen history</option></select></label>
+    <label>Numerology<select name="spacing"><option value="15">15 kHz · 1 ms slot</option><option value="30">30 kHz · 0.5 ms slot</option></select></label>
+    <label>Available PRBs<select name="blocks"><option value="12">12 PRBs</option><option value="6">6 PRBs</option></select></label>
+    <label>User A queued bits<input name="queueA" type="number" min="0" max="1000000" step="1" value="8000" required></label>
+    <label>User B queued bits<input name="queueB" type="number" min="0" max="1000000" step="1" value="1500" required></label>
+    <label id="rf15-history-a" hidden>A recent served rate (kb/s)<input name="historyA" type="number" min="1" max="1000000" step="1" value="4000" required></label>
+    <label id="rf15-history-b" hidden>B recent served rate (kb/s)<input name="historyB" type="number" min="1" max="1000000" step="1" value="400" required></label>
+  </form>
+  <output id="rf15-output" class="rf15-result" aria-live="polite"></output>
+  <div id="rf15-visuals">
+    <figure class="rf15-plot">
+      <svg viewBox="0 0 360 254" role="img" aria-labelledby="rf15-grid-title">
+        <title id="rf15-grid-title">One OFDMA slot showing frequency blocks by OFDM symbol</title>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="44" y="13">PRB</text><text x="199" y="247" text-anchor="middle">OFDM symbol index →</text>
+        </g>
+        <g id="rf15-grid"></g>
+      </svg>
+      <figcaption>Blue is user A, orange is user B. Gray columns 0 and 1 are reserved. A dark stripe at symbol 4 marks the pilot-bearing half of the 12 REs in that tile. A dash labels an unassigned PRB. Each row spans 12 distinct subcarriers.</figcaption>
+    </figure>
+    <div class="rf15-table"><table>
+      <thead><tr><th scope="col">User</th><th scope="col">Granted PRBs</th><th scope="col">Nominal budget (bits)</th><th scope="col">Served (bits)</th><th scope="col">Queue left (bits)</th></tr></thead>
+      <tbody id="rf15-users"></tbody>
+    </table></div>
+  </div>
+  <ol>
+    <li>Start with round robin. Each user gets six PRBs. A can serve 3,726 bits while B can serve 828 bits.</li>
+    <li>Choose maximum rate. With the default queues, A gets all 12 PRBs. Reduce A’s queue to 1,000 bits and see B get blocks when A’s queue empties.</li>
+    <li>Restore the queues and select proportional fair. With the supplied histories, B’s smaller recent served rate gives it priority. Raise B’s recent rate to 2,000 kb/s and see the priority reverse.</li>
+    <li>Compare 15 kHz with 12 PRBs against 30 kHz with six PRBs under round robin. Both cover 2.16 MHz of grid width and, with the default queues, yield the same modeled aggregate rate if each allocation repeats. The per-slot budgets differ.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf15-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What is the difference between OFDM and OFDMA?</summary><p>OFDM builds a waveform from orthogonal subcarriers. OFDMA lets different users occupy subsets of its time-frequency resources.</p></details>
+  <details><summary>What is one resource element?</summary><p>One subcarrier during one OFDM symbol interval.</p></details>
+  <details><summary>How many subcarriers are in an NR PRB?</summary><p>12 consecutive subcarriers.</p></details>
+  <details><summary>How wide is one PRB at 30 kHz spacing?</summary><p>360 kHz in grid-width accounting.</p></details>
+  <details><summary>Why does one PRB over one slot not always carry 168 data symbols?</summary><p>The grant may span fewer than 14 OFDM symbols, and pilots or control can consume some REs.</p></details>
+  <details><summary>Is a Wi-Fi RU the same unit as an NR PRB?</summary><p>Each groups subcarriers, with different sizes, rules and scheduling context.</p></details>
+  <details><summary>What does a buffer status report tell the network?</summary><p>How much uplink data is waiting in the reported grouping of logical channels.</p></details>
+  <details><summary>Can two users have different MCS in the same slot?</summary><p>Yes if the system assigns them distinct transmissions and configures those modes accordingly.</p></details>
+  <details><summary>Why can equal PRB counts yield unequal throughput?</summary><p>Different MCS, overhead, numbers of data symbols or spatial layers change the bits delivered per block.</p></details>
+  <details><summary>What does a proportional-fair metric compare?</summary><p>Current achievable rate divided by recent average served rate, under the teaching policy.</p></details>
+  <details><summary>What is the default number of data REs per allocated PRB in the lab?</summary><p>12 × 12 − 6 = 138.</p></details>
+  <details><summary>Does Doppler itself assign a different PRB?</summary><p>No. It shifts the received waveform relative to the reference. Assignments are controlled by the scheduler and configuration.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>NR numerology, slots, resource elements, physical resource blocks and bandwidth parts. <a href="https://www.etsi.org/deliver/etsi_TS/138200_138299/138211/19.01.00_60/ts_138211v190100p.pdf">3GPP TS 38.211, clauses 4.2–4.4</a>.</li>
+    <li>NR resource allocation, MCS and transport block size. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/19.01.00_60/ts_138214v190100p.pdf">3GPP TS 38.214, clauses 5.1 and 6.1</a>.</li>
+    <li>Scheduling requests and buffer status reporting. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138321/19.00.00_60/ts_138321v190000p.pdf">3GPP TS 38.321, clauses 5.4.4–5.4.5</a>.</li>
+    <li>Wi-Fi 6 OFDMA resource units and trigger-based uplink. <a href="https://spg.xgslb-v3.cisco.com/c/en/us/products/collateral/wireless/white-paper-c11-740788.html">Cisco engineering white paper on IEEE 802.11ax</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-16, <em>Making Communication Reliable</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-14.html"><span class="dir">← PREVIOUS</span><span class="ttl">Building an OFDM Waveform</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-15 · OFDMA and Resource Allocation</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf15-form');
+  const output = id('rf15-output');
+  const namespace = 'http://www.w3.org/2000/svg';
+  const dataRE = 12 * 12 - 6;
+  const capacity = {A:dataRE * 6 * 0.75,B:dataRE * 2 * 0.5};
+  const users = ['A','B'];
+  const format = new Intl.NumberFormat('en',{maximumFractionDigits:3});
+
+  function allocate(policy, blocks, demand, history, slotMs) {
+    const remaining = {...demand};
+    const plan = [];
+    let next = 'A';
+    for (let block=0;block<blocks;block++){
+      const eligible = users.filter(user=>remaining[user]>0);
+      if (!eligible.length) {
+        plan.push(null);
+        continue;
+      }
+      let user=eligible[0];
+      if (policy==='rr') {
+        if (eligible.includes(next)) user=next;
+        next=user==='A'?'B':'A';
+      } else {
+        const score = name => policy==='pf' ? capacity[name]/(slotMs*history[name]) : capacity[name];
+        user=eligible.reduce((best,name)=>score(name)>score(best)?name:best);
+      }
+      remaining[user]=Math.max(0,remaining[user]-capacity[user]);
+      plan.push(user);
+    }
+    return {plan,remaining};
+  }
+
+  function svgMark(tag,attributes,content){
+    const mark=document.createElementNS(namespace,tag);
+    for(const [name,value] of Object.entries(attributes)) mark.setAttribute(name,value);
+    if(content!==undefined) mark.textContent=content;
+    return mark;
+  }
+
+  function drawGrid(plan){
+    const labels={fill:'var(--ink)','font-size':11,'font-family':'var(--sans)'};
+    const marks=[];
+    const width=21, height=16, startX=49, startY=23;
+    plan.forEach((user,row)=>{
+      const y=startY+row*height;
+      marks.push(svgMark('text',{...labels,x:43,y:y+11,'text-anchor':'end'},(row+1)+' '+(user||'–')));
+      for(let symbol=0;symbol<14;symbol++){
+        const x=startX+symbol*width;
+        const fill=symbol<2?'var(--line)':user==='A'?'#dce8f1':user==='B'?'#f5e0d1':'var(--white)';
+        marks.push(svgMark('rect',{x,y,width:width-1,height:height-1,fill,stroke:'var(--line)','stroke-width':0.5}));
+        if (user&&symbol===4) marks.push(svgMark('rect',{x,y,width:width-1,height:7.5,fill:'var(--muted)'}));
+      }
+    });
+    for(let symbol=0;symbol<14;symbol++){
+      marks.push(svgMark('text',{...labels,x:startX+symbol*width+10,y:227,'text-anchor':'middle'},symbol));
+    }
+    id('rf15-grid').replaceChildren(...marks);
+  }
+
+  function renderUsers(plan,demand,remaining){
+    const rows=users.map(user=>{
+      const assigned=plan.filter(owner=>owner===user).length;
+      const row=document.createElement('tr');
+      for(const value of [user,assigned,assigned*capacity[user],demand[user]-remaining[user],remaining[user]]){
+        const cell=document.createElement('td');
+        cell.textContent=typeof value==='number'?format.format(value):value;
+        row.append(cell);
+      }
+      return row;
+    });
+    id('rf15-users').replaceChildren(...rows);
+  }
+
+  function update(){
+    const field = name=>form.elements.namedItem(name);
+    const policy=field('policy').value;
+    for(const user of users){
+      id('rf15-history-'+user.toLowerCase()).hidden=policy!=='pf';
+      field('history'+user).disabled=policy!=='pf';
+    }
+    const visuals=id('rf15-visuals');
+    visuals.hidden=!form.matches(':valid');
+    if(visuals.hidden){
+      output.textContent='Enter whole queue sizes and valid recent rates.';
+      return;
+    }
+    const spacing=Number(field('spacing').value), blocks=Number(field('blocks').value), slotMs=15/spacing;
+    const demand={A:field('queueA').valueAsNumber,B:field('queueB').valueAsNumber};
+    const history={A:field('historyA').valueAsNumber,B:field('historyB').valueAsNumber};
+    const {plan,remaining}=allocate(policy,blocks,demand,history,slotMs);
+    drawGrid(plan);
+    renderUsers(plan,demand,remaining);
+    const served=demand.A+demand.B-remaining.A-remaining.B;
+    const repeatedBacklogRate=plan.reduce((sum,user)=>sum+(capacity[user]||0),0)/(1000*slotMs);
+    const result=[
+      'Grid width '+format.format(blocks*12*spacing/1000)+' MHz · Slot '+slotMs+' ms · '+dataRE+' data REs per grant',
+      'Served '+format.format(served)+' bits this slot · '+plan.filter(user=>user===null).length+' unassigned PRBs',
+      'Repeated grant budget at full queues: '+format.format(repeatedBacklogRate)+' Mb/s'
+    ];
+    if(policy==='pf') result.push('Frozen PF scores: A '+format.format(capacity.A/(slotMs*history.A))+
+      ' · B '+format.format(capacity.B/(slotMs*history.B)));
+    output.textContent=result.join('\n');
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  update();
+
+  const progress=id('readingProgress');
+  function updateProgress(){
+    const range=document.documentElement.scrollHeight-window.innerHeight;
+    const fraction=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+    progress.style.width=100*fraction+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
