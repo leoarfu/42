@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-24 — End-to-End Connectivity Architecture · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf24-table { overflow-x:auto; margin:1rem 0; }
+.rf24-table table { width:100%; border-collapse:collapse; }
+.rf24-table td,.rf24-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf24-table th,.rf24-quiz summary { font-family:var(--sans); }
+.rf24-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf24-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf24-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf24-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf24-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf24-plot { margin:1rem 0; }
+.rf24-plot svg { width:100%; height:auto; display:block; }
+.rf24-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf24-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf24-quiz summary { cursor:pointer; }
+
+.rf24-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.55rem; margin:.8rem 0 1.2rem; padding:0; list-style:none; }
+.rf24-flow li { border-top:3px solid var(--blue); background:var(--white); margin:0; padding:.7rem; }
+.rf24-flow strong { display:block; font-family:var(--sans); }
+.rf24-result { background:var(--white); padding:.8rem; }
+.rf24-radio { border:0; display:flex; flex-wrap:wrap; gap:.6rem 1rem; margin:1rem 0; }
+.rf24-radio label { display:flex; align-items:center; gap:.35rem; }
+.rf24-presets { display:flex; flex-wrap:wrap; gap:.5rem; }
+.rf24-presets button { border:1px solid var(--blue); background:var(--white); color:var(--ink); padding:.5rem .7rem; cursor:pointer; font:inherit; }
+.rf24-presets button:hover { background:#E5ECF3; }
+.rf24-plot[hidden] { display:none; }
+
+
+.rf24-form fieldset { display:grid; gap:.7rem; border:1px solid var(--line); padding:.75rem; min-width:0; }
+.rf24-form legend { font-family:var(--sans); font-weight:700; padding:0 .4rem; }
+.rf24-form select { width:100%; font:inherit; color:var(--ink); background:var(--white); border:1px solid var(--line); padding:.45rem; }
+
+.rf24-controls { display:grid; gap:.7rem; margin:1rem 0; }
+.rf24-controls label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf24-controls select,.rf24-controls button { font:inherit; color:var(--ink); background:var(--white); border:1px solid var(--blue); padding:.55rem .65rem; }
+.rf24-controls button { justify-self:start; cursor:pointer; }
+.rf24-controls button:hover { background:#E5ECF3; }
+.rf24-feedback { padding:.85rem; border-left:3px solid var(--blue); background:var(--white); }
+.rf24-feedback:empty { display:none; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 24 OF 24</span>
+  <span>PART 06 — APPLYING THE PHYSICS TO REAL SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-24 · Capstone</div>
+  <h1>End-to-End Connectivity Architecture</h1>
+  <p class="lesson-intro">A passenger sees full Wi-Fi bars and opens a website. Follow that request through the cabin network, the aircraft modem, the satellite, the gateway and the Internet. At each boundary, identify what can be working and what can still prevent the reply.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#path">01 — The whole path</a>
+  <a href="#cabin">02 — Cabin Wi-Fi and onboard IP</a>
+  <a href="#terminal">03 — Modem, radio and antenna</a>
+  <a href="#space">04 — Service, feeder and gateway</a>
+  <a href="#internet">05 — From gateway to website</a>
+  <a href="#planes">06 — Control, management and responsibilities</a>
+  <a href="#performance">07 — A worked latency and throughput budget</a>
+  <a href="#troubleshooting">08 — Fault isolation across interfaces</a>
+  <a href="#lab">09 — Interactive fault-isolation lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="path" class="section">
+  <h2>01 · The whole path</h2>
+  <p>The <strong>access network</strong> connects the passenger device to equipment on the aircraft. The <strong>backhaul</strong> takes traffic off the aircraft and back to a ground network. Follow a request outward through this illustrative satellite architecture. The reply returns through corresponding stages, though its Internet route, satellite resources and processing can differ.</p>
+  <ol class="rf24-flow" aria-label="Request path in order">
+    <li><strong>Phone and cabin AP</strong> The phone sends a Wi-Fi frame to its access point.</li>
+    <li><strong>Onboard network</strong> Ethernet, policy and the passenger router move the IP packet toward the backhaul.</li>
+    <li><strong>Aircraft terminal</strong> The modem builds a satellite waveform. The radio and antenna transmit it.</li>
+    <li><strong>Satellite and gateway</strong> The satellite carries traffic over the service and feeder links. The gateway recovers it on the ground.</li>
+    <li><strong>Provider and Internet</strong> The provider routes the packet toward the server and provides a route for the reply.</li>
+  </ol>
+  <p>Each radio link has local framing, addressing, timing and error handling. The Wi-Fi access point terminates the Wi-Fi link. The aircraft satellite modem encapsulates the traffic for another link. Routing forwards IP packets between networks. Along the way a tunnel may wrap a packet and address translation may change addresses or ports. A user’s HTTPS session is carried across these stages using the selected transport.</p>
+  <p>In this lesson a <strong>frame</strong> is a formatted unit on a particular link, a <strong>packet</strong> is an IP-layer unit, and a <strong>symbol</strong> is a modulation choice on a radio interface. One IP packet can be split across radio frames, and one frame can carry parts of multiple packets. The antenna sends a waveform shaped by the symbols.</p>
+</section>
+
+<section id="cabin" class="section">
+  <h2>02 · Cabin Wi-Fi and onboard IP</h2>
+  <p>The device finds an access point (AP) advertising an <strong>SSID</strong>, the network name. It associates with that AP and completes the Wi-Fi security exchange when required. An aircraft can use several APs on different channels for coverage and capacity. Each AP joins the cabin network through a wired connection in this example. A <strong>switch</strong> forwards local Ethernet frames. A <strong>router</strong> sends IP packets toward another network.</p>
+  <p>For a typical IPv4 client, <strong>DHCP</strong> provides an address, subnet mask, default gateway and usually DNS resolver information. The <strong>default gateway</strong> is the next-hop router the phone uses for destinations outside its local network. Here that is an onboard IP router. Later in the path the word <em>gateway</em> refers to a ground satellite site. The service may also use IPv6, where Router Advertisements can supply the default route and other network information.</p>
+  <p>A <strong>captive portal</strong> can require a passenger to accept terms or obtain an entitlement. The cabin network may allow access to the portal and selected endpoints while general Internet access is restricted. An IP address and a working portal therefore establish useful milestones. Upstream reachability and authorization still need their own checks. Passenger traffic can be isolated into a dedicated network segment, such as a <strong>VLAN</strong>, a logical Ethernet network with separate forwarding rules.</p>
+  <div class="rf24-table"><table>
+    <thead><tr><th scope="col">Milestone</th><th scope="col">Evidence</th><th scope="col">Next boundary to check</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Wi-Fi association</th><td>Device is attached to the expected AP and link.</td><td>IP configuration and local packet exchange.</td></tr>
+      <tr><th scope="row">IP configuration</th><td>Address, default gateway and resolver information are present as applicable.</td><td>Reachability, captive policy and routing.</td></tr>
+      <tr><th scope="row">Portal complete</th><td>The passenger has the expected access state.</td><td>Backhaul, provider transport and external name resolution.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="terminal" class="section">
+  <h2>03 · Modem, radio and antenna</h2>
+  <p>The aircraft router hands traffic to the satellite terminal at a configured interface. The terminal may bridge frames or route packets depending on design. Its <strong>modem</strong> encapsulates traffic, queues it until transmission resources are available, adds error-correction coding and maps the coded bits to symbols. The <strong>radio</strong> converts the waveform to the assigned RF band and amplifies it. The <strong>antenna</strong> couples that signal into space and receives the downlink. These functions may live in several units or be combined.</p>
+  <p>Pointing uses an estimated satellite direction plus aircraft position and attitude. A steered antenna follows the line of sight as the aircraft turns or the satellite moves. A <strong>radome</strong> protects the antenna while allowing RF through. Scan angle, polarization alignment, blockage and weather can all affect the available margin. A modem can remain pointed and locked while its forward MODCOD becomes more robust and delivers fewer useful bits per symbol.</p>
+  <p>Track three distinct milestones. <strong>Tracking</strong> is the antenna following the intended direction. <strong>Carrier lock</strong> is the modem synchronizing to a received waveform. <strong>Network access</strong> means the terminal has obtained the required authorization and return resources under the provider’s procedures. A forward lock alone leaves the uplink unverified.</p>
+  <p>On receive, the antenna collects the field, the receiver downconverts and samples it, and the modem recovers frame timing, symbols and bits. The onboard system routes or bridges the recovered passenger traffic to the correct cabin AP. See RF‑19 for link margin, RF‑20 for the radio chain and RF‑22 for moving-link synchronization.</p>
+</section>
+
+<section id="space" class="section">
+  <h2>04 · Service, feeder and gateway</h2>
+  <div class="rf24-table"><table>
+    <thead><tr><th scope="col">Traffic direction</th><th scope="col">First radio leg</th><th scope="col">Second radio leg</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Return request toward ground</th><td>Aircraft-to-satellite service uplink</td><td>Satellite-to-gateway feeder downlink</td></tr>
+      <tr><th scope="row">Forward reply toward cabin</th><td>Gateway-to-satellite feeder uplink</td><td>Satellite-to-aircraft service downlink</td></tr>
+    </tbody>
+  </table></div>
+  <p>In a transparent payload, the satellite forwards the modulated waveform through channelization, filtering, amplification or frequency translation. A regenerative design can recover data in orbit and transmit it again, with different places to observe radio and network events. The ground <strong>gateway</strong> comprises Earth-station radio equipment and interfaces to the provider’s ground transport. The site where a radio link lands and the <strong>point of presence</strong> (PoP) where traffic meets other networks can be far apart.</p>
+  <p>For a transparent star network, the ground system can transmit a shared forward carrier and schedule return transmissions from many aircraft. The gateway receives those return bursts, demodulates and decodes them, and passes the recovered traffic toward the provider network. The allocation of bandwidth, power, time and beam resources sets how many user bits can cross the system together. For example, the aircraft can have a strong downlink while feeder impairments, missing return grants or return interference prevent its requests from getting through.</p>
+  <p>When an aircraft changes beam or satellite, the terminal and network may have to reacquire the radio and update forwarding. A feeder or gateway change may occur with the user radio still attached. Session continuity depends on the network retaining or re-establishing the packet path and relevant state, as well as on radio reacquisition.</p>
+</section>
+<section id="internet" class="section">
+  <h2>05 · From gateway to website</h2>
+  <p>After the gateway the provider can transport traffic to a PoP over terrestrial links, sometimes in an IP tunnel. A <strong>tunnel</strong> wraps one packet in another so it can travel between endpoints. A service may use a stable egress anchor, where traffic exits the provider network, while the aircraft changes satellites or ground sites. A stable anchor can preserve addressing and forwarding state when the radio path changes, provided the transport and provider restore reachability. It can also lengthen the terrestrial route.</p>
+  <p><strong>Network address translation</strong> (NAT), where used, maps private addresses and usually transport ports to an Internet-facing mapping. A return packet is associated with that mapping and routed back. <strong>DNS</strong> resolves names to records such as destination IP addresses. A successful DNS lookup demonstrates a working path to that resolver and a response for that query. The website can still be unreachable or slow.</p>
+  <p>A browser may use HTTPS over TCP with TLS, or HTTP/3 over QUIC, which runs over UDP and integrates TLS. Connection setup, cached DNS, connection reuse, loss and congestion control all affect the delay before the first useful reply. Some QUIC connections can migrate across IP paths when endpoints and path validation permit. A session can still time out during a prolonged interruption.</p>
+  <p>The <strong>path maximum transmission unit</strong> (path MTU) is the largest IP packet size that can travel the path without fragmentation. Tunnel headers consume some of the physical path’s packet-size budget. In a simplified example, an outer 1,500-byte IP limit with 60 bytes of total added overhead can carry an inner 1,440-byte packet. If the sending side fails to learn the effective limit and oversized packets are dropped, small exchanges can work while larger transfers stall. This is a <strong>path MTU black hole</strong>.</p>
+</section>
+
+<section id="planes" class="section">
+  <h2>06 · Control, management and responsibilities</h2>
+  <div class="rf24-table"><table>
+    <thead><tr><th scope="col">Plane</th><th scope="col">Job</th><th scope="col">Examples</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">User or data plane</th><td>Carries application traffic.</td><td>Passenger packets, encapsulation, queueing and forwarding.</td></tr>
+      <tr><th scope="row">Control plane</th><td>Sets up and maintains the path and its resources.</td><td>Terminal registration, return grants, handover and routing signaling.</td></tr>
+      <tr><th scope="row">Management plane</th><td>Configures equipment and reports operating state.</td><td>Inventory, alarms, telemetry, software versions and service policy provisioning.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Management can use a separate path or share infrastructure with passenger data. A green management heartbeat tells you that the management message reached its endpoint. It says little about a passenger’s portal entitlement, tunnel or external route unless those share the same verified boundaries.</p>
+  <p>An airline, aircraft integrator, terminal supplier, managed service provider and satellite operator can own different pieces. One organization can cover several roles. Airbus publicly describes HBCplus as an aircraft connectivity solution with a choice of managed service provider. The architecture here is a general teaching example. Its interface layout, test points and service assumptions are illustrative.</p>
+  <p>For integration, define each handoff in terms an adjacent team can verify. At the router-to-terminal IP boundary, for example, agree address assignment, effective MTU, allowed traffic, how route readiness is reported and which timestamps or counters correlate with a handover. At the ground break-out, agree where the provider’s service ends and which endpoint is used to measure return-path reachability.</p>
+</section>
+
+<section id="performance" class="section">
+  <h2>07 · A worked latency and throughput budget</h2>
+  <p>Take a simplified LEO connection with a 1,050 km service leg and a 1,400 km feeder leg. Assume both directions use the same geometry. Light travels about 299.8 km per millisecond. Propagation alone contributes 2 × (1,050 + 1,400) / 299.8 = <strong>16.3 ms RTT</strong>. With 38,000 km and 39,000 km GEO slant ranges under the same assumptions, it contributes <strong>513.7 ms RTT</strong>. These are satellite-path propagation values. A measured round trip includes the rest of the route.</p>
+  <div class="rf24-table"><table>
+    <caption>Illustrative LEO round-trip budget</caption>
+    <thead><tr><th scope="col">Contribution</th><th scope="col">Example</th><th scope="col">What can vary it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Satellite propagation</th><td>16.3 ms</td><td>Slant ranges and chosen route.</td></tr>
+      <tr><th scope="row">Cabin access and forwarding</th><td>4 ms</td><td>Contention, Wi-Fi retries and onboard queues.</td></tr>
+      <tr><th scope="row">Satellite access and processing</th><td>8 ms</td><td>Scheduling, framing, processing and link retries.</td></tr>
+      <tr><th scope="row">Ground and public network</th><td>20 ms</td><td>Gateway-to-PoP transport, peering and server distance.</td></tr>
+      <tr><th scope="row">Total for a network exchange</th><td>48.3 ms</td><td>Queueing and load can change the total from one exchange to the next.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A data connection’s <strong>bandwidth-delay product</strong> (BDP) is rate × round-trip time. At 50 Mb/s and 50 ms it is 2.5 Mbit, about 312.5 kB. At 50 Mb/s and 550 ms it is 27.5 Mbit, about 3.44 MB. This is the data typically needed in flight to sustain that rate on the path. Congestion control, receive windows and retransmissions can change what a flow achieves. Extra setup round trips also matter even for a tiny request.</p>
+  <p><strong>PHY rate</strong> describes link signaling capacity under a stated mode. <strong>Goodput</strong> is useful application data delivered per second, after overhead and repeats. For example, a 300 Mb/s reported cabin rate can sit ahead of a shared 50 Mb/s offboard allocation and a 20 Mb/s passenger policy. The lowest applicable service rate constrains sustained traffic in that direction before additional overhead and contention. A 2 MB backlog ahead of a 20 Mb/s bottleneck adds about 0.8 seconds of queueing under the simple fixed-rate model.</p>
+</section>
+
+<section id="troubleshooting" class="section">
+  <h2>08 · Fault isolation across interfaces</h2>
+  <p>Pick a known endpoint at each boundary and record time, direction, packet size, latency and loss. Repeat with the same workload so the comparisons are meaningful. A test to the onboard router exercises a shorter path than the same test to a ground endpoint. A DNS query, a TCP connection and a large file transfer stress different functions. A device can block or deprioritize particular probes, so corroborate with the relevant counters or a known responding endpoint.</p>
+  <div class="rf24-table"><table>
+    <thead><tr><th scope="col">Observed symptom</th><th scope="col">Next measurement</th><th scope="col">Boundary it tests</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Passenger Wi-Fi shows bars but the local router is unreachable.</th><td>Check association, IP lease and neighbor resolution. Compare a wired onboard test if available.</td><td>Cabin radio and onboarding.</td></tr>
+      <tr><th scope="row">Portal works and Internet is unavailable.</th><td>Verify entitlement and compare a known address at the provider edge from a permitted session.</td><td>Passenger policy and onward path.</td></tr>
+      <tr><th scope="row">Signal is locked but return traffic is absent.</th><td>Look up registration, return grants, transmitted bursts and gateway receive counters.</td><td>Return access and RF path.</td></tr>
+      <tr><th scope="row">Downloads pause exactly at a beam switch.</th><td>Correlate old and new radio readiness, gateway forwarding state and the first returned packet.</td><td>Mobility and route restoration.</td></tr>
+      <tr><th scope="row">A known IP service works while name lookups fail.</th><td>Query the configured resolver and inspect its route and response status.</td><td>DNS and resolver reachability.</td></tr>
+      <tr><th scope="row">Small packets pass while larger packets disappear at a fixed size.</th><td>Compare configured MTUs, encapsulation overhead and size-aware probes across the tunnel.</td><td>Packet sizing and path MTU feedback.</td></tr>
+    </tbody>
+  </table></div>
+  <p>For a handover trace, line up flight time, satellite/beam identifiers, antenna pointing, receive margin, MODCOD, forward lock, registration, return grants, packet counters and an external session trace. Use synchronized clocks or a known offset. Separate a radio outage from a longer application interruption caused by retransmissions, session recovery or the time it took an application to retry.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive fault-isolation lab</h2>
+  <p>Choose an incident and read the measured evidence. Select the most specific boundary supported by the observations, then check your answer. The values and incidents are synthetic and use known responding test endpoints.</p>
+  <form id="fault-lab" class="rf24-controls">
+    <label>Incident<select id="incident">
+      <option value="wifi">1 · Stable backhaul, erratic cabin access</option>
+      <option value="portal">2 · Portal opens, Internet stops</option>
+      <option value="return">3 · Forward locked, zero return bursts</option>
+      <option value="handover">4 · Outage after a beam switch</option>
+      <option value="dns">5 · Address works, name fails</option>
+      <option value="mtu">6 · Small packets pass, larger ones vanish</option>
+      <option value="queue">7 · High latency only during bulk upload</option>
+    </select></label>
+    <div class="rf24-table"><table>
+      <caption id="incident-title"></caption>
+      <thead><tr><th scope="col">Measurement</th><th scope="col">Result</th></tr></thead>
+      <tbody id="evidence"></tbody>
+    </table></div>
+    <label>First boundary to investigate<select id="diagnosis" required>
+      <option value="">Choose a boundary</option>
+      <option value="wifi">Cabin RF airtime and retries</option>
+      <option value="portal">Passenger access policy</option>
+      <option value="return">Terminal return scheduling</option>
+      <option value="handover">Ground forwarding after a beam switch</option>
+      <option value="dns">Configured DNS resolver</option>
+      <option value="mtu">Tunnel path MTU</option>
+      <option value="queue">Offboard egress queue</option>
+    </select></label>
+    <button type="submit">Check diagnosis</button>
+    <p id="feedback" class="rf24-feedback" role="status"></p>
+  </form>
+  <noscript><p>Enable JavaScript to run the lab. Section 08 contains the troubleshooting comparison.</p></noscript>
+</section>
+<section id="check" class="section rf24-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>What path do Wi-Fi bars describe?</summary><p>The local wireless hop between the device and cabin access point. They give no direct measurement of the offboard link.</p></details>
+  <details><summary>Where does the passenger Wi-Fi waveform terminate?</summary><p>At the cabin AP. Other links carry the recovered traffic in their own formats.</p></details>
+  <details><summary>What does a captive portal control?</summary><p>Passenger entitlement or access policy. Limited traffic can be permitted before general access.</p></details>
+  <details><summary>What differs between the onboard default gateway and the ground satellite gateway?</summary><p>The first is the device’s next-hop IP router. The second is the ground site that terminates the satellite feeder link.</p></details>
+  <details><summary>Which leg carries a request directly away from the aircraft?</summary><p>The service uplink. The satellite then relays it over a feeder downlink in the example path.</p></details>
+  <details><summary>Why can carrier lock coexist with zero return traffic?</summary><p>Forward synchronization can succeed while registration, return allocations, transmit readiness or reception on the ground is still missing.</p></details>
+  <details><summary>Why can a new beam be locked before an active download resumes?</summary><p>The provider may still be restoring packet forwarding, or the transport may be waiting to recover from loss.</p></details>
+  <details><summary>What does an egress anchor help preserve during mobility?</summary><p>With suitable network support it can maintain stable egress addressing, routes and state while the radio path changes.</p></details>
+  <details><summary>What is the first suspect when a known IP service works but the configured resolver times out?</summary><p>Resolver reachability or the resolver itself. Compare DNS tests through the appropriate policy and route.</p></details>
+  <details><summary>What path MTU fits inside a 1,500-byte outer packet with 60 bytes of added overhead?</summary><p>1,440 bytes for the inner IP packet in this simplified encapsulation example.</p></details>
+  <details><summary>How many satellite radio legs contribute to the illustrated RTT?</summary><p>Four. Two for the request toward the ground and two for the reply toward the aircraft.</p></details>
+  <details><summary>What can cause RTT to rise only during an upload even while the modem stays locked?</summary><p>Queueing ahead of a bottleneck, for example an offboard egress queue draining at a lower rate than the sender offers.</p></details>
+</section>
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>Illustrative industry context for aircraft integration and managed service providers. <a href="https://www.aircraft.airbus.com/en/services/enhance/connectivity/hbc-plus">Airbus, HBCplus</a>.</li>
+    <li>Satellite terminal, network control and gateway architecture. <a href="https://www.etsi.org/deliver/etsi_ts/101500_101599/10154501/01.04.01_60/ts_10154501v010401p.pdf">ETSI TS 101 545-1, DVB-RCS2 system overview</a>.</li>
+    <li>Captive portal architecture and provisioning. <a href="https://www.rfc-editor.org/rfc/rfc8952.html">RFC 8952</a> · <a href="https://www.rfc-editor.org/rfc/rfc8910.html">RFC 8910</a>.</li>
+    <li>Transport and path behavior. <a href="https://www.rfc-editor.org/rfc/rfc9293.html">RFC 9293, TCP</a> · <a href="https://www.rfc-editor.org/rfc/rfc9000.html">RFC 9000, QUIC</a> · <a href="https://www.rfc-editor.org/rfc/rfc8899.html">RFC 8899, packetization-layer path MTU discovery</a>.</li>
+  </ul>
+</section>
+<p>This completes the RF track. The hub links back to the lessons on waveform design, radio hardware, propagation and network access.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-23.html"><span class="dir">← PREVIOUS</span><span class="ttl">Wi-Fi and Terrestrial 5G</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-24 · End-to-End Connectivity Architecture</footer>
+<script>
+"use strict";
+
+const cases = {
+  wifi: {
+    title: "Short-path losses confined to the cabin",
+    evidence: [
+      ["Passenger device → onboard router", "25% loss over Wi-Fi"],
+      ["Wired cabin test → same router", "0% loss"],
+      ["Wired test → ground endpoint", "Stable return path and RTT"],
+      ["Cabin AP", "Retry rate and channel occupancy rise together"]
+    ],
+    explanation: "The short cabin path already loses packets. The wired controls isolate the failure to the wireless side. Compare client retry counters and channel use across the affected access points."
+  },
+  portal: {
+    title: "Local access works, passenger session remains restricted",
+    evidence: [
+      ["Wi-Fi and addressing", "Associated with a valid address"],
+      ["Onboard portal", "Loads every time"],
+      ["Passenger policy log", "Internet access denied pending entitlement"],
+      ["Authorized reference session", "Reaches the same external target"]
+    ],
+    explanation: "An authorized reference session passes over the same backhaul. The passenger session is still behind policy enforcement. Compare the portal session and entitlement state."
+  },
+  return: {
+    title: "Forward carrier is usable during failed uplink access",
+    evidence: [
+      ["Pointing, receive margin and forward lock", "Stable"],
+      ["Terminal logon", "Accepted"],
+      ["Return grant log", "No grants for the terminal during the test"],
+      ["Transmit and gateway receive counters", "No bursts for this session"]
+    ],
+    explanation: "The terminal has no usable return opportunity in these measurements. Compare the terminal’s grant interpretation and demand state with the network scheduler."
+  },
+  handover: {
+    title: "Radio reacquires before packet forwarding returns",
+    evidence: [
+      ["New beam forward lock and return allocations", "Restored at +0.3 s"],
+      ["Return test traffic at new ground gateway", "Present at +0.4 s"],
+      ["Gateway user-plane forwarding state", "Missing until +3.0 s"],
+      ["External session", "First reply at +3.1 s"]
+    ],
+    explanation: "The new site already receives the return traffic during the outage. Forwarding state is the next boundary to inspect. Match the gateway event to the path or tunnel update."
+  },
+  dns: {
+    title: "External transport works by address",
+    evidence: [
+      ["Cabin and satellite link", "Stable"],
+      ["Known Internet IP endpoint", "TCP test succeeds on the expected port"],
+      ["Configured DNS resolver", "Queries time out"],
+      ["Browser", "Uncached hostnames fail to resolve"]
+    ],
+    explanation: "The address-based probe establishes external reachability for that path. Check routing, policy and observed responses specifically for the configured resolver."
+  },
+  mtu: {
+    title: "Loss follows a repeatable inner-packet size boundary",
+    evidence: [
+      ["Small probes and login", "Work both directions"],
+      ["Outer IP limit and total encapsulation overhead", "1,500 bytes and 60 bytes"],
+      ["Inner packet probes with fragmentation disabled", "1,440 bytes pass, 1,441 bytes fail"],
+      ["Feedback seen by sending endpoint", "No usable size notification"]
+    ],
+    explanation: "The loss begins at the calculated encapsulation limit. Verify effective path MTU and whether packet-size feedback reaches the sender."
+  },
+  queue: {
+    title: "Latency tracks a loaded egress queue",
+    evidence: [
+      ["Idle path RTT", "49 ms"],
+      ["RTT during a saturating upload", "About 850 ms"],
+      ["Offboard modem egress queue", "About 2 MB backlog at 20 Mb/s drain rate"],
+      ["Cabin RTT, carrier and RF errors", "Stable"]
+    ],
+    explanation: "Two megabytes at 20 Mb/s adds about 800 ms of waiting. The backlog and RTT rise align. Measure queue delay and the traffic rates at that egress boundary."
+  }
+};
+
+const byId = id => document.getElementById(id);
+const form = byId("fault-lab");
+const incident = byId("incident");
+const diagnosis = byId("diagnosis");
+const feedback = byId("feedback");
+
+function showIncident() {
+  const scenario = cases[incident.value];
+  byId("incident-title").textContent = scenario.title;
+  const rows = scenario.evidence.map(([measurement, result]) => {
+    const row = document.createElement("tr");
+    const header = document.createElement("th");
+    header.scope = "row";
+    header.textContent = measurement;
+    const value = document.createElement("td");
+    value.textContent = result;
+    row.append(header, value);
+    return row;
+  });
+  byId("evidence").replaceChildren(...rows);
+  diagnosis.value = "";
+  feedback.textContent = "";
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const scenario = cases[incident.value];
+  if (!diagnosis.value) {
+    feedback.textContent = "Choose a boundary before checking.";
+    return;
+  }
+  feedback.textContent = (diagnosis.value === incident.value
+    ? "Correct. " : "Start with the boundary that explains the complete trace. ") + scenario.explanation;
+});
+incident.addEventListener("change", showIncident);
+diagnosis.addEventListener("change", () => { feedback.textContent = ""; });
+
+const progress = byId("readingProgress");
+function updateProgress() {
+  const root = document.documentElement;
+  const height = root.scrollHeight - root.clientHeight;
+  const fraction = height > 0 ? Math.max(0, Math.min(1, root.scrollTop / height)) : 0;
+  progress.style.width = 100 * fraction + "%";
+}
+
+window.addEventListener("scroll", updateProgress, {passive: true});
+window.addEventListener("resize", updateProgress);
+showIncident();
+updateProgress();
+</script>
+</body>
+</html>
