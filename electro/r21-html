@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-21 — GEO and MEO Satellite Communications · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf21-table { overflow-x:auto; margin:1rem 0; }
+.rf21-table table { width:100%; border-collapse:collapse; }
+.rf21-table td,.rf21-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf21-table th,.rf21-quiz summary { font-family:var(--sans); }
+.rf21-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf21-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf21-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf21-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf21-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf21-plot { margin:1rem 0; }
+.rf21-plot svg { width:100%; height:auto; display:block; }
+.rf21-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf21-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf21-quiz summary { cursor:pointer; }
+
+.rf21-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.55rem; margin:.8rem 0 1.2rem; padding:0; list-style:none; }
+.rf21-flow li { border-top:3px solid var(--blue); background:var(--white); margin:0; padding:.7rem; }
+.rf21-flow strong { display:block; font-family:var(--sans); }
+.rf21-result { background:var(--white); padding:.8rem; }
+.rf21-radio { border:0; display:flex; flex-wrap:wrap; gap:.6rem 1rem; margin:1rem 0; }
+.rf21-radio label { display:flex; align-items:center; gap:.35rem; }
+.rf21-presets { display:flex; flex-wrap:wrap; gap:.5rem; }
+.rf21-presets button { border:1px solid var(--blue); background:var(--white); color:var(--ink); padding:.5rem .7rem; cursor:pointer; font:inherit; }
+.rf21-presets button:hover { background:#E5ECF3; }
+.rf21-plot[hidden] { display:none; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 21 OF 24</span>
+  <span>PART 06 — APPLYING THE PHYSICS TO REAL SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-21 · Satellite networks</div>
+  <h1>GEO and MEO Satellite Communications</h1>
+  <p class="lesson-intro">Follow an aircraft’s connection from the cabin to a ground gateway. See what the satellite changes in the waveform, how the network schedules thousands of terminals, and what changes when the relay moves from geostationary orbit to medium Earth orbit.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#route">01 — The terminal, satellite and gateway</a>
+  <a href="#orbits">02 — GEO and MEO geometry</a>
+  <a href="#transponder">03 — What the transponder does</a>
+  <a href="#beams">04 — Spot beams and frequency reuse</a>
+  <a href="#air-interface">05 — Forward and return waveforms</a>
+  <a href="#access">06 — SCPC, TDMA and the return scheduler</a>
+  <a href="#registration">07 — How a terminal joins</a>
+  <a href="#operations">08 — A flight through the network</a>
+  <a href="#lab">09 — Interactive path delay lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="route" class="section">
+  <h2>01 · The terminal, satellite and gateway</h2>
+  <p>Imagine a passenger opening a website on an aircraft. The phone speaks Wi-Fi to a cabin access point. The aircraft router hands the passenger’s Internet traffic to a satellite terminal. That terminal has a modem, radio and antenna. On the other side, a <strong>gateway</strong> is a ground site that connects satellite radio links with the terrestrial network. The website can sit far beyond the gateway.</p>
+  <ol class="rf21-flow" aria-label="Return path from the aircraft to the Internet">
+    <li><strong>Aircraft terminal</strong> Encodes the packet and transmits a radio waveform on the user link.</li>
+    <li><strong>Satellite</strong> Receives the uplink and relays the traffic onto a downlink toward the gateway.</li>
+    <li><strong>Ground gateway</strong> Recovers the traffic and sends it onward into the terrestrial network.</li>
+  </ol>
+  <div class="rf21-table"><table>
+    <thead><tr><th scope="col">Traffic direction</th><th scope="col">First radio leg</th><th scope="col">Second radio leg</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Forward, gateway to terminal</th><td>Feeder uplink</td><td>User downlink</td></tr>
+      <tr><th scope="row">Return, terminal to gateway</th><td>User uplink</td><td>Feeder downlink</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Uplink</strong> always means toward the spacecraft. <strong>Downlink</strong> always means away from it. Both forward and return traffic have an uplink and a downlink. The <strong>user link</strong> connects the terminal and satellite, while the <strong>feeder link</strong> connects the gateway and satellite. Frequencies, antenna sizes, bandwidths and powers may differ across those legs.</p>
+</section>
+
+<section id="orbits" class="section">
+  <h2>02 · GEO and MEO geometry</h2>
+  <p><strong>GEO</strong> is geostationary Earth orbit. A satellite in circular, equatorial, prograde orbit at about 35,786 km altitude goes around once per sidereal day, about 23 h 56 min. It appears at approximately the same place in the sky from a fixed ground station, with small deviations managed by station keeping. An aircraft still needs active pointing because its own position and attitude change.</p>
+  <p><strong>MEO</strong> is medium Earth orbit, a range of orbital altitudes between low Earth orbit and geosynchronous altitude. A broadband example is SES O3b at about 8,062 km. At that altitude a circular orbit takes roughly 4.8 hours, and a given satellite moves across the local sky. Continuous service in a coverage region requires a constellation and scheduling of which satellite and beam serve the terminal. Gateways may track satellites too.</p>
+  <div class="rf21-table"><table>
+    <thead><tr><th scope="col">Property</th><th scope="col">GEO example</th><th scope="col">MEO example at 8,062 km</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">View from a fixed site</th><td>Nearly fixed apparent direction</td><td>Changing azimuth, elevation and range</td></tr>
+      <tr><th scope="row">Lowest possible two-leg propagation</th><td>238.7 ms one way</td><td>53.8 ms one way</td></tr>
+      <tr><th scope="row">Lowest possible four-leg round trip</th><td>477.5 ms</td><td>107.6 ms</td></tr>
+      <tr><th scope="row">Mobility concerns</th><td>Aircraft tracking and service beam transitions</td><td>Tracking, satellite and beam transitions, and changing delay and Doppler</td></tr>
+    </tbody>
+  </table></div>
+  <p>The numbers are propagation bounds using altitude for every leg. A real gateway and terminal occupy different places, so they cannot both be directly under the same satellite. <strong>Elevation</strong> is the angle between the local horizon and the line of sight. At lower elevation the slant range grows. The travel time is distance divided by the speed of light, about 299,792 km/s. MEO range also changes during a pass. Its time derivative, the <strong>range rate</strong>, determines Doppler. An approaching spacecraft increases received frequency in the simple first-order model.</p>
+</section>
+
+<section id="transponder" class="section">
+  <h2>03 · What the transponder does</h2>
+  <p>A <strong>payload</strong> is the communications equipment on the satellite. A <strong>transponder</strong> takes an uplink band or channel and retransmits it on a downlink. A classic <strong>transparent</strong> or <strong>bent-pipe</strong> payload filters the received band, amplifies it, translates its frequency, and sends it through an output amplifier to the selected beam. One transponder can handle several carriers in its bandwidth.</p>
+  <p>Use RF-20’s mixer arithmetic. An illustrative return carrier centered at 14.250 GHz goes into a transponder with a 2.250 GHz translation oscillator. Selecting the difference product sends the wanted center to 12.000 GHz. A 20 MHz input around that center still spans 20 MHz after ideal translation. The actual frequency pair and routing come from the operator’s band plan. Separate transmit and receive bands are commonly used to help isolate the payload’s sensitive receiver from its own transmitter.</p>
+  <p>With a transparent payload, a modulated waveform is carried through the relay. The satellite radio adds noise and may introduce distortion, and the next radio leg adds its own noise. For independent additive noise terms in a simple linear relay, the linear carrier-to-noise ratios combine as 1/(C/N)<sub>total</sub> = 1/(C/N)<sub>up</sub> + 1/(C/N)<sub>down</sub>, referred to the same bandwidth with consistent carrier normalization. If each leg gives 10 dB, the total is about 7 dB. Raising gain alone cannot restore the information lost to noise.</p>
+  <p>A <strong>digital transparent processor</strong> may sample the waveform, divide it into sub-bands, or switch it between beams while keeping the user data modulated. A <strong>regenerative payload</strong> demodulates in orbit and may decode, switch and re-encode traffic before transmission. Where the waveform is terminated determines what the payload can inspect and what the ground modem must recover. Orbit and payload design are separate choices.</p>
+</section>
+
+<section id="beams" class="section">
+  <h2>04 · Spot beams and frequency reuse</h2>
+  <p>A <strong>spot beam</strong> concentrates antenna gain over a limited part of Earth. A <strong>footprint</strong> is the area covered under a stated criterion, such as a minimum gain or availability. A moving or electronically steered beam can change where it serves. Real beam gain tapers and sidelobes extend beyond the nominal footprint.</p>
+  <p>A network can use the same frequencies in spatially separated beams if antenna isolation and other planning keep interference acceptable. This is <strong>frequency reuse</strong>. A <strong>beam color</strong> is a planning label for a frequency and polarization combination. Suppose beam A and beam C use the same color and the intervening beam B uses a different one. Signals in A and C can be transmitted at once on the same frequencies. A receiver generally sees a much stronger wanted beam plus weaker interference from reuse beams.</p>
+  <p>Coverage is a geometric and RF question. Usable service also needs a configured terminal, a usable path to gateway resources, and available time, spectrum and power. Near a beam edge the terminal may need a more robust MODCOD before it changes beam. A handover can change the carrier, gateway, satellite or several of these together.</p>
+</section>
+
+<section id="air-interface" class="section">
+  <h2>05 · Forward and return waveforms</h2>
+  <p><strong>DVB-S2X</strong> extends the DVB-S2 family of satellite physical-layer specifications. It defines framing, coding and modulation options used in services including broadband forward links. A gateway can put traffic for many terminals on one outbound carrier. The modem acquires its waveform and decodes the required frames. Stream, encapsulation and link identifiers tell the terminal which decoded traffic to deliver.</p>
+  <p><strong>DVB-RCS2</strong> describes an interactive satellite system with return-link and control procedures. A common configuration uses DVB-S2 or DVB-S2X for the forward carrier and <strong>multi-frequency time division multiple access</strong> (MF-TDMA) for terminal return bursts. RCS2 also defines other operation modes. Operators can use different standards or proprietary waveforms, and a network can assign different resources in each direction.</p>
+  <p><strong>Adaptive coding and modulation</strong> (ACM) changes the MODCOD as conditions change. A gateway can send frames destined for terminals with different reception quality using different MODCODs. For example, from a clear-sky observation a link may carry 16APSK with code rate 3/4. During a fade it may use QPSK with code rate 1/2. With the same illustrative 10 MBd symbol rate, the nominal rate before framing overhead is 10 × 4 × 3/4 = 30 Mb/s versus 10 × 2 × 1/2 = 10 Mb/s. Net application throughput is lower and depends on framing, pilots, scheduling and other overhead.</p>
+  <p>The receiver’s observed signal quality, feedback delay, margins and thresholds determine when adaptation happens. Designs may add hysteresis to avoid repeated changes around a threshold. A constellation with more rings can require better link quality, while the operating transmit power is a separate control setting. A transmit system can also change power or allocate more airtime, if its design and resource limits allow.</p>
+</section>
+<section id="access" class="section">
+  <h2>06 · SCPC, TDMA and the return scheduler</h2>
+  <p><strong>Single channel per carrier</strong> (SCPC) assigns an individual RF carrier to a channel, often a dedicated, continuous connection. As long as that carrier is reserved, other users cannot take its bandwidth. This can suit steady traffic. With bursty demand, a shared pool can use the spectrum more efficiently.</p>
+  <p><strong>Time division multiple access</strong> (TDMA) lets several transmitters use the same carrier at distinct times. In <strong>MF-TDMA</strong>, a scheduler allocates both a carrier and a time slot. Two terminals may transmit at the same time if they use separate carrier resources. Two terminals using the same carrier normally need separate, correctly aligned slots under scheduled access.</p>
+  <div class="rf21-table"><table>
+    <caption>Illustrative return-link assignments within one beam</caption>
+    <thead><tr><th scope="col">Carrier</th><th scope="col">Slot 1</th><th scope="col">Slot 2</th><th scope="col">Slot 3</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A</th><td>Terminal 1</td><td>Terminal 2</td><td>Terminal 1</td></tr>
+      <tr><th scope="row">B</th><td>Terminal 3</td><td>Available</td><td>Terminal 4</td></tr>
+    </tbody>
+  </table></div>
+  <p>The important clock is the schedule as the bursts arrive at the receiver. A transmitter farther away sends earlier to meet the same arrival time reference. If two terminals’ relevant path lengths differ by 600 km, their travel times differ by about 2 ms. That is a large fraction of a 5 ms slot. Timing adjustment brings the bursts into alignment, and small guard intervals absorb residual error. The gateway may advertise assignments in a <strong>terminal burst time plan</strong>, with exact signaling depending on the waveform profile.</p>
+  <p>SCPC and TDMA describe access to carrier resources. ACM describes how information is coded and mapped into symbols. An engineering design can vary the return assignment and the MODCOD independently within its rules.</p>
+</section>
+
+<section id="registration" class="section">
+  <h2>07 · How a terminal joins</h2>
+  <p>A terminal needs a starting configuration. That can include installed network credentials, a list of candidate satellites or beams, orbital information, and a forward acquisition carrier. These details depend on the provider. A typical interactive access sequence is:</p>
+  <ol>
+    <li><strong>Point and tune.</strong> The terminal uses its position and attitude and the planned satellite direction to steer the antenna. It tunes a candidate forward carrier.</li>
+    <li><strong>Acquire and identify.</strong> It finds the carrier, timing and frame synchronization. It checks system information to confirm the expected network and obtain return parameters. A visible satellite can offer several beams and carriers.</li>
+    <li><strong>Send initial access.</strong> It uses a designated logon opportunity. A network may use a contention slot at this stage. If separate logon bursts collide, network procedures can provide a retry.</li>
+    <li><strong>Authorize and align.</strong> The access network checks authorization using its configured procedures, allocates a terminal identifier or session context as applicable, and corrects burst timing and other transmit parameters.</li>
+    <li><strong>Exchange scheduled traffic.</strong> The terminal gets allocations or a dedicated carrier, sends uplink traffic, and continues tracking the forward link. IP configuration and routing can then support the aircraft’s service.</li>
+  </ol>
+  <p>There are several identifiers at different layers. An acquisition sequence helps the modem detect and synchronize a waveform. A network or stream identifier helps select the right service. A terminal identifier helps the access network schedule or deliver traffic. An IP address belongs to the routed packet. Seeing energy on the tuned frequency establishes only the first condition.</p>
+</section>
+
+<section id="operations" class="section">
+  <h2>08 · A flight through the network</h2>
+  <p><strong>Start above a GEO footprint.</strong> The aircraft begins with its provisioned satellite and forward carrier. It acquires the waveform, logs on, and receives return burst assignments. The spacecraft stays nearly fixed relative to Earth. The aircraft terminal keeps tracking as the aircraft turns and moves.</p>
+  <p><strong>Watch the downlink fade.</strong> With rain on a relevant leg, the received margin can fall. A more robust forward MODCOD can preserve delivery while reducing useful rate per symbol. A fade at a gateway and a fade at the aircraft affect different legs. Gateway diversity is one way a network may avoid concentrated feeder-link weather. Traffic priority and demand may influence how much capacity the scheduler allocates.</p>
+  <p><strong>Enter a neighboring beam.</strong> The modem or network selects the next beam and prepares the relevant channel and access context. The same GEO satellite can carry both beams. A MEO route adds satellite transitions as spacecraft move relative to the terminal. With suitable hardware and network support, a terminal can establish the next link before releasing the old one. Otherwise, reacquisition and signaling can create a service interruption.</p>
+  <p><strong>Separate the milestones when diagnosing service.</strong> Record antenna tracking, carrier lock, network logon, return allocations, and IP reachability. A forward lock without allocations points to a different stage than a drop in received carrier level. After the gateway, queues and terrestrial routing add delay. Browser responsiveness also depends on the number of network round trips required.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive path delay lab</h2>
+  <p>Pick a MEO altitude and set the terminal and gateway elevations separately for each orbit. The calculator treats Earth as a sphere and both ground sites as sea-level points. Elevations define local slant ranges. The model has no site coordinates and does not check whether a real spacecraft and site pair can achieve both selected elevations. The two 90° settings together give a mathematical lower bound.</p>
+  <p class="rf21-formula">Slant range = √[(R<sub>E</sub> + h)² − (R<sub>E</sub> cos e)²] − R<sub>E</sub> sin e<br>One way = (terminal slant range + gateway slant range) / c<br>Round trip = 2 × one way in this reciprocal, fixed-geometry example</p>
+  <form id="rf21-form" class="rf21-form">
+    <label>MEO altitude (km)<input name="height" type="number" min="2000" max="35785" step="any" value="8062" required></label>
+    <label>GEO terminal elevation (°)<input name="geoTerminal" type="number" min="0" max="90" step="any" value="35" required></label>
+    <label>GEO gateway elevation (°)<input name="geoGateway" type="number" min="0" max="90" step="any" value="55" required></label>
+    <label>MEO terminal elevation (°)<input name="meoTerminal" type="number" min="0" max="90" step="any" value="35" required></label>
+    <label>MEO gateway elevation (°)<input name="meoGateway" type="number" min="0" max="90" step="any" value="55" required></label>
+  </form>
+  <p id="rf21-error" role="status" hidden></p>
+  <div id="rf21-results" aria-live="polite">
+    <div class="rf21-table"><table>
+      <caption>Vacuum propagation by orbit</caption>
+      <thead><tr><th scope="col">Measurement</th><th scope="col">GEO</th><th scope="col">MEO</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Terminal slant range</th><td id="geo-terminal"></td><td id="meo-terminal"></td></tr>
+        <tr><th scope="row">Gateway slant range</th><td id="geo-gateway"></td><td id="meo-gateway"></td></tr>
+        <tr><th scope="row">One way</th><td id="geo-oneway"></td><td id="meo-oneway"></td></tr>
+        <tr><th scope="row">Round trip</th><td id="geo-rtt"></td><td id="meo-rtt"></td></tr>
+      </tbody>
+    </table></div>
+    <figure class="rf21-plot">
+      <svg viewBox="0 0 360 112" role="img" aria-labelledby="rf21-chart-title rf21-chart-desc">
+        <title id="rf21-chart-title">Propagation round trip by orbit</title>
+        <desc id="rf21-chart-desc"></desc>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="12" y="33">GEO</text><text x="12" y="65">MEO</text>
+          <text x="54" y="99">0 ms</text><text id="rf21-axis-end" x="345" y="99" text-anchor="end"></text>
+        </g>
+        <path d="M54 82H345" fill="none" stroke="var(--ink)"/>
+        <rect x="54" y="17" id="rf21-geo-bar" height="20" fill="var(--blue)"/>
+        <rect x="54" y="49" id="rf21-meo-bar" height="20" fill="var(--orange)"/>
+      </svg>
+      <figcaption>Both bars use the same scale. Propagation covers the four radio legs. Modem processing, queues, terrestrial routing and server response add to a measured round trip.</figcaption>
+    </figure>
+  </div>
+  <noscript><p>Enable JavaScript to run the lab. Section 02 gives the altitude-only reference values.</p></noscript>
+  <ol>
+    <li>Set all elevations to 90° to reproduce the lower bounds in Section 02.</li>
+    <li>Lower just the MEO terminal elevation and watch its slant range grow while its gateway range stays fixed.</li>
+    <li>Keep the elevations fixed and vary MEO altitude to see how distance changes travel time.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf21-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>Is a gateway-to-terminal forward link an uplink or a downlink?</summary><p>It contains both, a gateway feeder uplink to the satellite and a user downlink to the terminal.</p></details>
+  <details><summary>How many radio legs are in the terminal-to-gateway round trip via one satellite?</summary><p>Four. Two legs carry the request and two carry the reply.</p></details>
+  <details><summary>Why does an aircraft need to track a GEO satellite?</summary><p>Its own position and attitude change, so the pointing direction in aircraft coordinates changes.</p></details>
+  <details><summary>Why does a fixed MEO ground station need to track?</summary><p>A given MEO satellite moves across its sky, changing the link direction and range.</p></details>
+  <details><summary>What does a 2.250 GHz downward translation do to 14.250 GHz?</summary><p>The difference product lands at 12.000 GHz. Ideal translation preserves occupied bandwidth.</p></details>
+  <details><summary>Can a digital satellite payload still be transparent?</summary><p>Yes. It can channelize samples and switch modulated waveforms without decoding user data.</p></details>
+  <details><summary>What lets distant beams reuse a carrier frequency?</summary><p>Spatial isolation and planning can keep interference acceptable despite overlapping frequency assignments.</p></details>
+  <details><summary>What changes in the 10 MBd example when the system goes from 16APSK 3/4 to QPSK 1/2?</summary><p>Bits per mapped symbol and code rate both fall. The nominal pre-overhead rate goes from 30 to 10 Mb/s.</p></details>
+  <details><summary>Can two terminals transmit during the same MF-TDMA slot?</summary><p>Yes, on separately allocated carriers in the example. Same-carrier allocations need appropriate separation.</p></details>
+  <details><summary>Why do scheduled bursts need timing correction?</summary><p>Paths have different lengths and change over time. The network needs bursts to arrive in the assigned times.</p></details>
+  <details><summary>Why can a modem show forward lock but no passenger Internet?</summary><p>Logon, return access, terrestrial routing or another stage after forward acquisition can still be incomplete.</p></details>
+  <details><summary>Can a handover happen while the same GEO satellite remains in view?</summary><p>Yes. An aircraft can transition between service beams on that satellite.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>Geostationary geometry and communications. <a href="https://www.esa.int/Applications/Telecommunications_Integrated_Applications/Orbits">ESA, Orbits</a>.</li>
+    <li>Example MEO operating altitude. <a href="https://business.esa.int/projects/seno">ESA Space Solutions, SENO</a>.</li>
+    <li>Transponder modes and beam reuse. <a href="https://www.itu.int/rec/R-REC-S.1328/en">ITU-R S.1328</a>.</li>
+    <li>Forward physical layer. <a href="https://dvb.org/?standard=dvb-s2x-implementation-guidelines">DVB-S2X implementation guidelines</a>.</li>
+    <li>Interactive return lower layers, timing and allocation. <a href="https://www.etsi.org/deliver/etsi_en/301500_301599/30154502/01.03.00_20/en_30154502v010300a.pdf">ETSI EN 301 545-2, DVB-RCS2</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-22, <em>LEO and 5G NTN</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-20.html"><span class="dir">← PREVIOUS</span><span class="ttl">Inside a Radio Transceiver</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-21 · GEO and MEO Satellite Communications</footer>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const form = byId("rf21-form");
+const results = byId("rf21-results");
+const error = byId("rf21-error");
+const distanceFormat = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
+const timeFormat = new Intl.NumberFormat("en-US", {minimumFractionDigits: 1, maximumFractionDigits: 1});
+const earthRadius = 6371;
+const lightSpeed = 299.792458;
+
+function slantRange(altitude, elevation) {
+  const angle = elevation * Math.PI / 180;
+  const horizontal = earthRadius * Math.cos(angle);
+  return Math.sqrt((earthRadius + altitude) ** 2 - horizontal ** 2)
+    - earthRadius * Math.sin(angle);
+}
+
+function calculatePath(altitude, terminalElevation, gatewayElevation) {
+  const terminal = slantRange(altitude, terminalElevation);
+  const gateway = slantRange(altitude, gatewayElevation);
+  const oneway = (terminal + gateway) / lightSpeed;
+  return {terminal, gateway, oneway, rtt: 2 * oneway};
+}
+
+function displayPath(orbit, path) {
+  byId(orbit + "-terminal").textContent = distanceFormat.format(path.terminal) + " km";
+  byId(orbit + "-gateway").textContent = distanceFormat.format(path.gateway) + " km";
+  byId(orbit + "-oneway").textContent = timeFormat.format(path.oneway) + " ms";
+  byId(orbit + "-rtt").textContent = timeFormat.format(path.rtt) + " ms";
+}
+
+function updateLab() {
+  const valid = form.matches(":valid");
+  results.hidden = !valid;
+  error.hidden = valid;
+  if (!valid) {
+    error.textContent = "Enter an altitude and elevations within the field limits.";
+    return;
+  }
+  error.textContent = "";
+  const fields = new FormData(form);
+  const value = name => Number(fields.get(name));
+  const geo = calculatePath(35786, value("geoTerminal"), value("geoGateway"));
+  const meo = calculatePath(value("height"), value("meoTerminal"), value("meoGateway"));
+  displayPath("geo", geo);
+  displayPath("meo", meo);
+
+  const scaleEnd = 50 * Math.ceil(Math.max(geo.rtt, meo.rtt) / 50);
+  byId("rf21-axis-end").textContent = scaleEnd + " ms";
+  byId("rf21-geo-bar").setAttribute("width", 291 * geo.rtt / scaleEnd);
+  byId("rf21-meo-bar").setAttribute("width", 291 * meo.rtt / scaleEnd);
+  byId("rf21-chart-desc").textContent = byId("geo-rtt").textContent
+    + " for GEO and " + byId("meo-rtt").textContent + " for MEO.";
+}
+
+const progress = byId("readingProgress");
+function updateProgress() {
+  const root = document.documentElement;
+  const scrollable = root.scrollHeight - root.clientHeight;
+  const fraction = scrollable > 0 ? Math.max(0, Math.min(1, root.scrollTop / scrollable)) : 0;
+  progress.style.width = 100 * fraction + "%";
+}
+
+form.addEventListener("input", updateLab);
+form.addEventListener("submit", event => event.preventDefault());
+window.addEventListener("scroll", updateProgress, {passive: true});
+window.addEventListener("resize", updateProgress);
+updateLab();
+updateProgress();
+</script>
+</body>
+</html>
