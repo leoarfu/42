@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no">
+<title>Command Center — LEOAF</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&amp;family=Share+Tech+Mono&amp;family=Space+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet">
+
+<!-- Favicons -->
+<link rel="icon" href="favicon.ico" sizes="any" type="image/x-icon">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0f0f0f">
+
+<style>
+:root {
+    color-scheme: dark;
+    --ink: #f0f4f9;
+    --muted: #b5c3d2;
+    --cyan: #75e2f3;
+    --pink: #ff5b8b;
+    --green: #9cf582;
+    --surface: rgba(12, 19, 30, .94);
+    --line: #33465c;
+    --display: 'Space Grotesk', system-ui, sans-serif;
+    --mono: 'Share Tech Mono', monospace;
+}
+
+body { isolation: isolate; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+#starsCanvas { pointer-events: none; }
+.site-shell {
+    width: min(100%, 72rem);
+    padding-inline: clamp(1rem, 4vw, 2rem);
+    margin-inline: auto;
+    position: relative;
+    z-index: 1;
+}
+.skip-link {
+    position: fixed; z-index: 120; top: .45rem; left: .45rem;
+    transform: translateY(-150%); padding: .65rem; background: #101a27; color: var(--ink);
+}
+.skip-link:focus { transform: none; }
+.site-overview { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: .2em; font-size: .88rem; }
+.section-jump {
+    display: flex; flex-wrap: wrap; gap: .35rem 1.3rem;
+    border-block: 1px solid var(--line); padding: .25rem 0; margin: .7rem 0 1.8rem;
+}
+.section-jump a {
+    display: inline-flex; min-height: 44px; align-items: center;
+    color: var(--cyan); text-underline-offset: .25em; font: 600 .93rem var(--display);
+}
+.section-block { margin: 0 0 2rem; scroll-margin-top: 6.5rem; }
+.section-block h2 {
+    font: 700 clamp(1.4rem, 3vw, 1.8rem)/1.2 var(--display);
+    color: var(--ink); margin: 0 0 .7rem;
+}
+.track-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .85rem; list-style: none;
+}
+.track-grid > li { min-width: 0; }
+.track-card {
+    display: flex; flex-direction: column; gap: .45rem; height: 100%;
+    text-decoration: none; border: 1px solid var(--line); border-top: 3px solid var(--track, var(--cyan));
+    border-radius: 8px; background: var(--surface); padding: clamp(.88rem, 2vw, 1.15rem);
+}
+.track-card:hover, .resource-list a:hover, .module-card[href]:hover { border-color: var(--cyan); background: #132132; }
+.track-card.architecture { --track: var(--pink); }
+.track-card.mobile { --track: var(--green); }
+.track-name {
+    color: var(--ink); font: 700 1.2rem/1.18 var(--display);
+}
+.track-meta { color: var(--track, var(--cyan)); font: .85rem/1.3 var(--mono); }
+.track-card p, .resource-list p, .intro-copy, .module-description, .progress-note {
+    color: var(--muted); font: 400 .925rem/1.6 system-ui, sans-serif;
+}
+.track-open { color: var(--cyan); margin-top: auto; padding-top: .3rem; font: 600 .9rem var(--display); }
+.resource-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; list-style: none;
+}
+.resource-list a {
+    display: block; height: 100%; padding: .8rem .95rem; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+}
+.resource-list strong { display: block; color: var(--ink); font: 700 1.05rem/1.3 var(--display); margin-bottom: .15rem; }
+.resource-list .resource-kind { color: var(--cyan); font: .8rem var(--mono); }
+.site-footer { padding: 1.35rem 0 1.65rem; color: var(--muted); text-align: center; font-size: .8rem; }
+@media (max-width: 700px) {
+    .track-grid { grid-template-columns: 1fr; gap: .55rem; }
+}
+@media (max-width: 540px) {
+    .resource-list { grid-template-columns: 1fr; }
+    .section-jump { gap: .15rem .85rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lightning, .invader, .tumbling, .modal-lodge-container,
+    .hero .intro-copy { animation: none !important; }
+    .progress-fill { transition: none; }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; -webkit-text-size-adjust: 100%; }
+body { font-family: 'Share Tech Mono', monospace; color: var(--ink); background: #000; min-height: 100vh; }
+#starsCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.mission-header {
+    position: sticky; top: 0; z-index: 100; background: rgba(4, 7, 11, .97);
+    border-bottom: 1px solid #ff004f44;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: .7rem; padding: .7rem clamp(1rem, 4vw, 3.5rem);
+}
+.logo { font: 800 clamp(1.05rem, 2vw, 1.4rem) 'Orbitron', sans-serif; letter-spacing: 3px; text-decoration: none; color: #fff; }
+.logo span:last-child { color: #ff004f; }
+.header-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem 1rem; min-width: 0; }
+.user-id { color: var(--cyan); font-size: .8rem; overflow-wrap: anywhere; }
+.logoff-btn {
+    min-height: 44px; padding: .5rem .65rem; background: none; border: 1px solid var(--pink); color: var(--pink);
+    font: 700 .75rem 'Orbitron', sans-serif; cursor: pointer;
+}
+.logoff-btn:hover { background: var(--pink); color: #000; }
+.dashboard-hero { margin: 2.1rem 0 1.25rem; }
+.welcome-msg { font: 800 clamp(1.45rem, 4.6vw, 2.65rem)/1.18 'Orbitron', sans-serif; margin-bottom: .5rem; }
+.mission-control { padding: 1rem; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+.progress-header { display: flex; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; align-items: baseline; }
+.progress-header h3 { font: 700 1.07rem var(--display); }
+.progress-stats { color: var(--green); font-size: .92rem; }
+.progress-track { height: 9px; background: #243548; overflow: hidden; border-radius: 6px; margin: .55rem 0; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#00d9ff,#75ed72); transition: width .45s ease; }
+.progress-note { font-size: .86rem; }
+.phase { margin-top: 1rem; }
+.phase h3 { font: 700 1.15rem var(--display); margin: 0 0 .48rem; color: var(--cyan); }
+.module-list { list-style: none; display: grid; gap: .44rem; }
+.module-card {
+    display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; align-items: baseline; gap: .2rem .8rem;
+    padding: .72rem .85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+    text-decoration: none; color: var(--ink);
+}
+.module-card strong { font: 700 1rem/1.3 var(--display); }
+.module-tag { color: var(--cyan); }
+.module-description { display: block; font-size: .86rem; }
+.module-state { color: var(--muted); font-size: .82rem; text-align: right; }
+.module-card.completed { border-inline-start: 3px solid var(--green); }
+.module-card.completed .module-state { color: var(--green); }
+@media (max-width: 580px) {
+    .user-id { display: none; }
+    .module-card { grid-template-columns: 2.35rem minmax(0, 1fr); }
+    .module-state { grid-column: 2; text-align: left; }
+}
+</style>
+
+<script>
+// Bulletproof ABORT: inline onclick calls this. No dependency on script
+// timing or on Supabase loading. Always redirects; signs out first if it can.
+window.leoafAbort = async function () {
+    function go() { window.location.replace("index.html?signedout=1"); }
+    try {
+        if (typeof client !== "undefined" && client && client.auth && client.auth.signOut) {
+            // local scope clears the stored token immediately, no network wait
+            try { await client.auth.signOut({ scope: "local" }); } catch (e) {}
+        }
+    } catch (e) {}
+    go();
+};
+</script>
+</head>
+
+<body>
+
+<canvas id="starsCanvas" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="mission-header">
+    <a href="dashboard.html" class="logo"><span>LEO</span><span>AF</span></a>
+    <div class="header-controls">
+        <a class="site-overview" href="index.html?overview=1">Site overview</a>
+        <span id="userEmail" class="user-id"></span>
+        <button id="logoffBtn" class="logoff-btn" type="button" onclick="leoafAbort()" aria-label="Abort and sign out">ABORT</button>
+    </div>
+</header>
+
+<main id="main" class="site-shell">
+    <div class="dashboard-hero">
+        <h1 class="welcome-msg">Mission Dashboard</h1>
+        <p class="intro-copy">Open a track, resume an Architecture module, or look up a reference.</p>
+    </div>
+
+<nav class="section-jump" aria-label="On this page">
+    <a href="#tracks">Learning tracks</a>
+    <a href="#architecture">Architecture modules</a>
+    <a href="#telecom">Telecom deep dives</a>
+    <a href="#references">References</a>
+</nav>
+
+<section id="tracks" class="section-block" aria-labelledby="tracks-title">
+    <h2 id="tracks-title">Learning tracks</h2>
+    <ul class="track-grid">
+        <li><a class="track-card architecture" href="#architecture">
+            <span class="track-meta">12-module roadmap</span>
+            <strong class="track-name">LEO Architecture</strong>
+            <p>Study orbits, spacecraft, payloads, ground networks and constellation design.</p>
+            <span class="track-open">View modules <span aria-hidden="true">→</span></span>
+        </a></li>
+        <li><a class="track-card rf" href="electro/rf.html">
+            <span class="track-meta">24-lesson track</span>
+            <strong class="track-name">RF &amp; Electromagnetic Spectrum</strong>
+            <p>Start with waves and modulation, then work through antennas, link budgets and a passenger-to-Internet capstone.</p>
+            <span class="track-open">Open track <span aria-hidden="true">→</span></span>
+        </a></li>
+        <li><a class="track-card mobile" href="mobile/mobile.html">
+            <span class="track-meta">10-lesson track</span>
+            <strong class="track-name">Direct-to-Device &amp; 5G NTN</strong>
+            <p>Follow a satellite link to a handset through Doppler correction, access, core integration and operations.</p>
+            <span class="track-open">Open track <span aria-hidden="true">→</span></span>
+        </a></li>
+    </ul>
+</section>
+<section id="telecom" class="section-block" aria-labelledby="telecom-title">
+    <h2 id="telecom-title">Telecom deep dives</h2>
+    <ul class="resource-list">
+        <li><a href="ran.html">
+            <strong>RAN &amp; Telecom Technologies</strong>
+            <p>Radio access networks, LTE and NR, C/C++, multithreading, gNodeB logs and software delivery.</p>
+        </a></li>
+        <li><a href="supp-ran.html">
+            <strong>RAN L2/L3 &amp; Scheduling</strong>
+            <p>Dig into RRC, PDCP, RLC and how the scheduler allocates resources.</p>
+        </a></li>
+    </ul>
+</section>
+<section id="references" class="section-block" aria-labelledby="references-title">
+    <h2 id="references-title">References</h2>
+    <ul class="resource-list">
+        <li><a href="cheatsheet.html">
+            <strong>Architecture Cheat Sheet</strong>
+            <p>Quick revision for M1–M4, from orbit selection to link budgets.</p>
+        </a></li>
+        <li><a href="sat-dir.html">
+            <strong>Space &amp; Satcom Employer Directory</strong>
+            <p>Explore employers across satellite operators, manufacturers and the space ecosystem.</p>
+        </a></li>
+    </ul>
+</section>
+
+<section class="section-block" id="architecture" aria-labelledby="architecture-title">
+    <h2 id="architecture-title">LEO Architecture modules</h2>
+    <div class="mission-control">
+        <div class="progress-header">
+            <h3>Architecture mastery</h3>
+            <span class="progress-stats" id="progressText" role="status">Loading progress…</span>
+        </div>
+        <div class="progress-track" id="architecture-progress" role="progressbar" aria-label="Architecture mastery"
+             aria-valuemin="0" aria-valuemax="100" aria-valuetext="Loading progress">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="progress-note">Counts published Architecture modules. RF and Mobile progress live in their track hubs.</p>
+    </div>
+    <section class="phase" aria-labelledby="phase-1">
+        <h3 id="phase-1">1. Foundations</h3>
+        <ul class="module-list">
+            <li><a class="module-card" data-id="m1" href="m1.html">
+                <span class="module-tag">M1</span>
+                <span><strong>Landscape &amp; the Architect’s Mental Model</strong><span class="module-description">Compare orbit regimes, latency, spectrum and why LEO systems exist.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m2" href="m2.html">
+                <span class="module-tag">M2</span>
+                <span><strong>Orbital Mechanics &amp; Constellation Design</strong><span class="module-description">Ground tracks, coverage, Walker patterns, station-keeping and deployment.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+        </ul>
+    </section>
+    <section class="phase" aria-labelledby="phase-2">
+        <h3 id="phase-2">2. Engineering the System</h3>
+        <ul class="module-list">
+            <li><a class="module-card" data-id="m3" href="m3.html">
+                <span class="module-tag">M3</span>
+                <span><strong>Spacecraft, Payload &amp; Production</strong><span class="module-description">Spacecraft bus, communications payloads, beam design and manufacturing.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m4" href="m4.html">
+                <span class="module-tag">M4</span>
+                <span><strong>RF, Propagation &amp; Link Budgets</strong><span class="module-description">Power, noise, antenna gain, rain fade, spectrum and interference.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m5" href="m5.html">
+                <span class="module-tag">M5</span>
+                <span><strong>Air Interface &amp; Access</strong><span class="module-description">Waveforms, MODCOD, multiple access and scheduling.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m6" href="m6.html">
+                <span class="module-tag">M6</span>
+                <span><strong>User Terminals &amp; Direct-to-Device</strong><span class="module-description">Phased arrays, terminal design, aviation constraints and handset links.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m7" href="m7.html">
+                <span class="module-tag">M7</span>
+                <span><strong>Networking, Inter-Satellite Links &amp; Routing</strong><span class="module-description">Laser links, handovers, routing and end-to-end latency.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+        </ul>
+    </section>
+    <section class="phase" aria-labelledby="phase-3">
+        <h3 id="phase-3">3. Operating &amp; Commercialising</h3>
+        <ul class="module-list">
+            <li><a class="module-card" data-id="m8" href="m8.html">
+                <span class="module-tag">M8</span>
+                <span><strong>Ground Segment &amp; Operations</strong><span class="module-description">Gateways, feeder links, traffic backhaul and fleet operations.</span></span>
+                <span class="module-state">Open module</span>
+            </a></li>
+            <li><a class="module-card" data-id="m9">
+                <span class="module-tag">M9</span>
+                <span><strong>Safety, Sustainability &amp; Security</strong><span class="module-description">Collision avoidance, debris, system resilience and security.</span></span>
+                <span class="module-state">Planned</span>
+            </a></li>
+            <li><a class="module-card" data-id="m10">
+                <span class="module-tag">M10</span>
+                <span><strong>Economics &amp; Regulation</strong><span class="module-description">Cost per bit, business cases, filings, coordination and landing rights.</span></span>
+                <span class="module-state">Planned</span>
+            </a></li>
+            <li><a class="module-card" data-id="m11">
+                <span class="module-tag">M11</span>
+                <span><strong>Applications &amp; Analytical Case Studies</strong><span class="module-description">Aviation, maritime, IoT and comparative constellation studies.</span></span>
+                <span class="module-state">Planned</span>
+            </a></li>
+        </ul>
+    </section>
+    <section class="phase" aria-labelledby="phase-4">
+        <h3 id="phase-4">4. Synthesis</h3>
+        <ul class="module-list">
+            <li><a class="module-card" data-id="m12">
+                <span class="module-tag">M12</span>
+                <span><strong>Capstones &amp; Architecture Defence</strong><span class="module-description">Integrate the constellation simulator and defend an aviation multi-orbit design.</span></span>
+                <span class="module-state">Planned</span>
+            </a></li>
+        </ul>
+    </section>
+</section>
+</main>
+
+<footer class="site-footer">LEOAF · COMMAND CENTER</footer>
+
+<!-- Stars -->
+<script>
+function setViewportHeight() { const vh = window.innerHeight * 0.01; document.documentElement.style.setProperty('--vh', `${vh}px`); }
+setViewportHeight(); window.addEventListener('resize', setViewportHeight);
+
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function initStars() { stars = []; for (let i = 0; i < 200; i++) { stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 1.5 + 0.5, speed: Math.random() * 0.2 + 0.05, hue: Math.random() * 360 }); } }
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas(); initStars();
+window.addEventListener('resize', resizeCanvas);
+function animateStars() { ctx.clearRect(0, 0, canvas.width, canvas.height); stars.forEach(s => { s.y -= s.speed; if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; } ctx.beginPath(); ctx.fillStyle = `hsl(${s.hue},80%,80%)`; ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); }); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(animateStars); }
+animateStars();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="user_progress.js"></script>
+
+<script>
+(() => {
+    const publishedCounts = { m1: 7, m2: 7, m3: 6, m4: 7, m5: 7, m6: 7, m7: 7, m8: 7 };
+    const cards = [...document.querySelectorAll(".module-card[data-id]")];
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("architecture-progress");
+    const progressFill = document.getElementById("progressFill");
+
+    function lessonIds(card) {
+        return Array.from({ length: publishedCounts[card.dataset.id] }, (_, index) =>
+            card.dataset.id + "-" + (index + 1));
+    }
+
+    async function publishedModule(card) {
+        const id = card.dataset.id;
+        const path = id + ".html";
+        try {
+            const response = await fetch(path, { signal: AbortSignal.timeout(5000) });
+            if (!response.ok || !response.headers.get("content-type")?.includes("text/html")) return null;
+
+            const content = new DOMParser().parseFromString(await response.text(), "text/html");
+            const lessonPattern = new RegExp("^" + id + "-[1-9][0-9]*$");
+            const ids = [...new Set([...content.querySelectorAll("[id]")].map(node => node.id))]
+                .filter(lesson => lessonPattern.test(lesson));
+            if (!ids.length) return null;
+
+            card.href = path;
+            card.querySelector(".module-state").textContent = "Open module";
+            return { card, ids };
+        } catch {
+            return null;
+        }
+    }
+
+    function renderProgress(modules, mastered) {
+        let completed = 0;
+        for (const { card, ids } of modules) {
+            const count = ids.filter(id => mastered.has(id)).length;
+            const done = count === ids.length;
+            card.classList.toggle("completed", done);
+            card.querySelector(".module-state").textContent = done ? "Complete" : count + "/" + ids.length + " lessons";
+            if (done) completed++;
+        }
+        const percent = Math.round(100 * completed / modules.length);
+        progressText.textContent = completed + " of " + modules.length + " modules complete";
+        progressBar.setAttribute("aria-valuenow", percent);
+        progressBar.setAttribute("aria-valuetext", progressText.textContent);
+        progressFill.style.width = percent + "%";
+    }
+
+    async function init() {
+        let session;
+        try {
+            const { data, error } = await client.auth.getSession();
+            if (error) throw error;
+            session = data?.session;
+        } catch {
+            window.location.replace("index.html");
+            return;
+        }
+        if (!session) {
+            window.location.replace("index.html");
+            return;
+        }
+
+        const email = document.getElementById("userEmail");
+        email.textContent = session.user.email || "Signed in";
+        const modules = cards.filter(card => publishedCounts[card.dataset.id])
+            .map(card => ({ card, ids: lessonIds(card) }));
+
+        const discovery = Promise.all(cards.filter(card => !publishedCounts[card.dataset.id]).map(publishedModule));
+        try {
+            const history = await getMasteredSections();
+            if (!Array.isArray(history)) throw new Error("Unexpected progress format");
+            const mastered = new Set(history);
+            renderProgress(modules, mastered);
+            const additions = (await discovery).filter(Boolean);
+            if (additions.length) renderProgress([...modules, ...additions], mastered);
+        } catch {
+            progressText.textContent = "Progress unavailable";
+            progressBar.hidden = true;
+        }
+    }
+
+    init();
+})();
+</script>
+
+</body>
+</html>
