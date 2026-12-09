@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-13 — OFDM from First Principles · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf13-table { overflow-x:auto; margin:1rem 0; }
+.rf13-table table { width:100%; border-collapse:collapse; }
+.rf13-table td,.rf13-table th { padding:.55rem .65rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.rf13-table th,.rf13-quiz summary { font-family:var(--sans); }
+.rf13-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf13-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf13-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf13-form input,.rf13-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf13-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf13-plot { margin:1rem 0; }
+.rf13-plot svg { width:100%; height:auto; display:block; }
+.rf13-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf13-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf13-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 13 OF 24</span>
+  <span>PART 04 — OFDM AND MODERN RADIO SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-13 · Multicarrier modulation</div>
+  <h1>OFDM from First Principles</h1>
+  <p class="lesson-intro">Four subcarriers send four different constellation points during the same time interval. The antenna sends one combined electric waveform. How can the receiver pull the four points back out when the subcarrier spectra overlap?</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#problem">01 — What problem does OFDM solve?</a>
+  <a href="#grid">02 — What a subcarrier physically means</a>
+  <a href="#orthogonal">03 — Orthogonality in time</a>
+  <a href="#sinc">04 — Why overlapping spectra can coexist</a>
+  <a href="#fft">05 — From IFFT to antenna to FFT</a>
+  <a href="#timing">06 — Prefix, spacing and synchronization</a>
+  <a href="#leo">07 — Worked Ku-band LEO example</a>
+  <a href="#lab">08 — Interactive subcarrier lab</a>
+  <a href="#check">09 — Knowledge check</a>
+  <a href="#sources">10 — Reference documents</a>
+</nav>
+
+<section id="problem" class="section">
+  <h2>01 · What problem does OFDM solve?</h2>
+  <p>A wireless receiver can hear several copies of one transmission if the wave reflects off buildings, terrain or objects near the terminal. The copies arrive at different delays and phases. They can add constructively at one frequency and partly cancel at another. A wideband receiver may therefore see different channel gains across its band. This is called a <strong>frequency-selective channel</strong>.</p>
+  <p><strong>Orthogonal frequency-division multiplexing</strong> (OFDM) splits the data across closely spaced narrow subcarriers. Each one can carry a relatively slow stream of constellation choices. A suitable guard interval and receiver processing allow each subcarrier to be modeled with its own complex amplitude and phase change under ordinary assumptions. This is often simpler to equalize than directly untangling multipath across one fast single carrier.</p>
+  <p>A second benefit is flexibility. A scheduler can allocate groups of subcarriers in different time intervals to different terminals. That use of OFDM for multiple access is <strong>OFDMA</strong>. The waveform and who gets to use its resources are separate concepts. <a href="#sources">OFDM and multipath reference</a>.</p>
+</section>
+
+<section id="grid" class="section">
+  <h2>02 · What a subcarrier physically means</h2>
+  <p>Start with a channel centered at 12.000 GHz. Work in complex baseband, the modem’s representation relative to that center. If the subcarrier spacing is 15 kHz, index +1 sits at +15 kHz in baseband, or 12.000015 GHz in RF. Index −1 corresponds to 11.999985 GHz. Minus means below the center, not a negative physical RF frequency.</p>
+  <div class="rf13-table"><table>
+    <thead><tr><th scope="col">Index</th><th scope="col">Baseband offset</th><th scope="col">Example QPSK choice in this interval</th></tr></thead>
+    <tbody>
+      <tr><td>−2</td><td>−30 kHz</td><td>45°</td></tr>
+      <tr><td>−1</td><td>−15 kHz</td><td>135°</td></tr>
+      <tr><td>0</td><td>0 kHz (DC)</td><td>Unused in this example</td></tr>
+      <tr><td>+1</td><td>+15 kHz</td><td>315°</td></tr>
+      <tr><td>+2</td><td>+30 kHz</td><td>225°</td></tr>
+    </tbody>
+  </table></div>
+  <p>Each occupied entry describes one complex coefficient for that useful OFDM interval. The coefficient sets the phase and amplitude of the corresponding tone relative to the symbol’s time reference. In the next interval the same subcarrier can carry a new coefficient. A zero coefficient leaves that bin empty for that interval. Some systems leave the center unused to ease direct-conversion artifacts. This teaching grid deliberately leaves it empty.</p>
+  <div class="callout"><p>Picture the grid as a description of simultaneous transmission. Its columns in frequency are not physical lanes in space. One transmitter adds the component waveforms before the antenna. One receiver measures their sum.</p></div>
+</section>
+
+<section id="orthogonal" class="section">
+  <h2>03 · Orthogonality in time</h2>
+  <p><strong>Orthogonal</strong> means the receiver’s comparison for one tone gives zero when only another ideal tone is present, over the correct observation interval. To see why, let the useful interval last T seconds and put the frequencies on steps of 1/T. Then any two tones differ by a whole number of cycles over T.</p>
+  <p>To read bin +1, the receiver multiplies the complex waveform by the conjugate of the +1 tone and averages. The wanted tone stops rotating and contributes its constant complex coefficient. The +2 tone still makes one full turn over the interval. Its contributions in opposite directions cancel. The −2 tone makes three turns in the opposite direction and also cancels. All four signals can occupy the same interval and still produce separate measurements.</p>
+  <p class="rf13-formula">Δf = 1/Tᵤ<br>For k ≠ m, (1/Tᵤ) ∫₀ᵀᵘ e^[j2π(k−m)t/Tᵤ] dt = 0</p>
+  <p>Tᵤ is the <strong>useful symbol duration</strong>. The integral is an average over that interval. If <em>k = m</em>, the exponent is zero and the average equals one. This argument assumes the receiver is aligned to the correct block and frequency grid and that its channel has been handled appropriately.</p>
+</section>
+
+<section id="sinc" class="section">
+  <h2>04 · Why overlapping spectra can coexist</h2>
+  <p>A tone observed through a rectangular window of duration Tᵤ has a sinc-shaped spectrum. The ideal amplitude magnitude falls to zero at offsets ±1/Tᵤ, ±2/Tᵤ, and so on. Put a second tone one step away and the first tone has a null precisely at the second tone’s center. The spectra overlap between the centers. The aligned frequency comparisons still isolate the intended coefficients.</p>
+  <p class="rf13-formula">Normalized single-tone magnitude = |sinc[(f − fₖ)Tᵤ]|<br>sinc(x) = sin(πx)/(πx), with sinc(0) = 1</p>
+  <p>The null picture and the rotation-cancellation picture describe the same aligned comparison from different domains. The lab draws the magnitude responses of two individual rectangular tones. The actual sum spectrum can differ with the relative phase of the tones. Practical transmitters also use windowing, filtering and edge guards to control emissions.</p>
+</section>
+
+<section id="fft" class="section">
+  <h2>05 · From IFFT to antenna to FFT</h2>
+  <ol>
+    <li><strong>Map bits to symbols.</strong> Coding and interleaving happen as defined by the waveform. The mapper turns selected coded bit groups into I/Q coordinates, such as QPSK or QAM.</li>
+    <li><strong>Fill the bins.</strong> Put a coefficient in each active data or pilot bin. Set unused positions to zero. A pilot is known to the receiver and helps it estimate the channel or track phase.</li>
+    <li><strong>Synthesize time samples.</strong> An inverse discrete Fourier transform (IDFT) adds the weighted tones at each sample instant. An IFFT is an efficient algorithm for computing the IDFT. Its outputs are a sequence of complex time samples.</li>
+    <li><strong>Send the waveform.</strong> After prefix insertion and later RF processing, the I and Q sample streams become an analog RF waveform on the transmit antenna port.</li>
+    <li><strong>Recover the coefficients.</strong> The receiver tunes and samples the RF channel, aligns timing and frequency, discards the prefix and applies a discrete Fourier transform (DFT). An FFT computes it efficiently. The receiver estimates and corrects channel gain on the bins, then demaps the resulting points.</li>
+  </ol>
+  <p class="rf13-formula">IDFT synthesis: x[n] = (1/N) Σ X[k]e^(j2πkn/N)<br>DFT analysis: X[k] = Σ x[n]e^(−j2πkn/N)</p>
+  <p>N is the transform size and the number of useful time samples in this model. The lab puts the factor 1/N in its receiver averaging instead, an equally valid paired normalization. With N = 64 and Δf = 15 kHz, the complex sample rate is 960 kS/s because fₛ = NΔf. The 64 samples span one useful block of 66.67 µs. Four active QPSK bins can carry up to eight coded bits in that block if all four carry data. The transform size does not tell you how many bins carry user data.</p>
+</section>
+
+<section id="timing" class="section">
+  <h2>06 · Prefix, spacing and synchronization</h2>
+  <p>The <strong>cyclic prefix</strong> (CP) copies the last part of the useful block and prepends it. In a synchronized block with a channel that stays approximately constant over the interval, a prefix long enough for the relevant multipath delay spread lets the FFT treat delayed copies as circular shifts. Each bin can then be corrected mainly by its own estimated complex gain. The copied samples take airtime but add no new data symbols.</p>
+  <div class="rf13-table"><table>
+    <thead><tr><th scope="col">Subcarrier spacing</th><th scope="col">Useful duration</th><th scope="col">1.5 kHz residual offset as a fraction of spacing</th></tr></thead>
+    <tbody><tr><td>15 kHz</td><td>66.67 µs</td><td>0.10</td></tr><tr><td>30 kHz</td><td>33.33 µs</td><td>0.05</td></tr></tbody>
+  </table></div>
+  <p>A larger spacing shortens the useful block and reduces the normalized impact of a given residual carrier frequency offset. For the same total channel width, it usually provides fewer subcarrier positions. Prefix length, delay spread, Doppler, oscillator quality and scheduling all matter when choosing a numerology. In 5G NR, numerology includes subcarrier spacing and cyclic-prefix configuration. <a href="#sources">3GPP numerology and baseband reference</a>.</p>
+  <p>A fractional frequency error shifts the signal away from the FFT grid. The receiver sees rotation and leakage into other bins, called <strong>inter-carrier interference</strong> (ICI). In an ideal model a frequency shift of exactly one subcarrier spacing moves the coefficients by one bin instead. It can still break decoding because the receiver expects them at their assigned indexes. A timing error can also rotate bins or introduce interference, depending on whether the selected FFT window remains inside the valid cyclic interval.</p>
+</section>
+
+<section id="leo" class="section">
+  <h2>07 · Worked Ku-band LEO example</h2>
+  <p>Suppose a hypothetical downlink uses a 20 MHz channel centered at 12.000 GHz. It is an illustration, not a claim about a particular provider. At 6 km/s of radial speed, approximate one-way Doppler magnitude is 12 GHz × 6,000 m/s ÷ 299,792,458 m/s ≈ 240 kHz. Approach increases the received frequency and recession decreases it.</p>
+  <p>That uncompensated magnitude is about 16 subcarrier spacings at 15 kHz or eight at 30 kHz. The nominal 20 MHz channel can be wide enough to contain the shifted signal in a front-end view while the signal remains far from the expected FFT bins. Acquisition or precompensation removes the large shift, then tracking reduces the residual error. For a residual 1.5 kHz, the normalized error is 0.10 or 0.05 respectively. Try both in the lab.</p>
+  <p>A distinct illustrative uplink at 14.250 GHz in a 40 MHz slot would have about 285 kHz of raw one-way shift at the same magnitude of radial speed. Each direction has its own carrier and correction plan. A transparent payload and a regenerative payload can also put demodulation and frequency correction at different points in the network. The cyclic prefix addresses delayed copies and timing tolerance. It does not correct a carrier frequency offset.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>08 · Interactive subcarrier lab</h2>
+  <p>The lab adds one or four complex tones using a direct inverse transform, then recovers the coefficients through direct DFT comparison on 64 samples. Its math is the same as the corresponding FFT/IFFT pair. The model uses one useful block, a flat noiseless channel and perfect symbol timing. Frequency correction is ideal and uses the entered offset as a known value.</p>
+  <form id="rf13-form" class="rf13-form">
+    <label>Subcarrier spacing<select name="spacing"><option value="15">15 kHz</option><option value="30">30 kHz</option></select></label>
+    <label>Incoming frequency offset (kHz)<input name="offset" type="number" min="-60" max="60" step="any" value="0" required></label>
+    <label>Active bins<select name="tones"><option value="four">−2, −1, +1, +2</option><option value="one">+1 only</option></select></label>
+    <label>Receiver frequency correction<select name="correction"><option value="off">Off</option><option value="on">Ideal offset removal</option></select></label>
+  </form>
+  <output id="rf13-output" class="rf13-result" aria-live="polite"></output>
+  <div id="rf13-visuals">
+    <figure class="rf13-plot">
+      <svg viewBox="0 0 360 128" role="img" aria-labelledby="rf13-time-title">
+        <title id="rf13-time-title">Combined in-phase component over one useful symbol</title>
+        <path d="M25 25V97H346 M25 61H346" fill="none" stroke="var(--line)"/>
+        <path id="rf13-wave" fill="none" stroke="var(--blue)" stroke-width="2"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="25" y="13">Combined I (normalized scale)</text><text x="25" y="111">0</text>
+          <text id="rf13-duration" x="346" y="111" text-anchor="end"></text>
+          <text x="185" y="125" text-anchor="middle">Time (µs)</text>
+        </g>
+      </svg>
+      <figcaption>The plot shows the received sum’s I samples after the selected correction. Q is also included in the DFT. Neither trace is the GHz RF oscillation.</figcaption>
+    </figure>
+    <figure class="rf13-plot">
+      <svg viewBox="0 0 360 143" role="img" aria-labelledby="rf13-sinc-title">
+        <title id="rf13-sinc-title">Sinc magnitudes and receiver bin grid</title>
+        <path d="M25 24V105H346" fill="none" stroke="var(--line)"/>
+        <path id="rf13-guides" fill="none" stroke="var(--line)" stroke-dasharray="4 3"/>
+        <path id="rf13-sinc-one" fill="none" stroke="var(--blue)" stroke-width="1.8"/>
+        <path id="rf13-sinc-two" fill="none" stroke="var(--orange)" stroke-width="1.8" stroke-dasharray="5 3"/>
+        <g id="rf13-labels" fill="var(--ink)" font-size="11" font-family="var(--sans)"></g>
+        <text x="185" y="140" text-anchor="middle" fill="var(--ink)" font-size="12">Frequency offset ÷ subcarrier spacing</text>
+      </svg>
+      <figcaption>Solid blue is the isolated +1 tone. Dashed orange is +2 when active. These are continuous-window sinc magnitudes. The receiver’s fixed bin positions have vertical guides. The table below uses the actual sampled DFT, so small numerical differences from continuous-window magnitudes are expected.</figcaption>
+    </figure>
+    <div class="rf13-table"><table>
+      <thead><tr><th scope="col">Receiver bin</th><th scope="col">Offset (kHz)</th><th scope="col">Sent I, Q</th><th scope="col">Recovered I, Q</th><th scope="col">Magnitude</th></tr></thead>
+      <tbody id="rf13-bins"></tbody>
+    </table></div>
+  </div>
+  <ol>
+    <li>Start with four tones and zero offset. Confirm each recovered pair equals its sent pair. Bin 0 remains empty.</li>
+    <li>Choose +1 only and enter 1.5 kHz at 15 kHz spacing. Look for nonzero magnitude in bins that carried no data. Switch to 30 kHz and compare the smaller fractional offset.</li>
+    <li>Set the offset equal to one spacing with +1 only. The coefficient moves to bin +2. Next select ideal offset removal and watch it return to +1.</li>
+    <li>Restore four tones and a fractional offset. Some occupied bins can grow in magnitude and others shrink because the unwanted contributions are complex and add with different phases.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf13-quiz">
+  <h2>09 · Knowledge check</h2>
+  <details><summary>What is a subcarrier?</summary><p>One tone position on the OFDM frequency grid. A complex coefficient sets its amplitude and phase for a particular interval.</p></details>
+  <details><summary>Do the four tones travel at the same time?</summary><p>Yes. The transmitter adds their contributions in one waveform.</p></details>
+  <details><summary>What makes adjacent tones orthogonal?</summary><p>Their frequency difference produces exactly one full relative cycle over the aligned useful interval, so their cross comparison averages to zero.</p></details>
+  <details><summary>How can their spectra overlap and still be separated?</summary><p>At the other tone’s center an ideal rectangular-window tone has a sinc null. The FFT uses those aligned bin centers.</p></details>
+  <details><summary>What is the useful duration at 15 kHz spacing?</summary><p>About 66.67 µs, before the prefix.</p></details>
+  <details><summary>What does the IFFT produce?</summary><p>Time-domain complex samples of the sum of the weighted subcarriers.</p></details>
+  <details><summary>What does the receiver FFT recover?</summary><p>Complex estimates per frequency bin.</p></details>
+  <details><summary>What does bin −1 mean at 12.000 GHz with 15 kHz spacing?</summary><p>A baseband offset of −15 kHz, corresponding to 11.999985 GHz in RF.</p></details>
+  <details><summary>Does the transform size tell you the number of data carriers?</summary><p>No. Some bins can be inactive, assigned to pilots or reserved at the channel edges.</p></details>
+  <details><summary>Does a cyclic prefix correct Doppler?</summary><p>It helps with delayed copies and timing tolerance. Frequency acquisition and tracking address Doppler.</p></details>
+  <details><summary>Why does the same residual error matter less at 30 kHz than 15 kHz?</summary><p>It is half as large when measured in units of subcarrier spacing.</p></details>
+  <details><summary>How does an integer-bin frequency offset differ from a fractional one?</summary><p>In the ideal model an integer offset shifts bin assignments, while a fractional offset leaks energy across bins.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>10 · Reference documents</h2>
+  <ul>
+    <li>OFDM, DFT diagonalization of a multipath channel and the cyclic prefix. <a href="https://web.stanford.edu/~dntse/papers/book121004.pdf#page=119">Tse and Viswanath, Fundamentals of Wireless Communication, section 3.4.4</a>.</li>
+    <li>5G NR numerologies and baseband signal generation. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.09.00_60/ts_138211v170900p.pdf">3GPP TS 38.211, clauses 4.2 and 5.3</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-14, <em>Building an OFDM Waveform</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-12.html"><span class="dir">← PREVIOUS</span><span class="ttl">Bandwidth and Data Throughput</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-13 · OFDM from First Principles</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf13-form');
+  const output = id('rf13-output');
+  const N = 64;
+  const tau = 2 * Math.PI;
+  const a = Math.SQRT1_2;
+  const zero = {i:0,q:0};
+  const coefficients = new Map([
+    [-2,{i:a,q:a}],[-1,{i:-a,q:a}],[1,{i:a,q:-a}],[2,{i:-a,q:-a}]
+  ]);
+
+  function rotate({i,q}, turns) {
+    const angle = tau*turns;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return {i:i*c-q*s,q:i*s+q*c};
+  }
+
+  function buildSamples(active, normalizedOffset) {
+    return Array.from({length:N},(_,n) => {
+      const t = n/N;
+      let i=0, q=0;
+      for (const [k,symbol] of active) {
+        const part = rotate(symbol,(k+normalizedOffset)*t);
+        i += part.i;
+        q += part.q;
+      }
+      return {i,q};
+    });
+  }
+
+  function analyze(samples,k) {
+    let i=0, q=0;
+    for (let n=0;n<N;n++) {
+      const part = rotate(samples[n],-k*n/N);
+      i += part.i;
+      q += part.q;
+    }
+    return {i:i/N,q:q/N};
+  }
+
+  function number(value,digits=3) {
+    return (Math.abs(value)<0.5*10**(-digits)?0:value).toFixed(digits);
+  }
+
+  function plotWave(samples,duration) {
+    const points = samples.map(({i},n) => (n?'L':'M') + (25+321*n/N).toFixed(2) + ' ' + (61-8*i).toFixed(2));
+    id('rf13-wave').setAttribute('d',points.join(''));
+    id('rf13-duration').textContent = number(duration,2);
+  }
+
+  function plotSinc(offset,four) {
+    const min=-6, max=7;
+    const x = f => 25 + 321*(f-min)/(max-min);
+    function sincPath(center) {
+      return Array.from({length:521},(_,n)=>{
+        const f=min+(max-min)*n/520;
+        const t=f-center;
+        const magnitude=Math.abs(t)<1e-8?1:Math.abs(Math.sin(Math.PI*t)/(Math.PI*t));
+        return (n?'L':'M')+x(f).toFixed(2)+' '+(105-72*magnitude).toFixed(2);
+      }).join('');
+    }
+    id('rf13-sinc-one').setAttribute('d',sincPath(1+offset));
+    id('rf13-sinc-two').setAttribute('d',four?sincPath(2+offset):'');
+    const ticks = Array.from({length:max-min+1},(_,n)=>min+n);
+    id('rf13-guides').setAttribute('d',ticks.map(k=>'M'+x(k).toFixed(2)+' 24V105').join(''));
+    const marks = ticks.filter(k=>k%2===0||k===1).map(k=>{
+      const mark=document.createElementNS('http://www.w3.org/2000/svg','text');
+      mark.setAttribute('x',x(k));
+      mark.setAttribute('y',121);
+      mark.setAttribute('text-anchor','middle');
+      mark.textContent=k;
+      return mark;
+    });
+    id('rf13-labels').replaceChildren(...marks);
+  }
+
+  function renderBins(active,samples,spacing,offset) {
+    const edge = active.has(2)?2:1;
+    const lo = Math.min(-2,Math.floor(-edge+offset));
+    const hi = Math.max(2,Math.ceil(edge+offset));
+    const rows=[];
+    const pair = ({i,q}) => '('+number(i)+', '+number(q)+')';
+    for(let k=lo;k<=hi;k++){
+      const sent=active.get(k)||zero;
+      const received=analyze(samples,k);
+      const row=document.createElement('tr');
+      for(const value of [k,k*spacing,pair(sent),pair(received),number(Math.hypot(received.i,received.q))]){
+        const cell=document.createElement('td');
+        cell.textContent=value;
+        row.append(cell);
+      }
+      rows.push(row);
+    }
+    id('rf13-bins').replaceChildren(...rows);
+    return Math.hypot(...Object.values(analyze(samples,0)));
+  }
+
+  function update() {
+    const visuals=id('rf13-visuals');
+    visuals.hidden=!form.matches(':valid');
+    if(visuals.hidden){
+      output.textContent='Enter a frequency offset between −60 and +60 kHz.';
+      return;
+    }
+    const field = name=>form.elements.namedItem(name);
+    const spacing=Number(field('spacing').value);
+    const offset=field('offset').valueAsNumber;
+    const correction=field('correction').value==='on';
+    const four=field('tones').value==='four';
+    const active=four?coefficients:new Map([[1,coefficients.get(1)]]);
+    const residual=correction?0:offset/spacing;
+    const samples=buildSamples(active,offset/spacing).map((sample,n)=>
+      correction?rotate(sample,-offset*n/(spacing*N)):sample);
+    const duration=1000/spacing;
+    plotWave(samples,duration);
+    plotSinc(residual,four);
+    const dc=renderBins(active,samples,spacing,residual);
+    output.textContent=[
+      'Useful symbol '+number(duration,2)+' µs · Complex sample rate '+N*spacing+' kS/s',
+      'Residual offset '+number(residual*spacing,2)+' kHz · '+number(residual,3)+' bin spacings',
+      'Magnitude measured at unused DC bin: '+number(dc)
+    ].join('\n');
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  update();
+
+  const progress=id('readingProgress');
+  function updateProgress(){
+    const range=document.documentElement.scrollHeight-window.innerHeight;
+    const fraction=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+    progress.style.width=100*fraction+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
