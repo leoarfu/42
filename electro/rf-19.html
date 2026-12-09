@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-19 — Propagation and Link Budgets · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf19-table { overflow-x:auto; margin:1rem 0; }
+.rf19-table table { width:100%; border-collapse:collapse; }
+.rf19-table td,.rf19-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf19-table th,.rf19-quiz summary { font-family:var(--sans); }
+.rf19-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf19-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf19-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf19-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf19-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf19-plot { margin:1rem 0; }
+.rf19-plot svg { width:100%; height:auto; display:block; }
+.rf19-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf19-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf19-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 19 OF 24</span>
+  <span>PART 05 — ANTENNAS, PROPAGATION AND RF HARDWARE</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-19 · Earth–space propagation</div>
+  <h1>Propagation and Link Budgets</h1>
+  <p class="lesson-intro">Start with one watt at a satellite transmitter. Follow the power into a beam, through space and weather, and into a receiver. Then calculate whether the modem has enough energy per bit to sustain its selected mode.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#spreading">01 — Where free-space loss comes from</a>
+  <a href="#range">02 — Slant range, elevation and orbit</a>
+  <a href="#paths">03 — Reflection, diffraction and scattering</a>
+  <a href="#weather">04 — Atmosphere, rain fade and availability</a>
+  <a href="#budget">05 — EIRP, received power and G/T</a>
+  <a href="#ratios">06 — C/N₀, Eₛ/N₀ and Eᵦ/N₀</a>
+  <a href="#relay">07 — Uplink and downlink on a relay</a>
+  <a href="#case">08 — Worked Ku-band link</a>
+  <a href="#lab">09 — Interactive link-budget lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="spreading" class="section">
+  <h2>01 · Where free-space loss comes from</h2>
+  <p>An ideal isotropic radiator spreads power uniformly over all directions. At distance R, the same power is spread over a sphere of area 4πR². Doubling the distance quadruples the area, so the power density at a point falls to one quarter. The wave can lose no energy to absorption and still deliver less power to a particular receive antenna.</p>
+  <p>For a directional antenna, replace the isotropic transmit power in that direction with <strong>equivalent isotropically radiated power</strong> (EIRP). In ideal free space, incident power density is EIRP ÷ (4πR²). The receiving antenna extracts power equal to that density multiplied by its effective aperture, Aₑ = Gᵣλ²/(4π) for the applicable matching and polarization conditions. Put the two together to get the Friis relation and its free-space loss term.</p>
+  <p class="rf19-formula">Pᵣ = Pₜ Gₜ Gᵣ (λ / 4πR)²<br>FSPL = 20 log₁₀(4πR / λ) ≈ 92.45 + 20 log₁₀(R in km) + 20 log₁₀(f in GHz)</p>
+  <p>At fixed transmit and receive gains, doubling frequency adds 6.02 dB of free-space path loss. The geometric spreading has not changed. The wavelength term reflects the smaller receiving effective aperture for the same gain. If you hold physical dish diameter and aperture efficiency fixed instead, receive gain generally rises with frequency. State which variables are fixed before concluding that one band delivers more power. <a href="#sources">ITU-R free-space attenuation reference</a>.</p>
+</section>
+
+<section id="range" class="section">
+  <h2>02 · Slant range, elevation and orbit</h2>
+  <p>Altitude is the height above Earth's surface. <strong>Slant range</strong> is the straight-line distance from this terminal to this satellite. Only at zenith in a spherical-Earth ground-terminal model do the two match. At low elevation the satellite is farther along the line of sight. The path can also cross more atmosphere and come closer to obstacles or the horizon.</p>
+  <p class="rf19-formula">R = √[(Rₑ + h)² − (Rₑ cos e)²] − Rₑ sin e</p>
+  <p>Here Rₑ is Earth radius, h is satellite altitude, and e is elevation above the terminal’s local horizontal. The lab uses Rₑ = 6,371 km, a terminal on that sphere and no atmospheric refraction. At h = 550 km and e = 30°, R is about 993 km. Directly overhead it is 550 km. At 12 GHz the modeled free-space loss changes from about 168.84 dB overhead to 173.97 dB at 30°. That is about 5.13 dB from geometry alone.</p>
+  <p>A GEO satellite's slant range is at least about 35,786 km for an Earth-surface equatorial observer beneath it. For a terminal elsewhere it is greater. LEO links vary more quickly in range and radial speed. At 993 km, one-way radio travel time is about 3.31 ms for that one RF hop. Aircraft altitude, orbital position and terrestrial routing require their own geometry if precision matters.</p>
+</section>
+
+<section id="paths" class="section">
+  <h2>03 · Reflection, diffraction and scattering</h2>
+  <div class="rf19-table"><table>
+    <thead><tr><th scope="col">Mechanism</th><th scope="col">What happens</th><th scope="col">What an engineer may observe</th></tr></thead>
+    <tbody>
+      <tr><td>Reflection</td><td>A smoother surface can send a coherent copy along a different path.</td><td>Amplitude and phase ripple as the direct and reflected fields add or cancel.</td></tr>
+      <tr><td>Diffraction</td><td>The wave field extends into a shadow region around an edge or obstacle.</td><td>Additional loss and altered phase when a ridge, building or airframe intrudes.</td></tr>
+      <tr><td>Scattering</td><td>Irregular material or a rough surface redistributes energy across directions.</td><td>Diffuse multipath, depolarization, or fluctuating received power.</td></tr>
+      <tr><td>Blockage</td><td>The dominant line of sight is obstructed.</td><td>A deep fade or outage unless another path is usable.</td></tr>
+    </tbody>
+  </table></div>
+  <p>With a reflected copy, two paths can have nearly opposite phase at one frequency and add at another. A modem may see a frequency-selective channel even within a single band. The cyclic prefix and frequency-domain equalization in RF-14 address this case under their stated timing assumptions. A path obstruction can also reduce the signal enough that coding and equalization cannot compensate.</p>
+  <p>The <strong>first Fresnel zone</strong> describes a region around the geometric line of sight in which nearby paths can have a path-length excess of roughly half a wavelength or less. At a point whose distances from the endpoints along the path are d₁ and d₂, its approximate radius is √(λd₁d₂/(d₁+d₂)). A line that looks clear at its center can still have significant obstruction nearby. Use an appropriate diffraction model for actual terrain or obstacles. <a href="#sources">ITU-R diffraction reference</a>.</p>
+</section>
+
+<section id="weather" class="section">
+  <h2>04 · Atmosphere, rain fade and availability</h2>
+  <p>Atmospheric gases absorb energy in a frequency-dependent way. Clouds and fog can add attenuation from liquid water. Rain can absorb and scatter power and can also change the polarization received. <strong>Tropospheric scintillation</strong> is a faster fluctuation in amplitude or phase caused by refractive irregularities. The relative importance of these mechanisms depends on frequency, elevation and local climate.</p>
+  <p><strong>Rain fade</strong> is usually a time-varying attenuation, not a single universal number for Ku or Ka band. An engineering study needs a site, frequency, polarization, elevation, rain-rate statistics and a target percentage of time. ITU-R P.618 provides Earth-space prediction methods. ITU-R P.676 addresses atmospheric gases. On a receive path, rain and clouds can also raise the effective antenna noise temperature. Holding temperature fixed while subtracting a fade isolates the signal attenuation in a teaching budget. <a href="#sources">Earth-space propagation references</a>.</p>
+  <p>A link with 5 dB of clear-sky margin can tolerate a 5 dB degradation only when the other budget terms remain the same. A target such as 99.9% propagation availability is an estimate about the fraction of time the path supports the relevant service condition under the study assumptions. It is not a statement about equipment uptime, geographic coverage or uninterrupted access during antenna handover. On a satcom network, another gateway, a lower MODCOD, or uplink power control may help maintain service under different constraints.</p>
+</section>
+
+<section id="budget" class="section">
+  <h2>05 · EIRP, received power and G/T</h2>
+  <p>A <strong>link budget</strong> is an account of gains and losses from a known transmit reference to a known receive reference. Linear ratios multiply, which makes the same operations additions and subtractions in dB. Use dBW for absolute powers relative to one watt and dBi for gain relative to an isotropic radiator. One watt is 0 dBW or 30 dBm.</p>
+  <p class="rf19-formula">EIRP (dBW) = transmit power (dBW) − feeder loss (dB) + transmit antenna gain (dBi)<br>Received C (dBW) = EIRP − FSPL − extra losses + receive antenna gain</p>
+  <p><strong>G/T</strong> describes receive gain relative to system noise temperature. Gain describes how effectively the receiver collects the wanted signal in the intended direction. The noise temperature describes noise from the antenna environment, losses and receiver, referred to a consistent reference. A bigger antenna or a cleaner receive chain can improve G/T, but changes must be counted at the same reference plane.</p>
+  <p class="rf19-formula">G/T (dB/K) = Gᵣ (dBi) − 10 log₁₀(Tsys in K)</p>
+  <p>For a 25 dBi receive antenna and a system temperature of 400 K, G/T ≈ −1.02 dB/K. The negative number means the normalized figure of merit is below 0 dB/K. If receive gain is already incorporated in G/T, do not add it again in the C/N₀ budget. Likewise, do not subtract a feeder or pointing penalty twice when it is already included in a measured EIRP or G/T.</p>
+</section>
+
+<section id="ratios" class="section">
+  <h2>06 · C/N₀, Eₛ/N₀ and Eᵦ/N₀</h2>
+  <p>Thermal noise power density is kT, with k the Boltzmann constant and T the system noise temperature. C/N₀ divides received carrier power by noise power per hertz, so its logarithmic unit is dB-Hz. In the budget below the term +228.60 comes from subtracting the logarithmic value of k in consistent watt, hertz and kelvin units.</p>
+  <p class="rf19-formula">C/N₀ (dB-Hz) = EIRP − FSPL − extra losses + G/T + 228.60<br>C/N (dB) = C/N₀ − 10 log₁₀(B<sub>noise</sub> in Hz)<br>Eₛ/N₀ (dB) = C/N₀ − 10 log₁₀(Rₛ in symbols/s)<br>Eᵦ/N₀ (dB) = C/N₀ − 10 log₁₀(Rᵦ in bits/s)</p>
+  <p>B<sub>noise</sub> is the receiver’s equivalent noise bandwidth. Rₛ is the symbol rate. Rᵦ must match the convention of the required Eᵦ/N₀. In this lesson it is the information bit rate, and the threshold uses the same convention. A modem’s quoted threshold can incorporate different overhead assumptions or use Eₛ/N₀ instead. Use the same basis on both sides of the comparison.</p>
+  <p><strong>Link margin</strong> is the achieved metric minus the required metric for a stated operating point. For example, 4.60 dB Eᵦ/N₀ against a requirement of 3.50 dB leaves 1.10 dB. If everything else is held fixed and the information rate doubles, Eᵦ/N₀ falls by about 3.01 dB. This calculation describes energy available per information bit. An actual change in code or modulation also changes the receiver’s required threshold. <a href="#sources">Carrier-to-noise-density equation reference</a>.</p>
+</section>
+
+<section id="relay" class="section">
+  <h2>07 · Uplink and downlink on a relay</h2>
+  <p>A transparent satellite repeats the wanted waveform and can forward noise from its receive leg. It also introduces its own impairments and the receiving terminal adds downlink noise. Under a simple independent-noise model, express the uplink and downlink contributions as equivalent ratios for the same wanted signal and bandwidth. Combine their reciprocals in linear units.</p>
+  <p class="rf19-formula">1/(C/N)<sub>total</sub> = 1/(C/N)<sub>up</sub> + 1/(C/N)<sub>down</sub></p>
+  <p>If both legs contribute 15 dB C/N on that common basis, the total is about 11.99 dB. Fixed co-channel interference and intermodulation can add other terms under an appropriate model. Real transponder filtering, loading, power control and gain settings can couple the two budgets. A regenerative satellite instead decodes and regenerates data. Evaluate decoding and packet failures per hop there, because noise is not simply forwarded as part of the original waveform.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>08 · Worked Ku-band link</h2>
+  <p>Use a teaching downlink centered at 12 GHz, from a satellite at 550 km altitude seen at 30° elevation. Its transmitter supplies 1 W, the feeder loses 1 dB, and the transmit antenna provides 27 dBi in the intended direction before the separately budgeted path losses. Assume a 25 dBi receive antenna and 400 K system noise temperature. Use an illustrative 2 dB allowance for non-rain losses. These are example inputs, not an operator’s link values.</p>
+  <div class="rf19-table"><table>
+    <thead><tr><th scope="col">Step</th><th scope="col">Clear-sky result</th></tr></thead>
+    <tbody>
+      <tr><td>Transmit EIRP</td><td>0 − 1 + 27 = 26.00 dBW</td></tr>
+      <tr><td>Slant range and free-space loss</td><td>992.78 km and 173.97 dB</td></tr>
+      <tr><td>Received carrier</td><td>26 − 173.97 − 2 + 25 ≈ −124.97 dBW, or −94.97 dBm</td></tr>
+      <tr><td>G/T</td><td>25 − 10 log₁₀(400) ≈ −1.02 dB/K</td></tr>
+      <tr><td>C/N₀</td><td>26 − 173.97 − 2 − 1.02 + 228.60 ≈ 77.61 dB-Hz</td></tr>
+      <tr><td>Information-bit Eᵦ/N₀ at 20 Mb/s</td><td>77.61 − 73.01 = 4.60 dB</td></tr>
+      <tr><td>Margin against an illustrative 3.50 dB requirement</td><td>1.10 dB</td></tr>
+    </tbody>
+  </table></div>
+  <p>Add 3 dB of rain attenuation with fixed noise temperature. C/N₀ and Eᵦ/N₀ decline by the same 3 dB. Margin becomes −1.90 dB. If the information rate can halve to 10 Mb/s while the same power and threshold assumptions apply, Eᵦ/N₀ improves by about 3.01 dB relative to the 20 Mb/s faded case. A practical fallback mode can also change the threshold, bandwidth, and other terms.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive link-budget lab</h2>
+  <p>The calculator models one Earth-space hop. Antenna gains and receiver temperature are entered separately and remain fixed when you vary frequency. Treat extra loss as the sum of non-rain losses you have deliberately kept out of EIRP and G/T. The rain adjustment subtracts signal attenuation while holding receiver temperature fixed. Use a separate propagation and noise assessment for an operational budget.</p>
+  <form id="rf19-form" class="rf19-form">
+    <label>Satellite altitude (km)<input name="height" type="number" min="100" max="45000" step="any" value="550" required></label>
+    <label>Terminal elevation (°)<input name="elev" type="number" min="0" max="90" step="any" value="30" required></label>
+    <label>Carrier frequency (GHz)<input name="freq" type="number" min="0.1" max="100" step="any" value="12" required></label>
+    <label>RF transmitter output (W)<input name="power" type="number" min="0.001" max="100000" step="any" value="1" required></label>
+    <label>Transmit feeder loss (dB)<input name="feeder" type="number" min="0" max="40" step="any" value="1" required></label>
+    <label>Transmit antenna gain (dBi)<input name="txGain" type="number" min="-30" max="80" step="any" value="27" required></label>
+    <label>Receive antenna gain (dBi)<input name="rxGain" type="number" min="-30" max="80" step="any" value="25" required></label>
+    <label>Receive system temperature (K)<input name="temp" type="number" min="1" max="5000" step="any" value="400" required></label>
+    <label>Non-rain extra loss (dB)<input name="other" type="number" min="0" max="60" step="any" value="2" required></label>
+    <label>Rain attenuation (dB)<input name="rain" type="number" min="0" max="60" step="any" value="0" required></label>
+    <label>Noise bandwidth (MHz)<input name="bandwidth" type="number" min="0.001" max="5000" step="any" value="20" required></label>
+    <label>Symbol rate (MBd)<input name="symbols" type="number" min="0.001" max="5000" step="any" value="10" required></label>
+    <label>Information bit rate (Mb/s)<input name="bits" type="number" min="0.001" max="50000" step="any" value="20" required></label>
+    <label>Required information-bit Eᵦ/N₀ (dB)<input name="required" type="number" min="-10" max="40" step="any" value="3.5" required></label>
+  </form>
+  <output id="rf19-output" class="rf19-result" aria-live="polite"></output>
+  <figure id="rf19-visuals" class="rf19-plot">
+    <svg viewBox="0 0 360 160" role="img" aria-labelledby="rf19-plot-title">
+      <title id="rf19-plot-title">Modeled information-bit link margin versus added rain fade</title>
+      <path d="M56 24V119H346" fill="none" stroke="var(--line)"/>
+      <path id="rf19-zero" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+      <path id="rf19-line" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <circle id="rf19-marker" r="4.5" fill="var(--orange)" stroke="var(--ink)"/>
+      <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+        <text x="56" y="13">Eᵦ/N₀ margin (dB)</text>
+        <text id="rf19-high" x="51" y="28" text-anchor="end"></text>
+        <text id="rf19-low" x="51" y="123" text-anchor="end"></text>
+        <text x="56" y="137">0</text><text id="rf19-max-fade" x="346" y="137" text-anchor="end"></text>
+        <text x="201" y="155" text-anchor="middle">Rain attenuation (dB)</text>
+      </g>
+    </svg>
+    <figcaption>The orange point is the current rain setting. The dashed line marks zero margin against the entered threshold. The slope is −1 dB of margin for every added 1 dB of rain loss under the fixed-temperature model.</figcaption>
+  </figure>
+  <ol>
+    <li>Start at the defaults. Match the 1.10 dB clear-sky margin from the worked example.</li>
+    <li>Add 3 dB of rain and compare C/N, Eₛ/N₀ and Eᵦ/N₀. Every ratio falls 3 dB when its denominator remains fixed.</li>
+    <li>Change only noise bandwidth from 20 to 10 MHz. Reported C/N improves by about 3 dB. The lab holds symbol rate and information rate fixed, so Eₛ/N₀ and Eᵦ/N₀ stay the same. This is a measurement comparison, not permission to filter away parts of a waveform.</li>
+    <li>Restore the defaults and vary elevation or altitude. Then compare a frequency change with unchanged gains against a case in which you recalculate gains for fixed physical apertures.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf19-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>Why does received power fall with distance in a vacuum?</summary><p>Power spreads over a larger area, so a fixed collecting aperture intercepts a smaller fraction.</p></details>
+  <details><summary>What happens to free-space loss if distance doubles?</summary><p>It increases by about 6.02 dB.</p></details>
+  <details><summary>Why is slant range usually greater than altitude?</summary><p>An oblique line to the satellite is longer than the radial path when the satellite is directly overhead.</p></details>
+  <details><summary>What is the difference between reflection and diffraction?</summary><p>Reflection redirects a wave at a surface. Diffraction describes the wave field extending around an obstacle or edge.</p></details>
+  <details><summary>Why does rain fade need a site and a percentage of time?</summary><p>Attenuation varies with frequency, polarization, geometry and the statistics of local precipitation.</p></details>
+  <details><summary>What does EIRP combine?</summary><p>Transmitter output, applicable feeder losses and antenna gain in the direction of interest.</p></details>
+  <details><summary>Why does a lower system noise temperature improve G/T?</summary><p>The receiver has less noise power per hertz at the same gain.</p></details>
+  <details><summary>Why is C/N₀ in dB-Hz?</summary><p>It divides carrier power by noise power per unit bandwidth.</p></details>
+  <details><summary>How do you turn C/N₀ into Eᵦ/N₀?</summary><p>Subtract 10 log₁₀ of bit rate in bits per second, using the same bit-rate convention as the threshold.</p></details>
+  <details><summary>Why does 15 dB uplink plus 15 dB downlink yield about 12 dB on a simple relay?</summary><p>The equivalent noise contributions add in linear units. Equal contributions double total noise relative to either alone.</p></details>
+  <details><summary>Does positive fade margin specify service availability by itself?</summary><p>No. Compare margin with modeled fade statistics and account for other causes of outage.</p></details>
+  <details><summary>What should be checked before interpreting a modem’s Eᵦ/N₀ threshold?</summary><p>Its definition of bit rate, waveform, coding, test channel, error target and any implementation margin already included.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>Free-space attenuation. <a href="https://www.itu.int/rec/R-REC-P.525-5-202411-I/en">ITU-R P.525</a>.</li>
+    <li>Earth-space propagation, availability, rain and related effects. <a href="https://www.itu.int/rec/R-REC-P.618/en">ITU-R P.618</a> · <a href="https://www.itu.int/rec/R-REC-P.676/en">ITU-R P.676, atmospheric gases</a>.</li>
+    <li>Models for obstruction and diffraction. <a href="https://www.itu.int/rec/R-REC-P.526-16-202511-I">ITU-R P.526</a>.</li>
+    <li>EIRP, G/T and the carrier-to-noise-density budget. <a href="https://www.govinfo.gov/content/pkg/GOVPUB-C13-857bc2d9cabe6494513db98869969e33/pdf/GOVPUB-C13-857bc2d9cabe6494513db98869969e33.pdf#page=11">NBS, Calibration Requirements for EHF Satellite Communication Systems</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-20, <em>Inside a Radio Transceiver</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-18.html"><span class="dir">← PREVIOUS</span><span class="ttl">Phased Arrays, Beamforming and MIMO</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-19 · Propagation and Link Budgets</footer>
+<script>
+"use strict";
+
+const form = document.getElementById("rf19-form");
+const output = document.getElementById("rf19-output");
+const figure = document.getElementById("rf19-visuals");
+const format = value => value.toFixed(2);
+const db = value => 10 * Math.log10(value);
+
+function drawMargin(clearMargin, rain) {
+  const maxFade = Math.max(10, rain, Math.min(60, Math.ceil(clearMargin + 2)));
+  const high = Math.ceil(Math.max(0, clearMargin)) + 1;
+  const low = Math.floor(Math.min(0, clearMargin - maxFade)) - 1;
+  const x = fade => 56 + 290 * fade / maxFade;
+  const y = margin => 24 + 95 * (high - margin) / (high - low);
+  document.getElementById("rf19-zero").setAttribute("d", `M56 ${y(0)}H346`);
+  document.getElementById("rf19-line").setAttribute(
+    "d", `M56 ${y(clearMargin)}L346 ${y(clearMargin - maxFade)}`
+  );
+  const marker = document.getElementById("rf19-marker");
+  marker.setAttribute("cx", x(rain));
+  marker.setAttribute("cy", y(clearMargin - rain));
+  document.getElementById("rf19-high").textContent = high;
+  document.getElementById("rf19-low").textContent = low;
+  document.getElementById("rf19-max-fade").textContent = maxFade;
+}
+
+function updateBudget() {
+  if (!form.matches(":valid")) {
+    output.textContent = "Enter a number within the allowed range in every field.";
+    figure.hidden = true;
+    return;
+  }
+  const parameters = Object.fromEntries(new FormData(form));
+  const {height, elev, freq, power, feeder, txGain, rxGain, temp,
+    other, rain, bandwidth, symbols, bits, required} = Object.fromEntries(
+    Object.entries(parameters).map(([name, value]) => [name, Number(value)])
+  );
+  const lightSpeed = 299792458;
+  const earthRadius = 6371;
+  const angle = elev * Math.PI / 180;
+  const range = Math.sqrt((earthRadius + height) ** 2 -
+    (earthRadius * Math.cos(angle)) ** 2) - earthRadius * Math.sin(angle);
+  const fspl = 20 * Math.log10(4 * Math.PI * range * 1e3 * freq * 1e9 / lightSpeed);
+  const eirp = db(power) - feeder + txGain;
+  const received = eirp - fspl - other - rain + rxGain;
+  const gt = rxGain - db(temp);
+  const cn0 = eirp - fspl - other - rain + gt - db(1.380649e-23);
+  const cn = cn0 - db(bandwidth * 1e6);
+  const esn0 = cn0 - db(symbols * 1e6);
+  const ebn0 = cn0 - db(bits * 1e6);
+  const margin = ebn0 - required;
+  const clearMargin = margin + rain;
+  const marginDetail = margin >= 0
+    ? `Additional modeled fade before threshold = ${format(margin)} dB`
+    : `Deficit to threshold = ${format(-margin)} dB`;
+
+  output.textContent = [
+    `Slant range = ${format(range)} km`,
+    `One-way free-space travel time = ${format(range * 1e6 / lightSpeed)} ms`,
+    `Free-space path loss = ${format(fspl)} dB`,
+    `EIRP = ${format(eirp)} dBW`,
+    `Received carrier power = ${format(received)} dBW (${format(received + 30)} dBm)`,
+    `G/T = ${format(gt)} dB/K`,
+    `C/N₀ = ${format(cn0)} dB-Hz`,
+    `C/N = ${format(cn)} dB`,
+    `Eₛ/N₀ = ${format(esn0)} dB`,
+    `Eᵦ/N₀ = ${format(ebn0)} dB`,
+    `Clear-sky margin = ${format(clearMargin)} dB`,
+    `Current margin = ${format(margin)} dB`,
+    marginDetail
+  ].join("\n");
+  figure.hidden = false;
+  drawMargin(clearMargin, rain);
+}
+
+const progress = document.getElementById("readingProgress");
+function updateProgress() {
+  const root = document.documentElement;
+  const scrollable = root.scrollHeight - root.clientHeight;
+  progress.style.width = scrollable > 0
+    ? `${100 * Math.max(0, Math.min(1, root.scrollTop / scrollable))}%`
+    : "0%";
+}
+
+form.addEventListener("input", updateBudget);
+form.addEventListener("submit", event => event.preventDefault());
+window.addEventListener("scroll", updateProgress, {passive: true});
+window.addEventListener("resize", updateProgress);
+updateBudget();
+updateProgress();
+</script>
+</body>
+</html>
