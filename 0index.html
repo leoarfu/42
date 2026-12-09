@@ -86,14 +86,17 @@ header button:hover { background: #ff004f; color: black; }
 
 .invader {
     position: fixed;
-    top: clamp(4rem, 42vh, 26rem);
+    --flight-right: calc(100vw - 68px);
+    --flight-bottom: calc(100vh - 68px);
+    top: 10px;
     left: 10px;
     width: 48px;
     height: 48px;
     display: grid;
     place-items: center;
     font-size: clamp(26px, 3vw, 40px);
-    animation: orbitDrift 11s ease-in-out infinite;
+    animation: orbitDrift 20s linear infinite;
+    animation-delay: var(--orbit-offset, 0s);
     cursor: pointer;
     touch-action: manipulation;
     z-index: 50;
@@ -103,11 +106,18 @@ header button:hover { background: #ff004f; color: black; }
 .invader-inner { display: block; transform-origin: center; }
 .invader.is-spinning .invader-inner { animation: invaderSpin .35s ease-in both; }
 
+@supports (height: 100dvh) {
+    .invader { --flight-bottom: calc(100dvh - 68px); }
+}
 @keyframes orbitDrift {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(calc(47vw - 26px), -3vh); }
-    50% { transform: translate(calc(100vw - 68px), 2vh); }
-    75% { transform: translate(calc(53vw - 26px), 7vh); }
+    0%, 100% { transform: translate(0, 34vh); }
+    12% { transform: translate(24vw, 3vh); }
+    25% { transform: translate(var(--flight-right), 11vh); }
+    37% { transform: translate(38vw, 37vh); }
+    50% { transform: translate(var(--flight-right), var(--flight-bottom)); }
+    63% { transform: translate(45vw, 65vh); }
+    76% { transform: translate(2vw, var(--flight-bottom)); }
+    89% { transform: translate(30vw, 49vh); }
 }
 @keyframes invaderSpin { to { transform: rotate(540deg) scale(1.4); } }
 
@@ -115,7 +125,7 @@ header button:hover { background: #ff004f; color: black; }
     position: fixed;
     top: 0;
     left: 0;
-    font-size: 18px;
+    font-size: 20px;
     z-index: 60;
     pointer-events: none;
     will-change: transform;
@@ -139,9 +149,8 @@ html.warp-active { overflow: hidden; overscroll-behavior: none; }
     0%   { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
     18%  { transform: translate(-2vmin, 3vmin) rotate(-27deg) scale(.92); opacity: 1; }
     33%  { transform: translate(2vmin, -1vmin) rotate(-220deg) scale(.42); opacity: .84; }
-    50%  { transform: translate(0, 0) rotate(-702deg) scale(.018); opacity: .08; }
-    56%  { transform: translate(0, 0) rotate(-720deg) scale(.012); opacity: 0; }
-    67%  { transform: translate(0, 0) rotate(-720deg) scale(.055); opacity: .45; }
+    50%, 68% { transform: translate(0, 0) rotate(-720deg) scale(0); opacity: 0; visibility: hidden; }
+    69%  { transform: translate(0, 0) rotate(-720deg) scale(.02); opacity: 0; visibility: visible; }
     84%  { transform: translate(0, 0) rotate(-720deg) scale(.76); opacity: .88; }
     95%  { transform: translate(0, 0) rotate(-720deg) scale(1.015); opacity: 1; }
     100% { transform: translate(0, 0) rotate(-720deg) scale(1); opacity: 1; }
@@ -371,7 +380,11 @@ animateStars();
         ["👽", "Alien"],
         ["🛸", "Spaceship"]
     ];
-    const warpDuration = 3600;
+    const warpDuration = 3850;
+    const babySize = 24;
+    const particles = [];
+    let bounceFrame = 0;
+    let previousBounceTime = 0;
     let character = 0;
     let busy = false;
     let warpFrame = 0;
@@ -381,50 +394,57 @@ animateStars();
         const [emoji, name] = characters[character];
         sprite.textContent = emoji;
         invader.setAttribute("aria-label", name);
+        invader.style.setProperty("--orbit-offset", `${character * -4.4}s`);
         invader.removeAttribute("aria-disabled");
         invader.classList.remove("is-spinning", "is-respawning");
         busy = false;
     }
 
+    function moveParticles(now) {
+        const dt = Math.min(.05, (now - previousBounceTime) / 1000);
+        previousBounceTime = now;
+        const right = Math.max(0, innerWidth - babySize);
+        const bottom = Math.max(0, innerHeight - babySize);
+        for (const particle of particles) {
+            particle.x += particle.vx * dt;
+            particle.y += particle.vy * dt;
+            if (particle.x < 0 || particle.x > right) particle.vx *= -1;
+            if (particle.y < 0 || particle.y > bottom) particle.vy *= -1;
+            particle.x = Math.max(0, Math.min(right, particle.x));
+            particle.y = Math.max(0, Math.min(bottom, particle.y));
+            particle.node.style.transform = `translate(${particle.x}px, ${particle.y}px)`;
+        }
+        bounceFrame = requestAnimationFrame(moveParticles);
+    }
+
     function burst(bounds, emoji) {
-        const particles = Array.from({ length: 15 }, (_, index) => {
+        const baseHue = Math.random() * 360;
+        for (let index = 0; index < 15; index++) {
             const node = document.createElement("span");
             node.className = "baby-invader";
             node.setAttribute("aria-hidden", "true");
             node.textContent = emoji;
+            const hue = (baseHue + index * 137.5) % 360;
+            node.style.filter = `hue-rotate(${hue}deg) saturate(3) brightness(1.2)`;
+            const x = bounds.left + (bounds.width - babySize) / 2;
+            const y = bounds.top + (bounds.height - babySize) / 2;
+            node.style.transform = `translate(${x}px, ${y}px)`;
             scene.append(node);
             const angle = (index + Math.random()) * Math.PI * 2 / 15;
-            const speed = 100 + Math.random() * 160;
-            return {
-                node, x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2,
-                vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed
-            };
-        });
-        let last = performance.now();
-        const start = last;
-        function move(now) {
-            const age = now - start;
-            if (age >= 950) {
-                particles.forEach(({ node }) => node.remove());
-                return;
-            }
-            const dt = Math.min(.05, (now - last) / 1000);
-            last = now;
-            const right = Math.max(0, innerWidth - 22);
-            const bottom = Math.max(0, innerHeight - 22);
-            for (const particle of particles) {
-                particle.x += particle.vx * dt;
-                particle.y += particle.vy * dt;
-                if (particle.x < 0 || particle.x > right) particle.vx *= -1;
-                if (particle.y < 0 || particle.y > bottom) particle.vy *= -1;
-                particle.x = Math.max(0, Math.min(right, particle.x));
-                particle.y = Math.max(0, Math.min(bottom, particle.y));
-                particle.node.style.transform = `translate(${particle.x}px, ${particle.y}px)`;
-                particle.node.style.opacity = String(Math.min(1, (950 - age) / 300));
-            }
-            requestAnimationFrame(move);
+            const speed = 220 + Math.random() * 230;
+            particles.push({ node, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
         }
-        requestAnimationFrame(move);
+        if (!bounceFrame) {
+            previousBounceTime = performance.now();
+            bounceFrame = requestAnimationFrame(moveParticles);
+        }
+    }
+
+    function clearParticles() {
+        cancelAnimationFrame(bounceFrame);
+        bounceFrame = 0;
+        particles.forEach(({ node }) => node.remove());
+        particles.length = 0;
     }
 
     function paintTunnel() {
@@ -447,12 +467,20 @@ animateStars();
             const centerX = width / 2;
             const centerY = height / 2;
             const radius = Math.hypot(centerX, centerY);
-            const collapse = p < .55;
-            const intensity = Math.min(1, p / .12, (1 - p) / .23);
-            const sweep = collapse ? p / .55 : (p - .55) / .45;
+            const collapse = p < .50;
+            const blackout = p >= .50 && p < .62;
+            const sweep = collapse ? p / .50 : (p - .62) / .38;
+            const intensity = collapse ? Math.min(1, p / .12) : Math.min(1, sweep / .18, (1 - p) / .16);
+            const darkness = blackout ? 1 : collapse
+                ? Math.min(1, sweep ** 3)
+                : Math.max(0, 1 - sweep * 1.8);
             warpContext.clearRect(0, 0, width, height);
-            warpContext.fillStyle = `rgba(0, 7, 20, ${intensity * .32})`;
+            warpContext.fillStyle = `rgba(0, 0, 0, ${darkness})`;
             warpContext.fillRect(0, 0, width, height);
+            if (blackout) {
+                warpFrame = requestAnimationFrame(draw);
+                return;
+            }
             warpContext.lineCap = "round";
 
             for (const star of streaks) {
@@ -469,7 +497,7 @@ animateStars();
                 warpContext.lineTo(centerX + Math.cos(angle) * r, centerY + Math.sin(angle) * r);
                 warpContext.stroke();
             }
-            const core = radius * (.026 + .17 * Math.exp(-((p - .55) ** 2) / .017));
+            const core = radius * (.026 + .17 * Math.exp(-((p - (collapse ? .48 : .68)) ** 2) / .017));
             const glow = warpContext.createRadialGradient(centerX, centerY, 0, centerX, centerY, core);
             glow.addColorStop(0, `rgba(235, 249, 255, ${intensity * .78})`);
             glow.addColorStop(.2, `rgba(119, 227, 255, ${intensity * .5})`);
@@ -483,6 +511,7 @@ animateStars();
     }
 
     function startWarp() {
+        clearParticles();
         document.documentElement.classList.add("warp-active");
         const bounds = scene.getBoundingClientRect();
         scene.style.setProperty("--warp-x", `${innerWidth / 2 - bounds.left}px`);
@@ -529,7 +558,7 @@ animateStars();
                 }
                 showCharacter();
                 if (restoreFocus) invader.focus({ preventScroll: true });
-            }, 1000);
+            }, character === characters.length - 1 ? 3200 : 1000);
         }, 350);
     });
 })();
