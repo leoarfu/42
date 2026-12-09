@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-18 — Phased Arrays, Beamforming and MIMO · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf18-table { overflow-x:auto; margin:1rem 0; }
+.rf18-table table { width:100%; border-collapse:collapse; }
+.rf18-table td,.rf18-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf18-table th,.rf18-quiz summary { font-family:var(--sans); }
+.rf18-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf18-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf18-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf18-form input,.rf18-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf18-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf18-plot { margin:1rem 0; }
+.rf18-plot svg { width:100%; height:auto; display:block; }
+.rf18-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf18-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf18-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 18 OF 24</span>
+  <span>PART 05 — ANTENNAS, PROPAGATION AND RF HARDWARE</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-18 · Spatial signal processing</div>
+  <h1>Phased Arrays, Beamforming and MIMO</h1>
+  <p class="lesson-intro">Start with two antennas carrying copies of the same signal. At one angle their waves add. At another they can cancel. Control the phase at each element and you can steer that pattern. Feed independent data streams and a different question arises: can the receiver separate them?</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#two">01 — What two elements do in space</a>
+  <a href="#steer">02 — Phase progression and beam steering</a>
+  <a href="#pattern">03 — Array factor, sidelobes and grating lobes</a>
+  <a href="#wideband">04 — Beam squint and true time delay</a>
+  <a href="#architecture">05 — Analog, digital and hybrid beamforming</a>
+  <a href="#spots">06 — Satellite spot beams and aircraft tracking</a>
+  <a href="#mimo">07 — MIMO, rank and spatial streams</a>
+  <a href="#case">08 — Worked Ku-band array example</a>
+  <a href="#lab">09 — Interactive array-factor lab</a>
+  <a href="#check">10 — Knowledge check</a>
+  <a href="#sources">11 — Reference documents</a>
+</nav>
+
+<section id="two" class="section">
+  <h2>01 · What two elements do in space</h2>
+  <p>Place two antenna elements side by side and drive each with the same sinusoid at the same instant. An observer far away in the direction perpendicular to the row sees equal path lengths. The peaks arrive together, so the two electric fields add. This direction is <strong>broadside</strong>. In this lesson, broadside is 0° and angles toward the row’s positive axis are positive.</p>
+  <p>An observer off to one side sees one element slightly closer than the other. The difference in distance is approximately <em>d</em> sin θ, where <em>d</em> is the element spacing and θ is the observation angle. Moving a fraction of a wavelength changes the relative phase. If the two fields arrive half a cycle apart with equal strength and matching polarization, they cancel at that observation point. Energy is distributed across other directions. The transmitter does not lose all its radiated energy when one direction has a null.</p>
+  <p>For two identical ideal elements with in-phase feeds and half-wavelength spacing, a direction at 30° sees a quarter-wavelength path difference, or 90° phase difference. The combined power there is half the broadside combined power. At 90° the difference is half a wavelength and the two ideal contributions cancel. This is a relative pattern calculation, separate from the absolute gain and feed losses introduced in RF-17.</p>
+</section>
+
+<section id="steer" class="section">
+  <h2>02 · Phase progression and beam steering</h2>
+  <p>To make the peaks line up at a chosen off-axis direction, adjust the feed phase. With the convention used here, the path contribution from each step along the array adds phase +2π(d/λ) sin θ. Apply the opposite progression at the feeds. The nearest element along that direction has less propagation delay, so an appropriate feed delay compensates for that path advantage.</p>
+  <p class="rf18-formula">Adjacent feed phase at the design frequency: Δφ = −2π(d/λ) sin θ₀<br>Equivalent adjacent time delay for this convention: Δτ = (d/c) sin θ₀</p>
+  <p>At half-wavelength spacing and a target of +30°, sin θ₀ = 0.5. The adjacent feed phase is −90°. With four elements, the phases can be 0°, −90°, −180° and −270°. Far away at +30°, propagation contributes the opposite progression. The signals combine with the same phase there.</p>
+  <p>On receive, the incoming plane wave reaches each element with a related phase progression. Conjugate weights for the expected direction can align those contributions before summing. The chain needs a common phase reference or calibration. Random phase drift between channels can distort the beam even when all individual RF chains still have signal.</p>
+</section>
+
+<section id="pattern" class="section">
+  <h2>03 · Array factor, sidelobes and grating lobes</h2>
+  <p>An <strong>array factor</strong> is the combined pattern you get from element locations and complex weights. In a simple identical-element model, the far-field pattern is the element pattern multiplied by the array factor. The lab isolates a one-dimensional array factor. In an installed terminal, the individual element response, mutual coupling, scan angle, polarization and the radome can all matter.</p>
+  <p class="rf18-formula">AF(θ) = Σ aₙ e^[j nψ(θ)]<br>ψ(θ) = 2π(d/λ) sin θ + Δφ</p>
+  <p>In this formula, <em>aₙ</em> is an amplitude weight and Δφ is the phase increment per element. A larger effective aperture generally narrows the main beam. Abruptly cutting off a uniformly weighted row produces sidelobes. <strong>Amplitude taper</strong> weights the center more strongly than the edges, trading a wider main beam and some coherent gain for lower sidelobes. The peak power ratios in a normalized plot are relative to that plotted beam’s own coherent maximum.</p>
+  <p><strong>Grating lobes</strong> are repeated array maxima created by spatial sampling. If the phase between adjacent contributions is a nonzero integer multiple of 360°, the array still adds coherently. For an ideal uniform row at the design frequency, other visible maxima can satisfy sin θ = sin θ₀ + mλ/d for nonzero integer <em>m</em>. The angle must have a sine between −1 and +1. Spacing near half a wavelength is a common choice for avoiding visible grating lobes over many scan directions. Exact limits depend on maximum scan and the highest operating frequency. At the half-wavelength limit, steering exactly to endfire can make another maximum coincide with the opposite endfire boundary. <a href="#sources">Array patterns and spatial aliasing</a>.</p>
+  <p>Ordinary sidelobes sit below the main maximum. A grating lobe can reach the same array-factor peak even if the actual element pattern attenuates it. Tapering changes sidelobes but cannot remove an exact phase replica of a uniformly spaced ideal row.</p>
+</section>
+
+<section id="wideband" class="section">
+  <h2>04 · Beam squint and true time delay</h2>
+  <p>A fixed phase shift of −90° corresponds to different time offsets at different frequencies. If the beam was calibrated at frequency f₀ and the electronics holds the phase ramp fixed, a simple row has its principal maximum at sin θ = (f₀/f) sin θ₀ when that direction is physically visible. The beam moves with frequency. This is called <strong>beam squint</strong>.</p>
+  <p>At a 12 GHz design frequency with a +30° target, using the same fixed phase across a wider set of frequencies moves the ideal beam to about +27.0° at 13.2 GHz. The true time delay that aligns the path lengths gives a phase shift proportional to frequency, so the intended beam stays at +30° in the ideal model. A fixed phase at broadside is zero, so this simple squint effect disappears there. <a href="#sources">Phase shifting and true time delay</a>.</p>
+  <p>For a wideband OFDM signal, each subcarrier has a slightly different frequency. A well-designed receiver can use frequency-dependent weights in digital processing where the architecture allows it. Delay lines, subarrays and hybrid architectures offer other trade-offs. True delay corrects the frequency dependence of the steering law. It does not remove a grating lobe created by element spacing at a shorter wavelength.</p>
+</section>
+
+<section id="architecture" class="section">
+  <h2>05 · Analog, digital and hybrid beamforming</h2>
+  <div class="rf18-table"><table>
+    <thead><tr><th scope="col">Architecture</th><th scope="col">Where weights are applied</th><th scope="col">Practical implication</th></tr></thead>
+    <tbody>
+      <tr><td>Analog</td><td>RF or intermediate-frequency phase and amplitude devices combine or split element paths.</td><td>One common RF chain can feed many elements for one beam. Additional networks or chains are needed for more independently controlled signals.</td></tr>
+      <tr><td>Digital</td><td>Digitized signals are multiplied by complex weights before transmit or after receive.</td><td>Can form separate beams or spatial streams from the available RF chains. Processing, conversion, calibration and power consumption grow with scale.</td></tr>
+      <tr><td>Hybrid</td><td>Both analog array weighting and digital weighting.</td><td>Can use fewer RF chains than element ports. The analog network constrains what the digital stage can independently control.</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Coherent array gain</strong> depends on the reference. If N ideal elements all hold the same individual power and add coherently, broadside field amplitude can grow by N and peak power density by N² relative to one such element. Total transmit power also grew by N. If the comparison holds total transmit power fixed and divides it equally among the N elements, the ideal peak advantage relative to one element at that total power is N for this simple model. Real gain depends on coupling, taper, scan, and hardware losses. State the power assumption whenever you quote array gain.</p>
+  <p>Amplitude and phase errors produce an imperfect version of the intended pattern. Calibration measures those errors and lets the system compensate over frequency, temperature and scan states. Element patterns can also fall off away from broadside. That <strong>scan loss</strong> is distinct from a pointing error between the actual peak and the target direction.</p>
+</section>
+
+<section id="spots" class="section">
+  <h2>06 · Satellite spot beams and aircraft tracking</h2>
+  <p>A <strong>spot beam</strong> concentrates service on part of the Earth. Reflectors and feed networks can produce multiple spot beams, and active phased arrays are another way to generate or steer them. If two beams have adequate isolation, a network can reuse the same frequencies while serving two regions. Beam footprints, sidelobes, polarization and coordination determine how much interference reaches each terminal.</p>
+  <p>An aircraft terminal must know where to point in its own antenna coordinates. The satellite’s direction in Earth coordinates changes with the orbit and the aircraft position. Aircraft attitude changes the transformation into the antenna frame. A steering controller can use predicted geometry and tracking feedback to keep the beam on target. As a LEO pass progresses, different scan angles and the handover to another satellite or beam can change performance.</p>
+  <p>Beam steering answers “which direction?” Scheduling answers “which time and frequency resources?” Polarization answers “which electric-field orientation?” These are different control dimensions. A network can steer a beam while leaving a user’s carrier unchanged, or move the user to new resources without changing the physical pointing direction.</p>
+</section>
+
+<section id="mimo" class="section">
+  <h2>07 · MIMO, rank and spatial streams</h2>
+  <p><strong>Multiple-input multiple-output</strong> (MIMO) means the link uses multiple transmit and receive signal dimensions. Beamforming can use many antennas to strengthen one stream. <strong>Spatial multiplexing</strong> sends independent streams over the same time and frequency resources when the receiver has sufficiently distinct observations to separate them.</p>
+  <p>Write the link as <em>y = Hx + n</em>. Here <em>x</em> is a vector of transmitted signals, <em>y</em> contains the receive observations, and each entry of <em>H</em> is the complex gain from one transmit input to one receive output. If two transmitted streams create distinguishable patterns across the receivers, the columns of H can be separated. If the columns are the same or proportional, the receiver observes only one independent mixture. The matrix <strong>rank</strong> counts the number of independent dimensions, while the strength of the weaker dimensions and noise determine how useful they are in practice.</p>
+  <div class="rf18-table"><table>
+    <thead><tr><th scope="col">Example 2×2 channel</th><th scope="col">What the receiver sees</th><th scope="col">Implication</th></tr></thead>
+    <tbody>
+      <tr><td>H = [[1, 0], [0, 1]]</td><td>Each output sees a different input cleanly.</td><td>Rank two in this ideal example. Two streams can be separated.</td></tr>
+      <tr><td>H = [[1, 1], [1, 1]]</td><td>Both outputs see the same sum.</td><td>Rank one. Two receive ports still give only one independent mixture.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Rich multipath, polarization, suitable line-of-sight geometry, or angularly separated users can provide distinct channel dimensions. A single far-field line-of-sight path between compact single-polarization arrays often behaves approximately as one spatial mode. That does not rule out engineered line-of-sight MIMO. <strong>Massive MIMO</strong> uses many array elements to provide spatial control or simultaneously serve users when their channels can be separated. Its stream count is constrained by channel conditions, resources, and hardware, not just the number of elements. <a href="#sources">MIMO channel rank and line-of-sight examples</a>.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>08 · Worked Ku-band array example</h2>
+  <p>Set a 12 GHz design frequency. Wavelength is about 25 mm and half-wavelength element spacing is about 12.5 mm. To point at +30°, each adjacent feed needs the −90° phase increment derived above. In true-time-delay terms, d sin 30° divided by c is about 20.83 ps per element step.</p>
+  <p>Now change spacing to 0.8 wavelengths and steer to +40° at the design frequency. The nonzero replica with m = −1 satisfies sin θ = sin 40° − 1/0.8 ≈ −0.607. That gives another ideal maximum near −37.4°. On a real terminal, its strength also depends on the actual element pattern and installed response. A spectrum instrument observing the wanted carrier cannot determine pointing or off-axis radiation without a spatial measurement.</p>
+  <p>For a terminal bench test, measure direction and frequency together. Compare several cuts at the center and band edges, while recording scan command and actual gain. Separate pointing error, beam squint and scan loss. They can all reduce link margin, but each implies a different engineering fix.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>09 · Interactive array-factor lab</h2>
+  <p>Use a one-dimensional row of ideal identical isotropic elements along a line. The plot is normalized to the coherent peak for the selected amplitude weights. The design frequency stays at 12 GHz. The spacing input is in design-frequency wavelengths, so its physical distance stays fixed as you change the test frequency.</p>
+  <form id="rf18-form" class="rf18-form">
+    <label>Elements<input name="count" type="number" min="2" max="64" step="1" value="8" required></label>
+    <label>Spacing at 12 GHz (wavelengths)<input name="spacing" type="number" min="0.1" max="2" step="any" value="0.5" required></label>
+    <label>Steer angle from broadside (°)<input name="angle" type="number" min="-80" max="80" step="any" value="30" required></label>
+    <label>Test frequency (GHz)<input name="freq" type="number" min="8" max="18" step="any" value="12" required></label>
+    <label>Steering method<select name="method"><option value="phase">Fixed phase at 12 GHz</option><option value="delay">Ideal true time delay</option></select></label>
+    <label>Amplitude weights<select name="taper"><option value="uniform">Uniform</option><option value="cosine">Hamming taper</option></select></label>
+  </form>
+  <output id="rf18-output" class="rf18-result" aria-live="polite"></output>
+  <figure id="rf18-visuals" class="rf18-plot">
+    <svg viewBox="0 0 360 160" role="img" aria-labelledby="rf18-plot-title">
+      <title id="rf18-plot-title">Array factor versus angle from broadside</title>
+      <path d="M37 24V119H346 M37 55.67H346 M37 87.33H346" fill="none" stroke="var(--line)"/>
+      <path id="rf18-reference" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <path id="rf18-pattern" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <g id="rf18-markers"></g>
+      <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+        <text x="37" y="13">Relative power (dB)</text>
+        <text x="31" y="28" text-anchor="end">0</text><text x="31" y="60" text-anchor="end">−20</text>
+        <text x="31" y="92" text-anchor="end">−40</text><text x="31" y="123" text-anchor="end">−60</text>
+        <text x="37" y="137">−90°</text><text x="191" y="137" text-anchor="middle">0°</text><text x="346" y="137" text-anchor="end">+90°</text>
+        <text x="191" y="155" text-anchor="middle">Angle from broadside</text>
+      </g>
+    </svg>
+    <figcaption>Blue is the test-frequency pattern. Dashed gray is the 12 GHz design pattern. Circles show coherent maxima. The dotted vertical guide marks the commanded angle. The display clips below −60 dB.</figcaption>
+  </figure>
+  <ol>
+    <li>Start with eight elements at half-wavelength spacing and +30°. Inspect the −90° adjacent phase increment and visible main beam.</li>
+    <li>Set spacing to 0.8 and angle to +40° at 12 GHz. Look for another coherent maximum near −37.4°.</li>
+    <li>Return to half spacing and +30°. Raise the test frequency to 13.2 GHz. Compare fixed phase with true delay and watch the beam return to the command.</li>
+    <li>Switch between uniform and Hamming weights. Compare main-beam width and sidelobes. The output shows the ideal coherent peak penalty from taper at equal total element drive power, separate from the normalized curves.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf18-quiz">
+  <h2>10 · Knowledge check</h2>
+  <details><summary>Why can two identical elements cancel in one direction?</summary><p>The fields can arrive with equal amplitudes and opposite phase there.</p></details>
+  <details><summary>Where is broadside for a straight antenna row?</summary><p>Perpendicular to the row. This lesson uses 0° for that direction.</p></details>
+  <details><summary>What adjacent phase increment steers a half-wavelength row to +30° in this convention?</summary><p>−90°.</p></details>
+  <details><summary>How is the array factor related to the actual antenna pattern?</summary><p>In the simple identical-element model the element pattern multiplies the array factor. Installation and coupling can alter that relationship.</p></details>
+  <details><summary>What creates a grating lobe?</summary><p>The element spacing permits another visible direction whose contributions also align modulo a full cycle.</p></details>
+  <details><summary>What trade-off does amplitude taper make?</summary><p>It can lower ordinary sidelobes while broadening the main lobe and reducing coherent gain at equal drive power.</p></details>
+  <details><summary>Why does fixed-phase steering squint off broadside?</summary><p>A fixed phase corresponds to a different time delay as frequency changes, so it compensates a different geometric direction.</p></details>
+  <details><summary>What happens to ideal grating lobes when you use true time delay?</summary><p>True delay stabilizes the commanded beam with frequency. It does not guarantee removal of spatial replicas when spacing is too large.</p></details>
+  <details><summary>Does one beam require one independent data stream per element?</summary><p>No. Many elements can transmit weighted copies of a single stream to form one beam.</p></details>
+  <details><summary>Why can a 2×2 channel support only one usable stream?</summary><p>If its two transmit inputs produce proportional receiver observations, the channel has rank one. A weak second dimension can also be unusable in noise.</p></details>
+  <details><summary>What distinguishes scan loss from pointing error?</summary><p>Scan loss can occur at the correct beam angle because the installed response degrades when steered. Pointing error means the beam and target directions differ.</p></details>
+  <details><summary>Why can a satellite reuse one carrier in different spot beams?</summary><p>Spatial isolation can keep interference between regions acceptably low, subject to beam patterns, polarization and the link budget.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>11 · Reference documents</h2>
+  <ul>
+    <li>Array factor, beam steering and phase progression. <a href="https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html">Analog Devices, Phased Array Antenna Patterns, Part 1</a>.</li>
+    <li>Spatial aliasing and beam squint. <a href="https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part2.html">Analog Devices, Part 2</a>.</li>
+    <li>Sidelobes and amplitude taper. <a href="https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part3.html">Analog Devices, Part 3</a>.</li>
+    <li>MIMO spatial multiplexing and channel models. <a href="https://web.stanford.edu/~dntse/Chapters_PDF/Fundamentals_Wireless_Communication_chapter7.pdf">Tse and Viswanath, Fundamentals of Wireless Communication, Chapter 7</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-19, <em>Propagation and Link Budgets</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-17.html"><span class="dir">← PREVIOUS</span><span class="ttl">Antennas and Polarization</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-18 · Phased Arrays, Beamforming and MIMO</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf18-form');
+  const output = id('rf18-output');
+  const namespace = 'http://www.w3.org/2000/svg';
+  const design = 12;
+  const rad = Math.PI/180;
+  const tau = 2*Math.PI;
+  const x = degrees => 37 + 309*(degrees+90)/180;
+  const y = db => 24 - 95*db/60;
+
+  function model({count,spacing,angle,freq,method,taper}){
+    const ratio=freq/design;
+    const testSpacing=spacing*ratio;
+    const phaseAtDesign=-tau*spacing*Math.sin(angle*rad);
+    const phase=method==='delay'?phaseAtDesign*ratio:phaseAtDesign;
+    const weights=Array.from({length:count},(_,n)=>taper==='uniform'?1:0.54-0.46*Math.cos(tau*n/(count-1)));
+    const weightSum=weights.reduce((sum,w)=>sum+w,0);
+    const squaredSum=weights.reduce((sum,w)=>sum+w*w,0);
+    const taperPenalty=Math.max(0,-10*Math.log10(weightSum**2/(count*squaredSum)));
+    function response(degrees){
+      const step=tau*testSpacing*Math.sin(degrees*rad)+phase;
+      let i=0,q=0;
+      weights.forEach((weight,n)=>{
+        i+=weight*Math.cos(n*step);
+        q+=weight*Math.sin(n*step);
+      });
+      return 20*Math.log10(Math.max(0.001,Math.hypot(i,q)/weightSum));
+    }
+    const zeroOrder=-phase/tau;
+    const peaks=[];
+    const first=Math.ceil(-testSpacing-zeroOrder-1e-10);
+    const last=Math.floor(testSpacing-zeroOrder+1e-10);
+    for(let order=first;order<=last;order++){
+      const sine = (zeroOrder + order)/testSpacing;
+      peaks.push({order,angle:Math.asin(Math.max(-1,Math.min(1,sine)))/rad});
+    }
+    return {phaseAtDesign,phase,taperPenalty,response,peaks};
+  }
+
+  function svgMark(tag,attributes){
+    const mark=document.createElementNS(namespace,tag);
+    for(const [name,value] of Object.entries(attributes)) mark.setAttribute(name,value);
+    return mark;
+  }
+
+  function curve(response){
+    return Array.from({length:1441},(_,n)=>{
+      const angle=-90+n/8;
+      return (n?'L':'M')+x(angle).toFixed(2)+' '+y(response(angle)).toFixed(2);
+    }).join('');
+  }
+
+  function update(){
+    const visuals=id('rf18-visuals');
+    visuals.hidden=!form.matches(':valid');
+    if(visuals.hidden){
+      output.textContent='Enter values within the allowed ranges.';
+      return;
+    }
+    const field = name=>form.elements.namedItem(name);
+    const values=Object.fromEntries(['count','spacing','angle','freq'].map(name=>[name,field(name).valueAsNumber]));
+    values.method=field('method').value;
+    values.taper=field('taper').value;
+    const result=model(values);
+    const reference=model({...values,freq:design});
+    const p0=result.peaks.find(peak=>peak.order===0);
+    const grating=result.peaks.filter(peak=>peak.order!==0);
+    const physicalSpacing=values.spacing*299792458/(design*1e9);
+    const delayPs=1e12*physicalSpacing*Math.sin(values.angle*rad)/299792458;
+    const f=(value,digits=2)=>(Math.abs(value)<0.5*10**(-digits)?0:value).toFixed(digits);
+    id('rf18-reference').setAttribute('d',curve(reference.response));
+    id('rf18-pattern').setAttribute('d',curve(result.response));
+    const guide=x(values.angle);
+    const marks=[svgMark('path',{d:'M'+guide+' 24V119',stroke:'var(--orange)','stroke-dasharray':'2 4'})];
+    for(const peak of result.peaks){
+      marks.push(svgMark('circle',{cx:x(peak.angle),cy:y(0),r:3.8,fill:peak.order===0?'var(--blue)':'var(--orange)',stroke:'var(--ink)','stroke-width':0.8}));
+    }
+    id('rf18-markers').replaceChildren(...marks);
+    output.textContent=[
+      'Physical element spacing '+f(physicalSpacing*1000)+' mm',
+      'Adjacent phase '+f(result.phaseAtDesign/rad)+'° at 12 GHz · '+f(result.phase/rad)+'° at test frequency',
+      'Equivalent steering delay step at design '+f(delayPs)+' ps',
+      'Zero-order beam '+(p0?f(p0.angle)+'° · Squint '+f(p0.angle-values.angle)+'°':'outside the visible angular range'),
+      'Visible grating lobes: '+(grating.length?grating.map(peak=>f(peak.angle)+'°').join(', '):'none in this model'),
+      'Taper peak penalty at equal total drive power '+f(result.taperPenalty)+' dB'
+    ].join('\n');
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event=>event.preventDefault());
+  update();
+
+  const progress=id('readingProgress');
+  function updateProgress(){
+    const range=document.documentElement.scrollHeight-window.innerHeight;
+    const fraction=range>0?Math.min(1,Math.max(0,window.scrollY/range)):0;
+    progress.style.width=100*fraction+'%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
