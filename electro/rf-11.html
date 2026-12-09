@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-11 — I/Q and QAM · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf11-table { overflow-x:auto; margin:1rem 0; }
+.rf11-table table { width:100%; border-collapse:collapse; }
+.rf11-table td,.rf11-table th { padding:.55rem .65rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+.rf11-table th,.rf11-quiz summary { font-family:var(--sans); }
+.rf11-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf11-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf11-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf11-form input,.rf11-form select { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf11-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf11-plots { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.rf11-plots figure { margin:0; text-align:center; }
+.rf11-plots svg { width:100%; height:auto; max-width:310px; display:block; margin-inline:auto; }
+.rf11-plots figcaption { font-family:var(--sans); }
+.rf11-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf11-quiz summary { cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 11 OF 24</span>
+  <span>PART 03 — HOW ELECTROMAGNETIC WAVES CARRY INFORMATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-11 · Digital modulation</div>
+  <h1>I/Q and QAM</h1>
+  <p class="lesson-intro">A modem reports a constellation point at (−1, +1). What does that mean for the radio wave? Build the point from two oscillations, compare square QAM with APSK rings, and follow the receiver as it estimates and corrects a rotated constellation.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#iq">01 — What I and Q measure</a>
+  <a href="#complex">02 — Complex numbers and rotation</a>
+  <a href="#qam">03 — Square QAM and bit labels</a>
+  <a href="#apsk">04 — APSK and satellite amplifiers</a>
+  <a href="#distance">05 — Decisions, noise and EVM</a>
+  <a href="#recovery">06 — Carrier recovery</a>
+  <a href="#case">07 — Worked Ku-band troubleshooting</a>
+  <a href="#lab">08 — Interactive constellation lab</a>
+  <a href="#check">09 — Knowledge check</a>
+  <a href="#sources">10 — Reference documents</a>
+</nav>
+
+<section id="iq" class="section">
+  <h2>01 · What I and Q measure</h2>
+  <p>Imagine two reference waves at the same frequency. At time zero, the cosine is at a peak and the negative sine is crossing zero downward. Their phases differ by 90°, so they are in <strong>quadrature</strong>. The modem weights the cosine by a number <strong>I</strong> (in-phase) and the negative sine by a number <strong>Q</strong> (quadrature). Its RF output is their sum, one real waveform. The sign of the sine here is a convention used throughout this lesson.</p>
+  <p class="rf11-formula">x(t) = I cos(2πf꜀t) − Q sin(2πf꜀t)</p>
+  <p>Try I = 1, Q = 0. You get a cosine. Try I = 0, Q = 1. You get a cosine shifted forward by 90°. Try I = −1, Q = +1. The combined wave has amplitude √2 and phase 135°. These are three choices for the same carrier frequency. In a real modem the I and Q weights vary between symbol decisions as shaped pulses overlap.</p>
+  <p>The receiver reverses this construction. It multiplies the incoming waveform by its local cosine and negative sine references, then filters out the high-frequency products. Ideally, multiplying by twice the cosine and low-pass filtering returns I. Doing the same with twice the negative sine returns Q. Each matched product has an average proportional to its own weight. The cross terms average away or are removed by filtering. A timing and carrier reference error changes the estimates. <a href="#sources">Baseband and passband reference</a>.</p>
+  <div class="callout"><p>On a constellation plot, left and right mean negative and positive I. Down and up mean negative and positive Q. These axes describe signal weights. They do not describe the direction of the antenna, beam, or polarization.</p></div>
+</section>
+
+<section id="complex" class="section">
+  <h2>02 · Complex numbers and rotation</h2>
+  <p>Write the two weights together as <strong>s = I + jQ</strong>, where <em>j² = −1</em>. The real coordinate is I and the imaginary coordinate is Q. “Imaginary” is the mathematical name for that axis. Both weights can be real voltages or numbers in a modem. The distance from the origin is amplitude, and the angle from the positive I axis is phase.</p>
+  <p class="rf11-formula">Amplitude = √(I² + Q²)<br>Phase = atan2(Q, I)</p>
+  <p>Use <em>atan2</em> so the signs of both coordinates identify the correct quadrant. Multiplying by <em>j</em> rotates a point by +90°: <em>j(I + jQ) = −Q + jI</em>. For example, (−1, +1) becomes (−1, −1). Its amplitude stays √2 and its phase moves from 135° to 225°.</p>
+  <p>A channel that applies one gain and phase to all symbols can be represented by a complex multiplier. With <em>h = g e<sup>jθ</sup></em>, the factor <em>g</em> changes the radius and <em>θ</em> changes the angle. Add noise <em>n</em> and a simple receiver model is <em>r = hs + n</em>. Channels with echoes or frequency-dependent distortion need richer models, such as a filter whose effects span several symbol periods.</p>
+</section>
+
+<section id="qam" class="section">
+  <h2>03 · Square QAM and bit labels</h2>
+  <p><strong>Quadrature amplitude modulation</strong> (QAM) encodes data in the two quadrature weights. Square 16-QAM uses four allowed values on each axis, commonly represented before normalization as −3, −1, +1 and +3. Four I values and four Q values give 16 possible pairs. Each mapped symbol can encode four coded bits. A different pair generally changes the RF amplitude, phase, or both.</p>
+  <div class="rf11-table"><table>
+    <thead><tr><th scope="col">Mode</th><th scope="col">Ideal points</th><th scope="col">Coded bits/symbol</th><th scope="col">Geometry</th></tr></thead>
+    <tbody>
+      <tr><td>QPSK</td><td>4</td><td>2</td><td>Four angles at one radius</td></tr>
+      <tr><td>16-QAM</td><td>16</td><td>4</td><td>4 × 4 square grid</td></tr>
+      <tr><td>64-QAM</td><td>64</td><td>6</td><td>8 × 8 square grid</td></tr>
+      <tr><td>16APSK</td><td>16</td><td>4</td><td>Two rings in the DVB-S2 example</td></tr>
+      <tr><td>32APSK</td><td>32</td><td>5</td><td>Three rings in the DVB-S2 example</td></tr>
+    </tbody>
+  </table></div>
+  <p>For a teaching 16-QAM mapping, assign the axis labels <code>00, 01, 11, 10</code> to the levels <code>−3, −1, +1, +3</code> in that order. Treat the first two bits as the I label and the last two as the Q label. Then <code>0110</code> maps to (−1, +3). This <strong>Gray mapping</strong> makes adjacent points along an axis differ by one bit. A different standard can use different labels, ordering and rotation.</p>
+  <p>To compare constellations at equal average symbol energy, scale all their coordinates. For the unscaled 16-QAM levels above, the mean square per axis is (9 + 1 + 1 + 9) ÷ 4 = 5, assuming equally likely points. For both axes together it is 10. Divide the coordinates by √10 to give mean symbol energy of one. After scaling, (−1, +3) becomes about (−0.316, +0.949). Its own radius is one. Other points on the same grid have different radii.</p>
+</section>
+
+<section id="apsk" class="section">
+  <h2>04 · APSK and satellite amplifiers</h2>
+  <p><strong>Amplitude and phase-shift keying</strong> (APSK) arranges the choices on rings. A point’s ring sets its radius, while its angular position sets its phase. DVB-S2’s 16APSK example uses four inner and 12 outer points. Its 32APSK uses four, 12 and 16 points across three rings. The ring ratios and bit mapping are prescribed by the waveform specification. The lab uses illustrative ratios and does not implement the standard’s bit mapping. <a href="#sources">DVB-S2 constellation reference</a>.</p>
+  <p>Satellite power amplifiers become nonlinear near saturation. <strong>AM/AM distortion</strong> changes how input amplitude maps to output amplitude. <strong>AM/PM distortion</strong> adds an amplitude-dependent phase shift. Outer points can compress inward or rotate differently from inner points. The shaped waveform between decisions also matters because its peaks can exceed the nominal symbol amplitudes.</p>
+  <p>Ring geometries give designers another way to choose the distribution of radii and angles for a satellite channel. The actual choice weighs required signal quality, amplifier characteristics, predistortion and available power. <strong>Back-off</strong> means operating below a specified amplifier reference level to leave headroom for peaks. Reducing distortion this way can reduce average transmitted power. A designer trades both effects in the link budget.</p>
+</section>
+
+<section id="distance" class="section">
+  <h2>05 · Decisions, noise and EVM</h2>
+  <p>At a corrected symbol instant, the receiver observes a noisy point. In the equal-energy-noise model used here, with equally likely transmitted symbols and circular Gaussian noise, the closest ideal point is the most likely transmitted symbol. The receiver can calculate distance squared as <em>(I − Iₖ)² + (Q − Qₖ)²</em> for each candidate. A <strong>decision boundary</strong> lies where two choices are equally close.</p>
+  <p>Keeping average symbol energy fixed while packing more points into a constellation usually reduces separation. For normalized square 16-QAM, neighboring points are 2/√10 apart, about 0.632. For normalized square 64-QAM with levels ±1, ±3, ±5 and ±7, they are 2/√42 apart, about 0.309. A higher-order mode can carry more bits per symbol but generally needs cleaner observations at a comparable error target. The actual operating threshold also depends on the code and receiver.</p>
+  <p><strong>Error vector magnitude</strong> (EVM) measures the RMS difference between measured and reference symbols, normalized to the RMS reference amplitude. Here the reference is the known transmitted symbol in the simulation. A lab instrument may estimate timing, gain or phase before computing EVM, so comparisons need the same measurement procedure.</p>
+  <p class="rf11-formula">RMS EVM (%) = 100 × √[ Σ |rₖ − sₖ|² / Σ |sₖ|² ]</p>
+  <p>High EVM can indicate noise, frequency or phase error, amplifier distortion, or another impairment. The shape of the cloud helps diagnose the cause. <strong>Symbol error rate</strong> counts incorrect choices and <strong>bit error rate</strong> counts incorrect bits. They differ because a wrong symbol can change one or several bits. A real forward-error-correction decoder often uses soft bit likelihoods instead of only the closest symbol.</p>
+</section>
+
+<section id="recovery" class="section">
+  <h2>06 · Carrier recovery</h2>
+  <p>A fixed carrier phase error rotates every point by the same angle. A residual carrier frequency error adds a phase ramp. If the receiver reference differs from the incoming signal by Δf hertz, the phase drift is 360° × Δf each second, or 360° × Δf / Rₛ per symbol at symbol rate Rₛ. Over a long enough record, a rotating constellation can look like arcs or rings even when it began as a square grid.</p>
+  <ol>
+    <li><strong>Acquire.</strong> Search for the channel and a recognizable signal or preamble. Estimate a coarse frequency offset and symbol timing.</li>
+    <li><strong>Estimate phase and residual frequency.</strong> Compare known pilots with their expected points. For one known pilot, the phase of received point times conjugate of expected point estimates the rotation. Track how phase changes between pilots to estimate a slope. A coarse estimate helps avoid selecting the wrong phase wrap.</li>
+    <li><strong>Correct and track.</strong> Rotate the samples in the opposite direction. A tracking loop or repeated pilot estimates follow the remaining drift. Some receivers additionally use past decisions to refine the phase estimate when those decisions are reliable.</li>
+  </ol>
+  <p>QPSK has a 90° geometric symmetry. A blind estimator can align the four dots yet be off by a quarter turn, giving the wrong bit labels. A known preamble or other protocol mechanism resolves that ambiguity. On a moving satellite link, Doppler prediction or precompensation can reduce the frequency error entering acquisition. Carrier recovery estimates what remains.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>07 · Worked Ku-band troubleshooting</h2>
+  <p>At a 12 GHz receive center, a one-way radial speed of 6 km/s gives about 240 kHz of Doppler in magnitude. Suppose a corrected link still has 2 kHz of residual frequency offset and uses a 10 MBd single carrier. The phase step is 360 × 2,000 ÷ 10,000,000 = 0.072° per symbol. Over 1,000 symbol intervals the error accumulates to 72°. A small per-symbol drift can matter across a longer burst.</p>
+  <div class="rf11-table"><table>
+    <thead><tr><th scope="col">What you observe</th><th scope="col">First thing to check</th></tr></thead>
+    <tbody>
+      <tr><td>Clean clusters at an unexpected angle</td><td>Phase reference, pilot orientation and mapping.</td></tr>
+      <tr><td>Points that rotate across a burst</td><td>Residual carrier frequency error or changing phase.</td></tr>
+      <tr><td>Outer points compressed while inner points look normal</td><td>Amplifier back-off, clipping and gain calibration.</td></tr>
+      <tr><td>Clusters spread broadly without an obvious pattern</td><td>Noise and interference. Compare EVM and signal-quality measurements at a consistent reference plane.</td></tr>
+      <tr><td>A once-square grid becomes skewed or stretched</td><td>I/Q gain and quadrature imbalance, as well as receiver equalization.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Use the time order of samples to distinguish rotation from random spread. Compare plots before and after the same gain, timing and phase corrections. A constellation snapshot can suggest a mechanism. Controlled changes in input level or receiver correction help identify it.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>08 · Interactive constellation lab</h2>
+  <p>Every mode has unit mean reference energy. The same deterministic random sequence makes comparisons repeatable. Change the noise level, fixed phase offset, or phase drift. The left plot shows incoming symbol estimates. The right plot applies either no correction, fixed-phase correction, or ideal fixed-phase and drift correction. Ideal correction uses the known settings to isolate the effect of recovery. It does not simulate a tracking loop.</p>
+  <form id="rf11-form" class="rf11-form">
+    <label>Constellation<select name="mode"><option value="qpsk">QPSK</option><option value="qam16" selected>16-QAM</option><option value="qam64">64-QAM</option><option value="apsk16">16APSK</option><option value="apsk32">32APSK</option></select></label>
+    <label>Noise Eₛ/N₀ (dB)<input name="snr" type="number" min="0" max="60" step="any" value="22" required></label>
+    <label>Fixed phase offset (°)<input name="phase" type="number" min="-180" max="180" step="any" value="25" required></label>
+    <label>Drift (° per symbol)<input name="drift" type="number" min="-5" max="5" step="any" value="0.15" required></label>
+    <label>Receiver correction<select name="recovery"><option value="off">Off</option><option value="phase">Fixed phase only</option><option value="full" selected>Fixed phase and drift</option></select></label>
+  </form>
+  <output id="rf11-output" class="rf11-result" aria-live="polite"></output>
+  <div class="rf11-plots" id="rf11-plots">
+    <figure>
+      <svg viewBox="0 0 280 280" role="img" aria-labelledby="before-title">
+        <title id="before-title">Constellation before receiver correction</title>
+        <rect x="22" y="22" width="236" height="236" fill="none" stroke="var(--line)"/>
+        <path d="M22 140H258 M140 22V258" stroke="var(--line)"/>
+        <g id="rf11-before"></g>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="264" y="144">I</text><text x="136" y="16">Q</text></g>
+      </svg><figcaption>Incoming estimates</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 280 280" role="img" aria-labelledby="after-title">
+        <title id="after-title">Constellation after selected receiver correction</title>
+        <rect x="22" y="22" width="236" height="236" fill="none" stroke="var(--line)"/>
+        <path d="M22 140H258 M140 22V258" stroke="var(--line)"/>
+        <g id="rf11-after"></g>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)"><text x="264" y="144">I</text><text x="136" y="16">Q</text></g>
+      </svg><figcaption>Receiver decisions</figcaption>
+    </figure>
+  </div>
+  <p>Orange rings mark ideal points. Blue dots indicate correctly decided samples, and red crosses indicate incorrect decisions. The I/Q scales match between plots and expand together if noise pushes points farther out. Counts are uncoded estimates from 256 symbols. Noise is additive, white and Gaussian in the complex symbol model.</p>
+  <ol>
+    <li>Turn correction off and set drift to zero. A 25° fixed phase error rotates the clusters together. Apply fixed-phase correction and compare the error count.</li>
+    <li>Set drift to 0.5° per symbol. Fixed-phase correction removes the initial angle but leaves a frequency error. Switch to full correction to undo the ramp.</li>
+    <li>With full correction and the same Eₛ/N₀, switch between QPSK, 16-QAM and 64-QAM. Compare distance between ideal points and the number of incorrect decisions.</li>
+    <li>Compare 16-QAM and 16APSK at high Eₛ/N₀. Both have 16 choices, but one uses a square grid and the other two rings.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf11-quiz">
+  <h2>09 · Knowledge check</h2>
+  <details><summary>What does a dot at (0, +1) mean in this convention?</summary><p>Only Q is present. The RF waveform is a negative sine, equivalent to a cosine shifted forward by 90°.</p></details>
+  <details><summary>Where does (−1, +1) move after multiplying by j?</summary><p>To (−1, −1), a rotation of +90° at the same radius.</p></details>
+  <details><summary>Why does square 16-QAM carry four bits per symbol?</summary><p>Four possible I values times four Q values give 16 choices, enough for every group of four bits.</p></details>
+  <details><summary>What does a Gray label do?</summary><p>Neighboring choices along an axis differ by one bit, which can reduce the number of wrong bits in a nearest-neighbor error.</p></details>
+  <details><summary>Why scale the coordinates before comparing constellations?</summary><p>Otherwise a larger raw radius could give one mode more average symbol energy and an unfair distance advantage.</p></details>
+  <details><summary>How are 16-QAM and 16APSK different?</summary><p>Both have 16 choices. Square QAM uses a Cartesian grid, while DVB-S2 16APSK uses four inner and 12 outer points.</p></details>
+  <details><summary>What does AM/PM distortion do?</summary><p>It makes the phase shift depend on amplitude, so outer points can rotate differently from inner points.</p></details>
+  <details><summary>What does EVM compare?</summary><p>The observed symbols with their expected reference symbols, using normalized RMS error.</p></details>
+  <details><summary>How does a residual frequency offset appear over time?</summary><p>The phase error accumulates, producing progressive rotation of the constellation.</p></details>
+  <details><summary>Why are pilots useful after a QPSK constellation is aligned?</summary><p>The known symbols help disambiguate rotations of 90° that align the geometry but change which bit labels are recovered.</p></details>
+  <details><summary>How far does a 2 kHz residual offset rotate 1,000 intervals at 10 MBd?</summary><p>72°.</p></details>
+  <details><summary>Why can two links with similar EVM have different bit error rates?</summary><p>The constellation spacing, bit labels, impairment shape, synchronization and decoding can differ.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>10 · Reference documents</h2>
+  <ul>
+    <li>Passband and baseband modulation, quadrature components and demodulation. <a href="https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/1e8d60eb6c0a68cc48e81af039fd4af6_book_6.pdf">MIT 6.450, Chapter 6</a>.</li>
+    <li>DVB-S2 QPSK and APSK constellation geometry, mappings and ring ratios. <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/302307/01.03.01_60/en_302307v010301p.pdf">ETSI EN 302 307, clause 5.4</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-12, <em>Bandwidth and Data Throughput</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-10.html"><span class="dir">← PREVIOUS</span><span class="ttl">Modulation Fundamentals</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-11 · I/Q and QAM</footer>
+<script>
+  const id = name => document.getElementById(name);
+  const form = id('rf11-form');
+  const output = id('rf11-output');
+  const namespace = 'http://www.w3.org/2000/svg';
+  const radians = Math.PI / 180;
+  const count = 256;
+
+  function ring(radius, size, offset) {
+    return Array.from({length:size}, (_, n) => {
+      const phase = offset + 2 * Math.PI * n / size;
+      return {i:radius*Math.cos(phase), q:radius*Math.sin(phase)};
+    });
+  }
+
+  function square(size) {
+    const axis = Array.from({length:size}, (_, n) => 2 * n - size + 1);
+    return axis.flatMap(i => axis.map(q => ({i,q})));
+  }
+
+  function energy(point) {
+    return point.i * point.i + point.q * point.q;
+  }
+
+  function normalize(points) {
+    const rms = Math.sqrt(points.reduce((sum, point) => sum + energy(point),0) / points.length);
+    return points.map(({i,q}) => ({i:i/rms,q:q/rms}));
+  }
+
+  const constellations = {
+    qpsk:normalize(ring(1,4,Math.PI/4)),
+    qam16:normalize(square(4)),
+    qam64:normalize(square(8)),
+    apsk16:normalize([...ring(1,4,Math.PI/4),...ring(2.85,12,Math.PI/12)]),
+    apsk32:normalize([...ring(1,4,Math.PI/4),...ring(2.85,12,Math.PI/12),...ring(5.2,16,Math.PI/16)])
+  };
+
+  function rotate({i,q}, angle) {
+    const c = Math.cos(angle), s = Math.sin(angle);
+    return {i:i*c-q*s, q:i*s+q*c};
+  }
+
+  function randomSequence() {
+    let state = 73129;
+    return () => {
+      state = (Math.imul(state,1664525) + 1013904223) >>> 0;
+      return (state + 0.5) / 4294967296;
+    };
+  }
+
+  function simulate(choices, snr, phase, drift, recovery) {
+    const random = randomSequence();
+    const sigma = Math.sqrt(0.5 * 10 ** (-snr / 10));
+    return Array.from({length:count}, (_, index) => {
+      const sent = choices[Math.floor(random() * choices.length)];
+      const angle = phase + index * drift;
+      const clean = rotate(sent,angle);
+      const noiseRadius = sigma * Math.sqrt(-2 * Math.log(random()));
+      const noiseAngle = 2 * Math.PI * random();
+      const raw = {i:clean.i+noiseRadius*Math.cos(noiseAngle), q:clean.q+noiseRadius*Math.sin(noiseAngle)};
+      const correction = recovery === 'full' ? angle : recovery === 'phase' ? phase : 0;
+      return {sent,raw,corrected:rotate(raw,-correction)};
+    });
+  }
+
+  function distance(a,b) {
+    return (a.i-b.i)**2 + (a.q-b.q)**2;
+  }
+
+  function nearest(point, choices) {
+    return choices.reduce((best,candidate) => distance(point,candidate) < distance(point,best) ? candidate : best);
+  }
+
+  function svgMark(tag, attributes) {
+    const mark = document.createElementNS(namespace,tag);
+    for (const [name,value] of Object.entries(attributes)) mark.setAttribute(name,value);
+    return mark;
+  }
+
+  function render(group, samples, choices, limit, field) {
+    const x = value => 140 + 112 * value / limit;
+    const y = value => 140 - 112 * value / limit;
+    let errors = 0, errorEnergy = 0, referenceEnergy = 0;
+    const marks = samples.map(sample => {
+      const point = sample[field];
+      const px = x(point.i), py = y(point.q);
+      errorEnergy += distance(point,sample.sent);
+      referenceEnergy += energy(sample.sent);
+      if (nearest(point,choices) === sample.sent) {
+        return svgMark('circle',{cx:px,cy:py,r:1.75,fill:'var(--blue)',opacity:0.62});
+      }
+      errors += 1;
+      const size = 2.2;
+      return svgMark('path',{d:'M'+(px-size)+' '+(py-size)+'l4.4 4.4M'+(px-size)+' '+(py+size)+'l4.4 -4.4',
+        stroke:'#922d29','stroke-width':1.2});
+    });
+    const references = choices.map(point =>
+      svgMark('circle',{cx:x(point.i),cy:y(point.q),r:3.5,stroke:'var(--orange)','stroke-width':1.3,fill:'none'}));
+    group.replaceChildren(...marks,...references);
+    return {errors, evm:100*Math.sqrt(errorEnergy/referenceEnergy)};
+  }
+
+  function update() {
+    const field = name => form.elements.namedItem(name);
+    id('rf11-plots').hidden = !form.matches(':valid');
+    if (id('rf11-plots').hidden) {
+      output.textContent = 'Enter values within the allowed ranges.';
+      return;
+    }
+    const choices = constellations[field('mode').value];
+    const samples = simulate(choices,field('snr').valueAsNumber,field('phase').valueAsNumber*radians,
+      field('drift').valueAsNumber*radians,field('recovery').value);
+    const limit = Math.max(1.6,...samples.flatMap(({raw,corrected}) =>
+      [Math.abs(raw.i),Math.abs(raw.q),Math.abs(corrected.i),Math.abs(corrected.q)]));
+    const before = render(id('rf11-before'),samples,choices,limit,'raw');
+    const after = render(id('rf11-after'),samples,choices,limit,'corrected');
+    const label = result => result.errors + ' / ' + count + ' symbol errors · EVM ' + result.evm.toFixed(1) + '%';
+    output.textContent = 'Incoming: ' + label(before) + '\nCorrected: ' + label(after) +
+      '\nShared plot scale at frame edges: ±' + (limit*118/112).toFixed(2) + ' units';
+  }
+
+  form.addEventListener('input',update);
+  form.addEventListener('submit',event => event.preventDefault());
+  update();
+  const progress = id('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight-window.innerHeight;
+    const fraction = range > 0 ? Math.min(1,Math.max(0,window.scrollY/range)) : 0;
+    progress.style.width = 100*fraction + '%';
+  }
+  window.addEventListener('scroll',updateProgress,{passive:true});
+  window.addEventListener('resize',updateProgress);
+  updateProgress();
+</script>
+</body>
+</html>
