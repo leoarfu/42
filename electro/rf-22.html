@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-22 — LEO and 5G NTN · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf22-table { overflow-x:auto; margin:1rem 0; }
+.rf22-table table { width:100%; border-collapse:collapse; }
+.rf22-table td,.rf22-table th { padding:.55rem .65rem; vertical-align:top; text-align:left; border-bottom:1px solid var(--line); }
+.rf22-table th,.rf22-quiz summary { font-family:var(--sans); }
+.rf22-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf22-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf22-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf22-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf22-result { display:block; white-space:pre-line; margin:1rem 0; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf22-plot { margin:1rem 0; }
+.rf22-plot svg { width:100%; height:auto; display:block; }
+.rf22-plot figcaption { color:var(--muted); font-size:.92rem; }
+.rf22-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf22-quiz summary { cursor:pointer; }
+
+.rf22-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.55rem; margin:.8rem 0 1.2rem; padding:0; list-style:none; }
+.rf22-flow li { border-top:3px solid var(--blue); background:var(--white); margin:0; padding:.7rem; }
+.rf22-flow strong { display:block; font-family:var(--sans); }
+.rf22-result { background:var(--white); padding:.8rem; }
+.rf22-radio { border:0; display:flex; flex-wrap:wrap; gap:.6rem 1rem; margin:1rem 0; }
+.rf22-radio label { display:flex; align-items:center; gap:.35rem; }
+.rf22-presets { display:flex; flex-wrap:wrap; gap:.5rem; }
+.rf22-presets button { border:1px solid var(--blue); background:var(--white); color:var(--ink); padding:.5rem .7rem; cursor:pointer; font:inherit; }
+.rf22-presets button:hover { background:#E5ECF3; }
+.rf22-plot[hidden] { display:none; }
+
+.rf22-slider { display:block; margin:1.2rem 0; font-family:var(--sans); }
+.rf22-slider input { display:block; width:100%; accent-color:var(--blue); }
+.rf22-readouts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.55rem; margin:.8rem 0; }
+.rf22-readouts div { background:var(--white); padding:.65rem; border:1px solid var(--line); }
+.rf22-readouts dt { font-family:var(--sans); font-size:.88rem; }
+.rf22-readouts dd { margin:0; font-family:var(--mono); overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="rf.html" class="brand">LEOAF <span>// RF</span></a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="rf.html" class="hub-link">TRACK HUB</a>
+</header>
+<div class="posbar">
+  <span><a href="rf.html">RF TRACK</a> / LESSON 22 OF 24</span>
+  <span>PART 06 — APPLYING THE PHYSICS TO REAL SYSTEMS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-22 · Moving satellite links</div>
+  <h1>LEO and 5G NTN</h1>
+  <p class="lesson-intro">Start with a phone trying to reach a satellite. Follow one pass from acquisition to uplink synchronization and handover. Use the same geometry to explain why an aircraft broadband terminal sees a much larger Doppler shift at Ku-band.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#geometry">01 — What changes in low orbit</a>
+  <a href="#architecture">02 — The radio path and the payload</a>
+  <a href="#doppler">03 — Doppler, the FFT and subcarriers</a>
+  <a href="#acquisition">04 — Finding the cell and getting on the air</a>
+  <a href="#timing">05 — Timing advance in NTN</a>
+  <a href="#mobility">06 — Tracking, beams and handover</a>
+  <a href="#handset">07 — Direct to device and the link budget</a>
+  <a href="#lab">08 — Interactive overhead pass</a>
+  <a href="#checks">09 — Knowledge check</a>
+  <a href="#sources">10 — Reference documents</a>
+</nav>
+
+<section id="geometry" class="section">
+  <h2>01 · What changes in low orbit</h2>
+  <p><strong>LEO</strong> means low Earth orbit. A satellite in a circular orbit at 550 km travels around Earth at about 7.6 km/s in an inertial frame. From a fixed spot on Earth it rises, approaches, passes its closest point and recedes. The antenna direction changes, the flight time changes, and the received carrier shifts in frequency. A service can remain available longer than one pass by moving the connection to another satellite.</p>
+  <div class="rf22-table"><table>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">What it measures</th><th scope="col">What depends on it</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Slant range</th><td>Distance from antenna to satellite</td><td>Propagation delay and free-space loss</td></tr>
+      <tr><th scope="row">Range rate</th><td>How fast that distance changes</td><td>First-order Doppler shift</td></tr>
+      <tr><th scope="row">Azimuth and elevation</th><td>Direction along the horizon and angle above it</td><td>Antenna pointing and visibility</td></tr>
+      <tr><th scope="row">Angular rate</th><td>How quickly the pointing direction changes</td><td>Tracking demand on the terminal antenna</td></tr>
+    </tbody>
+  </table></div>
+  <p>Think of the shortest moment in a directly overhead pass. The satellite is still moving at orbital speed. Its motion is momentarily sideways to the line of sight, so range rate and first-order Doppler pass through zero in the simplified model. Its direction is sweeping rapidly across the sky. A pointing system and a frequency-tracking loop solve two different problems at that moment.</p>
+  <p>At zenith the one-way <em>user leg</em> alone takes 550 / 299,792 seconds, or 1.83 ms. A ground-based radio behind a transparent satellite also needs the feeder leg. Traffic beyond the gateway includes terrestrial transport and processing. The coverage boundary can occur above the geometric horizon because terminals need adequate elevation, signal strength, spectrum and network resources.</p>
+</section>
+
+<section id="architecture" class="section">
+  <h2>02 · The radio path and the payload</h2>
+  <p><strong>NTN</strong> means non-terrestrial network. <strong>NR</strong> means New Radio, the 5G radio interface. <strong>NR-NTN</strong> applies that interface to a non-terrestrial link under specified conditions. <strong>UE</strong> means user equipment, such as a phone or terminal modem. The <strong>gNB</strong> is the NR base station and the <strong>5G Core</strong> handles functions such as access, mobility and user-data sessions. A satellite broadband system can instead use a different waveform and network architecture.</p>
+  <div class="rf22-table"><table>
+    <thead><tr><th scope="col">Payload placement</th><th scope="col">What happens in orbit</th><th scope="col">Where the user radio terminates</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Transparent</th><td>The payload relays the waveform between the service and feeder links, typically with filtering and frequency translation.</td><td>On the ground, at the gNB in the Release 17 NR-NTN reference architecture.</td></tr>
+      <tr><th scope="row">Regenerative</th><td>The payload terminates some or all of the radio processing and forwards recovered data or other processed information.</td><td>Some radio functions move onboard. Which functions move depends on the system and functional split.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The <strong>service link</strong> is the UE–satellite leg. The <strong>feeder link</strong> connects the satellite and gateway. The gateway is the Earth station with the appropriate feeder radio and ground connectivity. Some constellations can move traffic over inter-satellite links before bringing it down. The lesson’s geometry models a single service leg. The payload architecture determines where signals are decoded and which timing reference and feeder compensation the network uses.</p>
+</section>
+
+<section id="doppler" class="section">
+  <h2>03 · Doppler, the FFT and subcarriers</h2>
+  <p>Use a positive range rate when the satellite is receding. The sign of the received frequency shift is the opposite. Approaching squeezes the intervals between arriving wave cycles and raises their measured frequency. Receding stretches the intervals and lowers the frequency.</p>
+  <p class="rf22-formula">Δf ≈ −f<sub>carrier</sub> × range rate / c</p>
+  <p>At 6 km/s of approach, the fractional shift is about 0.000020. At 1.9 GHz it gives about <strong>+38.0 kHz</strong>. At 12 GHz the same motion gives <strong>+240.2 kHz</strong>. Using 7.6 km/s as a projected speed at 1.9 GHz gives about 48 kHz, a convenient scale estimate. For the specific 550 km overhead geometry in the lab the horizon projection is about 7.0 km/s, giving about 44 kHz. At a positive elevation limit the usable range of shifts is smaller in this model.</p>
+  <p><strong>OFDM</strong> is orthogonal frequency division multiplexing. During one OFDM symbol interval, many subcarriers are present together. A <strong>fast Fourier transform</strong> (FFT) separates their complex values at the receiver. With 15 kHz spacing, the useful interval is 1/15,000 s, about 66.7 µs, before the <strong>cyclic prefix</strong>. The prefix repeats a short tail of the symbol at the start to tolerate delayed copies and timing placement within a limited window.</p>
+  <p>At 1.9 GHz, 38 kHz of uncorrected carrier shift is about 2.53 times 15 kHz spacing. The whole narrow channel shifts approximately together. Large offset can move tones across FFT bins and the fractional offset causes <strong>inter-carrier interference</strong>, leakage into neighboring bins. The receiver estimates and removes a common frequency error and tracks the remaining error. The cyclic prefix addresses time-domain overlap, so it does not by itself correct carrier offset.</p>
+  <p>A <strong>resource block</strong> contains 12 adjacent NR subcarriers in frequency. Scheduling selects resource blocks and time intervals for transmissions. The modulation and coding selection typically applies to a transport block with its scheduled resources, rather than a separate MODCOD decision on each subcarrier. If the satellite keeps moving, the radios keep correcting frequency while the scheduler assigns resources for traffic and channel conditions. A carrier or cell change is a separate mobility decision.</p>
+</section>
+
+<section id="acquisition" class="section">
+  <h2>04 · Finding the cell and getting on the air</h2>
+  <ol class="rf22-flow" aria-label="Example NR NTN access sequence">
+    <li><strong>Find the downlink</strong> Search candidate bands, frequencies and synchronization windows.</li>
+    <li><strong>Read assistance</strong> Decode the required cell information and obtain the satellite data and timing parameters.</li>
+    <li><strong>Align the uplink</strong> Predict delay and Doppler, then send a random-access preamble.</li>
+    <li><strong>Establish service</strong> Complete access signaling and receive scheduled radio resources.</li>
+  </ol>
+  <p>The UE searches for a <strong>synchronization signal block</strong> (SSB). Its primary and secondary synchronization signals help the receiver lock to the downlink and identify the physical cell. The broadcast channel carries the <strong>Master Information Block</strong> (MIB). Together with other broadcast information such as <strong>SIB1</strong>, it enables the UE to acquire the required system information. This acquisition path includes frequency search and network-side choices such as how a transmitter handles common Doppler over a coverage area.</p>
+  <p>In the Release 17 NR-NTN procedure, <strong>SIB19</strong> is a system information block that can provide the serving satellite’s <strong>ephemeris</strong>, timing parameters, epoch and uplink synchronization validity information. Ephemeris gives the data needed to estimate the spacecraft’s position and motion. The epoch tells the UE when the supplied parameters are referenced. A UE position from a <strong>global navigation satellite system</strong> (GNSS) and the satellite state let it estimate the service-link distance and range rate.</p>
+  <p>The UE uses that information to pre-compensate its uplink before random access. It sends a known preamble on <strong>PRACH</strong>, the Physical Random Access Channel. Depending on the procedure, the network responds with further timing and access information and grants. Core-network authentication and data-session setup are later steps. A preamble helps acquire a radio signal. A physical cell ID helps identify the cell, and subscriber credentials establish a different identity at the access/core layer.</p>
+</section>
+
+<section id="timing" class="section">
+  <h2>05 · Timing advance in NTN</h2>
+  <p>At the receiver, uplink signals from several terminals need to arrive in the expected time windows. <strong>Timing advance</strong> (TA) makes a UE transmit early relative to its downlink-derived timing reference. A terminal with a longer path needs a larger correction under the same timing convention. Since the UE receives the downlink late and its uplink also takes time to arrive, the geometry contribution to downlink-referenced advance is round-trip-like. The one-way service propagation time and the protocol TA are different quantities.</p>
+  <p>In NR-NTN the service-link geometry gives a UE-specific contribution. The network supplies <strong>Common TA</strong> parameters associated with a defined reference point, which can account for a common path portion such as the feeder link in a transparent arrangement. Ordinary timing corrections can refine alignment. NTN scheduling also uses offsets to allow enough time between relevant downlink and uplink events. The timing advance positions the waveform, while a scheduling offset accounts for the time needed for the protocol exchange.</p>
+  <p>Suppose two terminals have service ranges that differ by 300 km, with a shared feeder path. Their one-way service delays differ by about 1 ms. The two transmissions would reach the receiver about 1 ms apart if both left at the same instant, ignoring other effects. Relative to each terminal’s own downlink-derived clock, the geometry difference can contribute about 2 ms of differential advance. Actual TA uses the configured reference and standardized parameters.</p>
+  <p><strong>Frequency pre-compensation</strong> tunes the transmitted waveform so the anticipated Doppler brings it toward the receiver’s intended frequency. Consider the service leg alone with negligible motion during propagation. If range is closing and the uplink frequency would arrive 38 kHz high, the UE can transmit about 38 kHz low. A different uplink frequency changes the shift in hertz even with the same range rate. Residual errors come from state prediction, clocks and the details of the path.</p>
+</section>
+<section id="mobility" class="section">
+  <h2>06 · Tracking, beams and handover</h2>
+  <p>An ephemeris and a terminal position give a predicted pointing direction. For an aircraft terminal, the antenna controller also needs the aircraft’s attitude to transform that direction into antenna coordinates. An electronically steered array points by adjusting relative element phase or delay. A mechanically steered antenna moves physically. A handset generally relies on a much broader antenna pattern and the satellite’s directional beams.</p>
+  <p>A satellite beam can move with the spacecraft’s footprint, or steer to hold a region approximately fixed for a period. A <strong>beam</strong> is a radiation pattern and a <strong>cell</strong> is an access network’s logical coverage area and resource context. Their mapping is system-specific. A terminal can change beams on one satellite, switch satellites, or change gateway routing. These events can coincide. A change to how the feeder routes may be invisible to the UE if the network preserves the relevant radio context.</p>
+  <div class="rf22-table"><table>
+    <thead><tr><th scope="col">Change</th><th scope="col">Example action</th><th scope="col">What to verify</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Antenna tracking update</th><td>Keep following the same spacecraft as its apparent direction changes.</td><td>Pointing error and received signal level.</td></tr>
+      <tr><th scope="row">Beam or cell transition</th><td>Move to resources that cover the terminal’s next location or service window.</td><td>Target synchronization, allocations and packet interruption.</td></tr>
+      <tr><th scope="row">Satellite switch or handover</th><td>Prepare another spacecraft’s geometry, frequency and radio context before the current service window closes.</td><td>New link timing, residual Doppler and session continuity.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Planning can combine orbit predictions, service times, measurements and capacity. If hardware and protocol support overlapping access, the next path can be prepared or established while the first still serves traffic. A break-before-make procedure releases or loses the prior link first and can leave an interruption while the next cell is acquired. Initial signal lock, retry behavior, handover duration and user-plane packet loss are separate observables.</p>
+</section>
+
+<section id="handset" class="section">
+  <h2>07 · Direct to device and the link budget</h2>
+  <p><strong>Direct to device</strong> (D2D), or direct to cell in a cellular service, means the ordinary device’s own radio talks to the satellite. A handset has limited transmit power, a broad, low-gain antenna and orientation-dependent performance. The satellite may use a large array and high directional gain. A network can also allocate narrower bandwidth, use robust coding or repeat transmissions, with corresponding costs in throughput or resources.</p>
+  <p>Take an illustrative 1,000 km range. Free-space loss at 1.9 GHz is about 158 dB. At 12 GHz it is about 174 dB at that same range, a 16 dB difference for the same isotropic-referenced antenna gains. Real antennas can have different gains at different frequencies. With a fixed physical aperture and comparable efficiency, gain grows as wavelength shrinks. To compare actual systems, use terminal EIRP, receiver G/T, propagation and body loss, interference, bandwidth and the required error performance in both link directions.</p>
+  <p>A dedicated Ku-band aircraft terminal can steer a high-gain aperture. A phone using a satellite cellular band needs coverage under its own form-factor and transmission limits. D2D describes that access relationship. For example, Starlink’s Direct to Cell has publicly documented LTE and an onboard base station, while the Release 17 NR-NTN path in this lesson is a different standardized architecture. Service support depends on the network, the device and the band.</p>
+  <p>When testing an airborne link, record antenna pointing and carrier lock alongside the modem’s residual frequency error, timing estimate, access state and packet flow. A frequency match with failed uplink access suggests looking at PRACH timing, power, authorization and available resources. A service interruption at a handover calls for timestamps on both old and new radio paths and at the IP layer.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>08 · Interactive overhead pass</h2>
+  <p>Drag the time control from acquisition side to departure side. The model uses a spherical, nonrotating Earth, a circular orbit directly overhead and a stationary ground terminal. It excludes feeder links, clocks, atmosphere and network scheduling. The elevation threshold illustrates a coverage policy. It does not simulate full link availability.</p>
+  <div class="rf22-form" id="pass-controls">
+    <label>Altitude (km)<input id="pass-height" type="number" min="250" max="2000" step="any" value="550" required></label>
+    <label>Carrier (GHz)<input id="pass-carrier" type="number" min=".1" max="100" step="any" value="1.9" required></label>
+    <label>Subcarrier spacing (kHz)
+      <select id="pass-scs"><option>15</option><option>30</option><option>60</option><option>120</option></select>
+    </label>
+    <label>Elevation threshold (°)<input id="pass-mask" type="number" min="0" max="89" step="any" value="25" required></label>
+  </div>
+  <label class="rf22-slider" for="pass-time">Position in pass <output id="pass-time-label" for="pass-time"></output>
+    <input id="pass-time" type="range" min="-100" max="100" step="1" value="-65">
+  </label>
+  <p id="pass-error" role="status" hidden></p>
+  <div id="pass-results">
+    <dl class="rf22-readouts" aria-live="polite">
+      <div><dt>Elevation</dt><dd id="out-elevation"></dd></div>
+      <div><dt>Slant range</dt><dd id="out-range"></dd></div>
+      <div><dt>Range rate</dt><dd id="out-rate"></dd></div>
+      <div><dt>One-way delay</dt><dd id="out-delay"></dd></div>
+      <div><dt>Uncorrected Doppler</dt><dd id="out-doppler"></dd></div>
+      <div><dt>Offset / subcarrier spacing</dt><dd id="out-ratio"></dd></div>
+      <div><dt>Elevation threshold</dt><dd id="out-mask"></dd></div>
+      <div><dt>Time above threshold</dt><dd id="out-window"></dd></div>
+    </dl>
+    <figure class="rf22-plot">
+      <svg viewBox="0 0 360 174" role="img" aria-labelledby="pass-title pass-desc">
+        <title id="pass-title">Service-link Doppler across the overhead pass</title>
+        <desc id="pass-desc">The graph goes from positive Doppler on approach through zero at zenith to negative Doppler on departure. The shaded region is above the selected elevation threshold.</desc>
+        <rect id="pass-window" y="24" height="100" fill="var(--green)" opacity=".16"/>
+        <path d="M56 24V124H346 M56 74H346" fill="none" stroke="var(--muted)"/>
+        <path id="pass-curve" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+        <circle id="pass-dot" r="4.5" fill="var(--orange)" stroke="var(--ink)"/>
+        <g fill="var(--ink)" font-size="12" font-family="var(--sans)">
+          <text x="56" y="14">Uncompensated Doppler (kHz)</text>
+          <text id="pass-axis-high" x="51" y="28" text-anchor="end"></text>
+          <text x="51" y="78" text-anchor="end">0</text>
+          <text id="pass-axis-low" x="51" y="128" text-anchor="end"></text>
+          <text x="56" y="148">Rise</text><text x="201" y="148" text-anchor="middle">Zenith</text>
+          <text x="346" y="148" text-anchor="end">Set</text>
+          <text x="201" y="168" text-anchor="middle">Time across the geometric pass</text>
+        </g>
+      </svg>
+      <figcaption>The dot follows your selection. Shading marks times that meet the elevation threshold. Positive Doppler occurs while approaching.</figcaption>
+    </figure>
+  </div>
+  <noscript><p>Enable JavaScript to run the pass model.</p></noscript>
+  <details>
+    <summary>Geometry behind the lab</summary>
+    <p>Let R be Earth radius, a = R + altitude, and θ the signed Earth-centered angle from the ground terminal’s radial line to the satellite’s radial line. The pass is modeled as θ = ωt with ω = √(μ/a³). Here μ is Earth’s standard gravitational parameter. The geometric horizons are at θ = ±arccos(R/a).</p>
+    <p class="rf22-formula">Range d = √(R² + a² − 2Ra cos θ)<br>Range rate = Raω sin θ / d<br>Elevation e = atan2(a cos θ − R, |a sin θ|)<br>Signed Doppler = −f × range rate / c</p>
+  </details>
+  <ol>
+    <li>Compare the rise and departure sides. At equal absolute times the range is the same and Doppler has the opposite sign.</li>
+    <li>Set the slider to center. Confirm that the satellite is overhead, the path is shortest and first-order Doppler is zero.</li>
+    <li>Change 1.9 GHz to 12 GHz at the same slider position. Geometry and delay stay the same while Doppler in hertz scales with carrier frequency.</li>
+    <li>Change from 15 to 30 kHz spacing. The same Doppler becomes half as large in subcarrier-spacing units.</li>
+  </ol>
+</section>
+
+<section id="checks" class="section rf22-quiz">
+  <h2>09 · Knowledge check</h2>
+  <details><summary>Which speed belongs in the Doppler equation?</summary><p>The signed line-of-sight range rate. Orbital speed gives a scale and has to be projected onto the line of sight.</p></details>
+  <details><summary>Why is Doppler zero at zenith in this pass?</summary><p>Range is momentarily stationary at its minimum even though the satellite is crossing the sky.</p></details>
+  <details><summary>Does the service-leg delay double if the carrier goes from 6 to 12 GHz?</summary><p>In the vacuum geometry it stays the same. The magnitude of Doppler in hertz doubles.</p></details>
+  <details><summary>What happens to subcarriers under an uncompensated frequency shift?</summary><p>They shift approximately together across the narrow channel. Fractional offset relative to the FFT grid causes leakage between bins.</p></details>
+  <details><summary>Do the resource blocks change solely because a satellite moves?</summary><p>Motion produces frequency and timing errors that radios compensate. The scheduler selects resources and mobility procedures can select a new cell or carrier.</p></details>
+  <details><summary>What is the SSB for?</summary><p>It provides downlink synchronization signals and a broadcast channel used during cell acquisition.</p></details>
+  <details><summary>What can SIB19 provide in Release 17?</summary><p>NTN assistance including satellite ephemeris and common timing parameters. The UE combines assistance with its position for pre-compensation.</p></details>
+  <details><summary>Where does the Release 17 transparent relay terminate the user radio?</summary><p>At the ground gNB in the reference architecture. The satellite forwards the modulated signal.</p></details>
+  <details><summary>Why can TA involve round-trip-like terms?</summary><p>The UE times its uplink against a delayed downlink reference and the reverse transmission also travels back through the path.</p></details>
+  <details><summary>Can beam and satellite switches happen separately?</summary><p>Yes. One satellite can supply multiple beams and a network can map a region to a different spacecraft later.</p></details>
+  <details><summary>Why can a UE hear the network yet fail to connect?</summary><p>Forward acquisition can succeed while the uplink is too weak, misaligned, out of resources, or still awaiting authorization.</p></details>
+  <details><summary>Does a direct-to-device service necessarily use NR?</summary><p>No. LTE is one documented example. Direct to device describes which terminal connects to the satellite.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>10 · Reference documents</h2>
+  <ul>
+    <li>Transparent architecture and uplink pre-compensation. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138300/17.00.00_60/ts_138300v170000p.pdf">3GPP TS 38.300, Release 17</a>.</li>
+    <li>System information and NTN assistance fields. <a href="https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/17.07.00_60/ts_138331v170700p.pdf">3GPP TS 38.331, Release 17</a>.</li>
+    <li>Satellite radio interfaces for IMT-2020. <a href="https://www.itu.int/epublications/en/publication/recommendation-itu-r-m-2177-0-02-2026-detailed-specifications-of-the-satellite-radio-interfaces-of-international-mobile-telecommunications-2020-imt-2020/en">ITU-R M.2177</a>.</li>
+    <li>LTE direct-to-cell example. <a href="https://starlink.com/public-files/starlinkProgressReport_2024.pdf#page=39">Starlink Progress, Direct to Cell</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-23, <em>Wi-Fi and Terrestrial 5G</em>.</p>
+<nav class="pagenav" aria-label="Track navigation">
+  <a href="rf-21.html"><span class="dir">← PREVIOUS</span><span class="ttl">GEO and MEO Satellite Communications</span></a>
+  <a href="rf.html" class="next"><span class="dir">TRACK HUB →</span><span class="ttl">RF &amp; Electromagnetic Spectrum Mastery</span></a>
+</nav>
+</main>
+<footer>LEOAF · RF-22 · LEO and 5G NTN</footer>
+<script>
+"use strict";
+
+const byId = id => document.getElementById(id);
+const earth = 6371;
+const gravity = 398600.4418;
+const light = 299792.458;
+const input = Object.fromEntries(["height", "carrier", "scs", "mask", "time"]
+  .map(name => [name, byId("pass-" + name)]));
+const error = byId("pass-error");
+const results = byId("pass-results");
+const number = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
+const format = value => number.format(Math.abs(value) < .005 ? 0 : value);
+const signed = value => (value >= .005 ? "+" : "") + format(value);
+
+function passPoint(radius, angularSpeed, frequency, angle) {
+  const horizontal = radius * Math.abs(Math.sin(angle));
+  const vertical = radius * Math.cos(angle) - earth;
+  const range = Math.hypot(horizontal, vertical);
+  const rate = earth * radius * angularSpeed * Math.sin(angle) / range;
+  return {
+    range,
+    rate,
+    elevation: Math.atan2(vertical, horizontal) * 180 / Math.PI,
+    doppler: -frequency * 1e6 * rate / light
+  };
+}
+
+function drawPass(pointAt, horizonAngle, selectedAngle, maskAngle) {
+  const axisLimit = 5 * Math.ceil(Math.abs(pointAt(horizonAngle).doppler) / 5);
+  const x = angle => 201 + 145 * angle / horizonAngle;
+  const y = doppler => 74 - 50 * doppler / axisLimit;
+  const set = (id, name, value) => byId(id).setAttribute(name, value);
+  const points = Array.from({length: 101}, (_, index) => {
+    const angle = horizonAngle * (index - 50) / 50;
+    return x(angle) + " " + y(pointAt(angle).doppler);
+  });
+
+  set("pass-curve", "d", "M" + points.join("L"));
+  set("pass-window", "x", x(-maskAngle));
+  set("pass-window", "width", x(maskAngle) - x(-maskAngle));
+  set("pass-dot", "cx", x(selectedAngle));
+  set("pass-dot", "cy", y(pointAt(selectedAngle).doppler));
+  byId("pass-axis-high").textContent = signed(axisLimit);
+  byId("pass-axis-low").textContent = signed(-axisLimit);
+}
+
+function updatePass() {
+  const valid = ["height", "carrier", "mask"].every(name => input[name].validity.valid);
+  results.hidden = !valid;
+  error.hidden = valid;
+  if (!valid) {
+    error.textContent = "Enter an altitude, carrier and threshold within the field limits.";
+    byId("pass-time-label").textContent = "";
+    return;
+  }
+  error.textContent = "";
+  const radius = earth + Number(input.height.value);
+  const angularSpeed = Math.sqrt(gravity / radius ** 3);
+  const frequency = Number(input.carrier.value);
+  const spacing = Number(input.scs.value);
+  const horizonAngle = Math.acos(earth / radius);
+  const threshold = Number(input.mask.value);
+  const maskRadians = threshold * Math.PI / 180;
+  const maskAngle = Math.acos(earth * Math.cos(maskRadians) / radius) - maskRadians;
+  const selectedAngle = horizonAngle * Number(input.time.value) / 100;
+  const pointAt = angle => passPoint(radius, angularSpeed, frequency, angle);
+  const point = pointAt(selectedAngle);
+
+  byId("pass-time-label").textContent = signed(selectedAngle / angularSpeed) + " s from zenith";
+  byId("out-elevation").textContent = format(point.elevation) + "°";
+  byId("out-range").textContent = format(point.range) + " km";
+  byId("out-rate").textContent = signed(point.rate) + " km/s";
+  byId("out-delay").textContent = format(1000 * point.range / light) + " ms";
+  byId("out-doppler").textContent = signed(point.doppler) + " kHz";
+  byId("out-ratio").textContent = signed(point.doppler / spacing) + " × spacing";
+  byId("out-mask").textContent = Math.abs(selectedAngle) <= maskAngle + 1e-12
+    ? "At or above " + format(threshold) + "°" : "Below " + format(threshold) + "°";
+  byId("out-window").textContent = format(2 * maskAngle / angularSpeed / 60) + " min";
+  drawPass(pointAt, horizonAngle, selectedAngle, maskAngle);
+}
+
+const progress = byId("readingProgress");
+function updateProgress() {
+  const root = document.documentElement;
+  const height = root.scrollHeight - root.clientHeight;
+  const fraction = height > 0 ? Math.max(0, Math.min(1, root.scrollTop / height)) : 0;
+  progress.style.width = 100 * fraction + "%";
+}
+
+Object.values(input).forEach(control => control.addEventListener("input", updatePass));
+window.addEventListener("scroll", updateProgress, {passive: true});
+window.addEventListener("resize", updateProgress);
+updatePass();
+updateProgress();
+</script>
+</body>
+</html>
