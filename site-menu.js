@@ -49,6 +49,8 @@
     style.textContent = css;
     document.head.appendChild(style);
     var onHome = here === 'index.html' || here === '' || here === '0index.html';
+    // Lesson pages use the dashboard-style header instead of the text menu.
+    if (document.body && document.body.dataset && document.body.dataset.leoafLesson) return;
     // Homepage: no separate menu bar. The header already has Blast-off beside the logo.
     if (onHome) {
       var launchHome = document.getElementById('launchBtn');

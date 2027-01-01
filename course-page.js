@@ -21,7 +21,7 @@
         '<h2 id="h-' + p.n + '">' + p.n + '. ' + esc(p.name) + '</h2>' +
         '<p class="purpose">' + esc(p.purpose) + '</p>' +
         '<p class="prereq"><strong>Before this part:</strong> ' + esc(p.prereq) + '</p>' +
-        '<p class="count">' + items.length + (items.length === 1 ? ' lesson' : ' lessons') + (mastered && tracked.length ? ' · ' + done + ' of ' + tracked.length + ' tracked lessons complete' : '') + '</p>';
+        '<p class="count">' + items.length + (items.length === 1 ? ' lesson' : ' lessons') + (mastered && tracked.length ? ' · ' + done + ' of ' + tracked.length + (tracked.length === items.length ? ' lessons complete' : ' tracked lessons complete') : '') + '</p>';
       if (p.recap && p.recap.length) {
         html += '<p class="recap"><strong>Recap:</strong> revisit ' + p.recap.map(function (id) {
           var x = C.byId[id]; return '<a href="' + esc(x.file) + '">' + esc(x.title) + '</a>';
@@ -60,7 +60,7 @@
       var d = tr.filter(function (l) { return mastered.has(l.progressId); }).length;
       var missing = list.length - tr.length;
       var pct = tr.length ? Math.round(100 * d / tr.length) : 0;
-      box.innerHTML = d + ' of ' + tr.length + ' tracked lessons complete' +
+      box.innerHTML = d + ' of ' + tr.length + (missing ? ' tracked lessons complete' : ' lessons complete') +
         (missing ? '<br>' + missing + ' lesson' + (missing === 1 ? ' has' : 's have') + ' no completion tracking and ' + (missing === 1 ? 'is' : 'are') + ' not counted.' : '') +
         '<div class="meter" role="img" aria-label="' + pct + '% complete"><i style="width:' + pct + '%"></i></div>';
       var resume = list.find(function (l) { return l.progressId && !mastered.has(l.progressId); });
