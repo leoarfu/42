@@ -846,6 +846,21 @@ section.first { position: relative; }
   .direct-ask:hover, .direct-ask:active { transform: none; }
 }
 </style>
+<style id="header-forum-css">
+.masthead .wrap a.header-forum { box-sizing:border-box; margin-left:auto; align-self:center; flex:none; display:inline-flex; align-items:center; justify-content:center; padding:.42rem .95rem; border:2px solid #141414; border-radius:0; background:#e6faff; color:#141414; font:700 .95rem/1.2 var(--body); text-decoration:none; white-space:nowrap; }
+.masthead .wrap a.header-forum:hover { background:#141414; color:#f4f4f1; }
+.masthead .wrap #launchBtn { margin-left:0; }
+@media (max-width:640px) {
+ .masthead .wrap { width:calc(100% - 1.2rem); gap:.35rem; }
+ .masthead .wrap a.header-forum, .masthead .wrap #launchBtn { padding:.4rem .5rem; font-size:.84rem; }
+ .masthead .logo { gap:.25rem; font-size:1rem; letter-spacing:.06em; }
+ .masthead .logo .logo-expansion { white-space:normal; font-size:.68rem; line-height:1.05; }
+}
+@media (max-width:375px) {
+ .masthead .wrap { width:calc(100% - .8rem); gap:.3rem; }
+ .masthead .wrap a.header-forum, .masthead .wrap #launchBtn { padding:.38rem .4rem; font-size:.8rem; }
+}
+</style>
 </head>
 <body>
 <canvas id="warpCanvas" aria-hidden="true" hidden></canvas>
@@ -854,6 +869,7 @@ section.first { position: relative; }
 <header class="masthead">
 <div class="wrap">
 <a class="logo" href="#main" aria-label="LEOAF, LEO Architecture Fundamentals, home"><svg class="logo-bolt" viewBox="0 0 100 220" aria-hidden="true" focusable="false"><defs><clipPath id="boltTop"><rect x="-10" y="-10" width="130" height="120"/></clipPath><clipPath id="boltBot"><rect x="-10" y="110" width="130" height="130"/></clipPath></defs><polygon class="mis-b" points="70,0 30,110 65,110 40,220 100,95 60,95" fill="#00d9ff"/><polygon points="70,0 30,110 65,110 40,220 100,95 60,95" fill="#ff004f" clip-path="url(#boltTop)"/><polygon points="70,0 30,110 65,110 40,220 100,95 60,95" fill="#00d9ff" clip-path="url(#boltBot)"/><polygon points="70,0 30,110 65,110 40,220 100,95 60,95" fill="none" stroke="#141414" stroke-width="5" stroke-linejoin="miter"/></svg><span class="logo-lockup"><span class="logo-word">LEO<span>AF</span></span><span class="logo-expansion">LEO Architecture Fundamentals</span></span></a>
+<a class="header-forum" href="forum.html">Forum</a>
 <button id="launchBtn" class="btn btn-small" type="button" aria-haspopup="dialog" aria-controls="authModal">Blast-off</button>
 </div>
 </header>
@@ -1831,6 +1847,19 @@ window.LEOAF_SEARCH_INDEX = [{"term": "Low Earth orbit (LEO)", "aka": ["leo", "l
     directAsk.setAttribute("aria-expanded", "true");
     directQuestion.scrollIntoView({ block: "nearest", behavior: reduce.matches ? "instant" : "smooth" });
   });
+  if (new URLSearchParams(location.search).get("message") === "1") {
+    let tries = 0;
+    const openMessage = () => {
+      if (directAsk.getAttribute("aria-expanded") !== "true") directAsk.click();
+      if (directAsk.getAttribute("aria-expanded") !== "true" && ++tries < 20) {
+        setTimeout(openMessage, 150);
+        return;
+      }
+      directAsk.scrollIntoView({ block: "center", behavior: "instant" });
+    };
+    window.addEventListener("load", () => setTimeout(openMessage, 300), { once: true });
+    if (document.readyState === "complete") setTimeout(openMessage, 300);
+  }
   for (const node of [directAsk, directQuestion]) {
     node.addEventListener("keydown", e => {
       if (e.key === "Escape" && directAsk.getAttribute("aria-expanded") === "true") closeDirectPanel();
