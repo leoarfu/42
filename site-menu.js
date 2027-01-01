@@ -60,12 +60,10 @@
     var nav = document.createElement('nav');
     nav.className = 'leoaf-menu';
     nav.setAttribute('aria-label', 'Site');
-    if (here === 'forum.html') {
-      // The forum has its own short navigation only.
-      nav.appendChild(simpleLink(href('index.html?overview=1'), 'Home'));
-      nav.appendChild(simpleLink(href('dashboard.html'), 'Dashboard'));
-      var back = simpleLink(href('index.html?overview=1'), 'Back');
-      back.addEventListener('click', function (e) {
+    if (here === 'forum.html' || here === 'cheatsheet.html') {
+      // The forum and cheat sheet share the dashboard-style header.
+      var back = document.querySelector('header.short-header [data-back]');
+      if (back) back.addEventListener('click', function (e) {
         if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         var previous = null;
@@ -73,8 +71,6 @@
         if (previous && previous.origin === location.origin && history.length > 1) history.back();
         else location.href = href('index.html?overview=1');
       });
-      nav.appendChild(back);
-      document.body.insertBefore(nav, document.body.firstChild);
       return;
     }
     var items = [['index.html', 'Home'], ['course.html', 'Course'], ['glossary.html', 'Glossary']];
