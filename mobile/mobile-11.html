@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, shrink-to-fit=no">
+<title>MOBILE-11 — Can a small sensor talk to a satellite? · LEOAF</title>
+<meta property="og:title" content="MOBILE-11 — Can a small sensor talk to a satellite? · LEOAF">
+<meta property="og:url" content="https://leoarfu.github.io/42/mobile/mobile-11.html">
+<meta property="og:image" content="https://leoarfu.github.io/42/leoaf-preview-v2.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Share+Tech+Mono&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="any" type="image/x-icon">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#0f0f0f">
+
+<script>
+window.leoafAbort = async function () {
+    function go() { window.location.replace("../index.html?signedout=1"); }
+    try {
+        if (typeof client !== "undefined" && client && client.auth && client.auth.signOut) {
+            try { await client.auth.signOut({ scope: "local" }); } catch (e) {}
+        }
+    } catch (e) {}
+    go();
+};
+</script>
+
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; -webkit-text-size-adjust:100%; overflow-x:hidden; }
+body { font-family:'Share Tech Mono',monospace; background:#000; color:white; overflow-x:hidden; min-height:100vh; }
+#starsCanvas { position:fixed; inset:0; z-index:-1; }
+
+header { background:#000; border-bottom:1px solid #ff004f33; position:sticky; top:0; z-index:100; padding:1rem clamp(1.5rem,5vw,4rem); display:flex; justify-content:space-between; align-items:center; box-shadow:0 4px 16px #0008; }
+.logo { font-family:'Orbitron',sans-serif; font-weight:800; font-size:clamp(16px,2vw,22px); letter-spacing:3px; text-decoration:none; }
+.logo span:first-child { color:white; }
+.logo span:last-child { color:#ff004f; }
+.nav-right { display:flex; align-items:center; gap:10px; }
+.nav-btn { background:transparent; border:1px solid #ff004f44; color:#ff004f; padding:6px 14px; cursor:pointer; transition:0.3s ease; font-size:11px; font-family:'Orbitron',sans-serif; letter-spacing:1px; text-decoration:none; display:inline-block; }
+.nav-btn:hover { background:#ff004f; color:black; }
+
+.breadcrumb { padding:14px clamp(1.5rem,5vw,4rem); font-size:11px; color:#ffffff44; letter-spacing:1px; position:relative; z-index:1; }
+.breadcrumb a { color:#00d9ff66; text-decoration:none; }
+.breadcrumb a:hover { color:#00d9ff; }
+.breadcrumb span { margin:0 8px; }
+
+.lesson-wrap { max-width:820px; margin:0 auto; padding:0 clamp(1.5rem,5vw,4rem) 80px; position:relative; z-index:1; }
+
+.lesson-header { padding:30px 0 28px; border-bottom:1px solid #ffffff11; margin-bottom:36px; }
+.lesson-tag { font-family:'Orbitron',sans-serif; font-size:10px; color:#ff004f; letter-spacing:3px; margin-bottom:10px; }
+.lesson-header h1 { font-family:'Orbitron',sans-serif; font-size:clamp(20px,3.5vw,32px); font-weight:800; line-height:1.2; margin-bottom:12px; }
+.lesson-meta { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.l-pill { font-family:'Orbitron',sans-serif; font-size:10px; padding:3px 10px; border:1px solid; letter-spacing:1px; }
+.l-pill-q { color:#ff004f; border-color:#ff004f44; }
+.l-pill-t { color:#39ff14; border-color:#39ff1444; }
+.lesson-intro { font-size:13px; line-height:1.85; opacity:0.75; }
+
+.toc { background:rgba(0,217,255,0.06); border:1px solid #00d9ff33; padding:24px 28px; margin:30px 0; }
+.toc h4 { font-family:'Orbitron',sans-serif; font-size:10px; color:#00d9ff; letter-spacing:2px; margin-bottom:16px; }
+.toc ol { padding-left:20px; }
+.toc li { font-size:13px; line-height:2.1; opacity:1; }
+.toc li a { color:#00d9ffbb; text-decoration:none; transition:0.15s; }
+.toc li a:hover { color:#ffffff; padding-left:4px; }
+.toc li::marker { color:#ff004f; font-family:'Orbitron',sans-serif; font-size:10px; }
+
+.content-block { margin-bottom:48px; }
+.content-block h2 { font-family:'Orbitron',sans-serif; font-size:13px; color:#00d9ff; letter-spacing:2px; text-transform:uppercase; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid #00d9ff22; scroll-margin-top:80px; }
+.content-block h3 { font-family:'Orbitron',sans-serif; font-size:11px; color:#ffffff88; letter-spacing:1.5px; text-transform:uppercase; margin:28px 0 12px; }
+.content-block p { font-size:13px; line-height:1.9; opacity:0.85; margin-bottom:16px; }
+.content-block ul, .content-block ol { padding-left:0; margin-bottom:16px; }
+.content-block ul li, .content-block ol li { font-size:13px; line-height:1.85; opacity:0.85; padding-left:20px; position:relative; margin-bottom:6px; }
+.content-block ul li::before { content:'›'; position:absolute; left:0; color:#00d9ff; }
+.content-block blockquote { border-left:3px solid #39ff14; background:rgba(57,255,20,0.05); padding:14px 20px; margin:18px 0; font-size:14px; font-family:'Share Tech Mono',monospace; color:#39ff14; letter-spacing:1px; }
+
+.callout { border-left:3px solid #00d9ff; background:rgba(0,217,255,0.05); padding:16px 20px; margin:22px 0; font-size:12px; line-height:1.8; }
+.callout.red   { border-left-color:#ff004f; background:rgba(255,0,79,0.05); }
+.callout.green { border-left-color:#39ff14; background:rgba(57,255,20,0.05); }
+.callout.amber { border-left-color:#ffaa00; background:rgba(255,170,0,0.05); }
+.callout strong { font-family:'Orbitron',sans-serif; font-size:10px; letter-spacing:1px; display:block; margin-bottom:8px; color:inherit; }
+
+.key-numbers { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin:22px 0; }
+.kn-item { background:rgba(255,255,255,0.03); border:1px solid #ffffff11; padding:16px 12px; text-align:center; }
+.kn-val { font-family:'Orbitron',sans-serif; font-size:clamp(15px,2.3vw,22px); font-weight:800; color:#00d9ff; display:block; }
+.kn-label { font-size:10px; opacity:0.5; letter-spacing:1px; margin-top:5px; display:block; line-height:1.4; }
+
+.compare-table { width:100%; border-collapse:collapse; margin:22px 0; font-size:12px; }
+.compare-table th { font-family:'Orbitron',sans-serif; font-size:10px; letter-spacing:1px; color:#00d9ff; padding:10px 12px; border-bottom:1px solid #00d9ff33; text-align:left; }
+.compare-table td { padding:10px 12px; border-bottom:1px solid #ffffff0a; line-height:1.5; opacity:0.85; vertical-align:top; }
+.compare-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+.diagram-wrap { margin:24px 0; background:rgba(255,255,255,0.02); border:1px solid #ffffff11; padding:20px; overflow-x:auto; }
+.diagram-wrap figcaption { font-size:11px; color:#ffffff44; margin-top:12px; text-align:center; letter-spacing:1px; }
+
+.quiz-block { background:rgba(17,17,17,0.9); border:1px solid #ff004f33; padding:28px; margin:48px 0 32px; }
+.quiz-block h2 { font-family:'Orbitron',sans-serif; font-size:13px; color:#ff004f; letter-spacing:2px; margin-bottom:6px; }
+.quiz-intro { font-size:12px; opacity:0.6; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid #ff004f22; line-height:1.6; }
+.quiz-q { margin-bottom:28px; }
+.quiz-q p { font-size:13px; opacity:0.9; margin-bottom:12px; line-height:1.65; }
+.quiz-q p strong { color:#00d9ff; }
+.quiz-options { display:flex; flex-direction:column; gap:8px; }
+.quiz-opt { background:rgba(255,255,255,0.03); border:1px solid #ffffff1a; padding:11px 16px; cursor:pointer; font-size:12px; font-family:'Share Tech Mono',monospace; transition:0.2s ease; text-align:left; color:white; line-height:1.5; }
+.quiz-opt:hover:not(:disabled) { background:rgba(0,217,255,0.08); border-color:#00d9ff44; }
+.quiz-opt.correct  { background:rgba(57,255,20,0.1);  border-color:#39ff14; color:#39ff14; }
+.quiz-opt.wrong    { background:rgba(255,0,79,0.1);   border-color:#ff004f; color:#ff004f; }
+.quiz-opt:disabled { cursor:default; }
+.quiz-feedback { font-size:12px; margin-top:10px; min-height:18px; line-height:1.7; opacity:0.9; padding:0 4px; }
+.quiz-score { font-family:'Orbitron',sans-serif; font-size:12px; color:#39ff14; margin-top:20px; letter-spacing:1px; display:none; padding-top:16px; border-top:1px solid #39ff1433; }
+
+.py-block { background:rgba(10,10,10,0.95); border:1px solid #39ff1422; padding:28px; margin:32px 0; }
+.py-block h2 { font-family:'Orbitron',sans-serif; font-size:13px; color:#39ff14; letter-spacing:2px; margin-bottom:8px; }
+.py-block .py-intro { font-size:12px; opacity:0.7; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid #39ff1422; line-height:1.7; }
+.py-exercise { margin-bottom:32px; }
+.py-exercise:last-child { margin-bottom:0; }
+.py-exercise h3 { font-family:'Orbitron',sans-serif; font-size:11px; color:#39ff1499; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; }
+.py-exercise p { font-size:12px; opacity:0.8; margin-bottom:14px; line-height:1.75; }
+.py-block pre { background:#050505; border:1px solid #39ff1433; padding:20px; font-family:'Share Tech Mono',monospace; font-size:11.5px; line-height:1.75; overflow-x:auto; color:#39ff14; white-space:pre; margin-bottom:12px; }
+.py-block .py-challenge { background:rgba(57,255,20,0.04); border-left:2px solid #39ff14; padding:12px 16px; margin-top:14px; font-size:12px; line-height:1.75; opacity:0.8; }
+.py-block .py-challenge strong { font-family:'Orbitron',sans-serif; font-size:10px; color:#39ff14; display:block; margin-bottom:6px; letter-spacing:1px; }
+
+.reflection-block { background:rgba(255,170,0,0.04); border:1px solid #ffaa0033; padding:24px; margin:32px 0; }
+.reflection-block h2 { font-family:'Orbitron',sans-serif; font-size:13px; color:#ffaa00; letter-spacing:2px; margin-bottom:8px; }
+.reflection-block .ref-intro { font-size:12px; opacity:0.7; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid #ffaa0022; line-height:1.7; }
+.ref-prompt { margin-bottom:20px; }
+.ref-prompt h3 { font-family:'Orbitron',sans-serif; font-size:11px; color:#ffaa0099; letter-spacing:1px; margin-bottom:8px; }
+.ref-prompt p { font-size:12px; opacity:0.8; line-height:1.75; margin-bottom:10px; }
+
+.back-to-top { position:fixed; bottom:28px; right:28px; z-index:200; width:44px; height:44px; background:#000; border:1px solid #00d9ff55; color:#00d9ff; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s ease, border-color 0.3s ease; }
+.back-to-top.visible { opacity:1; pointer-events:auto; }
+.back-to-top:hover { border-color:#00d9ff; background:#001a2c; }
+
+.complete-wrap { margin-top:56px; padding-top:30px; border-top:1px solid #ffffff11; text-align:center; }
+.complete-btn { font-family:'Orbitron',sans-serif; font-size:13px; letter-spacing:2px; padding:14px 44px; background:transparent; border:1px solid #39ff14; color:#39ff14; cursor:pointer; transition:0.3s ease; }
+.complete-btn:hover:not(.done) { background:#39ff14; color:black; box-shadow:0 0 20px rgba(57,255,20,0.4); }
+.complete-btn.done { background:rgba(57,255,20,0.1); cursor:default; opacity:0.7; }
+.complete-msg { font-size:12px; color:#39ff14; margin-top:14px; min-height:18px; letter-spacing:1px; }
+
+.lesson-nav { display:flex; justify-content:space-between; margin-top:30px; flex-wrap:wrap; gap:10px; }
+.lesson-nav a { font-family:'Orbitron',sans-serif; font-size:11px; color:#00d9ff66; text-decoration:none; letter-spacing:1px; transition:0.2s; }
+.lesson-nav a:hover { color:#00d9ff; }
+
+footer { text-align:center; padding:30px; opacity:0.3; font-size:11px; position:relative; z-index:1; letter-spacing:1px; }
+
+@media (max-width:600px) { .key-numbers { grid-template-columns:1fr 1fr; } .compare-table { font-size:11px; } .compare-table th, .compare-table td { padding:8px 8px; } }
+
+/* ── LIGHT READING MODE ── */
+.content-block { background:#f5f2ec; color:#1a1a1a; padding:36px clamp(24px,4vw,48px); margin-bottom:24px; border-left:4px solid #00d9ff; position:relative; z-index:1; }
+.content-block h2 { font-family:'Orbitron',sans-serif; font-size:13px; color:#003d66; letter-spacing:2px; text-transform:uppercase; margin-bottom:20px; padding-bottom:10px; border-bottom:2px solid #00d9ff66; scroll-margin-top:80px; }
+.content-block h3 { font-family:'Orbitron',sans-serif; font-size:11px; color:#444; letter-spacing:1.5px; text-transform:uppercase; margin:32px 0 14px; }
+.content-block p { font-family:'Libre Baskerville', Georgia, serif; font-size:15px; line-height:1.9; color:#1a1a1a; opacity:1; margin-bottom:18px; }
+.content-block ul li { font-family:'Libre Baskerville', Georgia, serif; font-size:14px; line-height:1.85; color:#1a1a1a; opacity:1; margin-bottom:8px; }
+.content-block ul li::before { color:#0077aa; }
+.content-block blockquote { border-left:3px solid #1a7a1a; background:#eafaea; color:#0a3d0a; }
+.content-block .callout { border-left:3px solid #0088cc; background:#e8f4fb; color:#1a1a1a; }
+.content-block .callout.red   { border-left-color:#cc0033; background:#fdecea; }
+.content-block .callout.green { border-left-color:#1a7a1a; background:#eafaea; }
+.content-block .callout.amber { border-left-color:#996600; background:#fef9ec; }
+.content-block .callout strong { color:inherit; }
+.content-block .kn-item { background:#fff; border:1px solid #d0d0d0; }
+.content-block .kn-label { color:#555; opacity:1; }
+.content-block .compare-table th { color:#003d66; border-bottom:2px solid #00d9ff66; }
+.content-block .compare-table td { color:#1a1a1a; opacity:1; border-bottom:1px solid #ddd; }
+.content-block .compare-table tr:hover td { background:#f0f0f0; }
+.content-block .diagram-wrap { background:#0a0a0a; border:1px solid #333; }
+.content-block .diagram-wrap figcaption { color:#ffffff55; }
+</style>
+
+<!-- leoaf:css:start --><link rel="stylesheet" href="../course.css"><!-- leoaf:css:end --><!-- leoaf:auth:start --><style>html:not([data-leoaf-auth="allowed"]),html:not([data-leoaf-auth="allowed"]) body{background:#f4f4f1!important}
+html:not([data-leoaf-auth="allowed"]) body,html:not([data-leoaf-auth="allowed"]) body *:not(#leoaf-auth-notice):not(#leoaf-auth-notice *){visibility:hidden!important;pointer-events:none!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice{visibility:visible!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:16px!important;padding:32px 8vw!important;background:#f4f4f1!important;color:#141414!important;font:18px/1.5 Arial,sans-serif!important;box-sizing:border-box!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice *{visibility:visible!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice h1{font:700 32px/1.1 Arial,sans-serif!important;margin:0!important;color:#141414!important;border-top:4px solid #ff004f;padding-top:16px}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice p{max-width:560px;margin:0!important;color:#141414!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice a{color:#006b88!important;text-decoration:underline}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice button{font:inherit;padding:8px 16px;background:#141414;color:#fff;border:0;cursor:pointer}</style><script>document.documentElement.classList.add("leoaf-locked");</script><script src="../course-auth.js" data-file="mobile/mobile-11.html"></script><script>if(!window.LEOAF_AUTH){document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("div");n.id="leoaf-auth-notice";n.setAttribute("role","alert");n.textContent="The sign-in check could not be loaded. This page remains closed. Check your connection and reload the page.";document.body.appendChild(n);});}</script><noscript><style>html body::after{content:"JavaScript is required to sign in and read this page. Enable JavaScript and reload.";visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#f4f4f1;color:#141414;padding:32px;font:18px Arial,sans-serif}</style></noscript><!-- leoaf:auth:end --><style id="lesson-template-css">
+
+html, body { background:#f4f1e8; }
+.tl { color:#191919; }
+#starsCanvas { display:none; }
+.breadcrumb { color:#494740; }
+.breadcrumb a { color:#9e0030; }
+.breadcrumb span:not([style]) { color:#777; }
+.breadcrumb span[style] { color:#494740 !important; }
+.tl { max-width:820px; padding:0 24px 48px; }
+.tl .lesson-header { padding:32px 0 24px; margin:0 0 22px; border-bottom:2px solid #191919; }
+.tl .lesson-tag, .tl .tl-kicker { font-family:'Share Tech Mono',monospace; font-size:12px; letter-spacing:1.5px; color:#b8003a; margin-bottom:12px; }
+.tl .lesson-tag::before {
+ content:""; display:inline-block; width:13px; height:25px; margin-right:10px; vertical-align:-6px;
+ background:linear-gradient(#ff004f 0 50%,#00a6c8 50% 100%);
+ clip-path:polygon(70% 0,30% 50%,65% 50%,40% 100%,100% 43%,60% 43%);
+}
+.tl .lesson-header h1 { font-family:'Bricolage Grotesque','Arial Black',Impact,sans-serif; font-size:clamp(34px,5.5vw,52px); line-height:1.04; letter-spacing:-1px; font-weight:800; color:#141414; margin:0 0 4px; }
+.tl .lesson-meta { margin:16px 0 0; }
+.tl .l-pill { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:1px; padding:4px 8px; border-color:#aaa69b; color:#333; }
+.tl .content-block { background:#fbf9f3; color:#1c1c1c; border:1px solid #d9d5c9; border-left:1px solid #d9d5c9; padding:30px 34px; margin:0 0 18px; scroll-margin-top:90px; }
+.tl .content-block h2 { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:27px; font-weight:750; line-height:1.18; letter-spacing:-.4px; text-transform:none; color:#141414; border:0; padding:0; margin:0 0 18px; }
+.tl .content-block h3 { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:20px; line-height:1.3; font-weight:700; letter-spacing:0; text-transform:none; color:#141414; margin:29px 0 12px; }
+.tl .content-block p, .tl .content-block li { font-family:'Libre Baskerville',Georgia,serif; font-size:16px; line-height:1.72; color:#222; opacity:1; }
+.tl .content-block p { margin-bottom:16px; }
+.tl .content-block > p:last-child { margin-bottom:0; }
+.tl .content-block .tl-big { font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:21px; line-height:1.45; font-weight:600; color:#141414; border-left:5px solid #ff004f; padding:4px 0 4px 16px; margin:20px 0 24px; }
+.tl a { color:#a80032; text-underline-offset:3px; }
+.tl .content-block ul, .tl .content-block ol { padding-left:24px; margin:0 0 16px; }
+.tl .content-block li { padding-left:3px; margin-bottom:10px; overflow-wrap:anywhere; }
+.tl .content-block ul { list-style:disc; }
+.tl .content-block ol { list-style:decimal; }
+.tl .content-block ul li::before { content:none; }
+.tl .content-block ol.tl-steps { padding:16px 16px 6px 42px; background:#f0ede3; }
+.tl-lab { background:#141414; color:#f4f1e6; padding:22px; margin:20px 0; }
+.tl-lab label { display:block; font:700 19px/1.4 system-ui,sans-serif; }
+.tl-lab output { color:#ff80a8; }
+.tl-lab input[type=range] { display:block; width:100%; height:44px; margin:8px 0 12px; accent-color:#ff004f; cursor:pointer; }
+.tl-rockets { display:grid; grid-template-columns:repeat(10,1fr); gap:6px; margin-bottom:20px; }
+.tl-rockets span { height:25px; background:#383838; clip-path:polygon(50% 0,80% 28%,80% 75%,100% 100%,0 100%,20% 75%,20% 28%); }
+.tl-rockets span.on { background:#00d9ff; }
+.tl-results { border-top:1px solid #444; }
+.tl-results div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:11px 0; border-bottom:1px solid #444; font:15px/1.4 system-ui,sans-serif; }
+.tl-results strong { font-size:17px; white-space:nowrap; }
+.tl-results div:first-child strong { color:#ff80a8; font-size:23px; }
+.tl-bars { margin:18px 0 12px; }
+.tl-bar-row { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:10px; margin:9px 0; font:14px/1.3 system-ui,sans-serif; }
+.tl-track { height:12px; background:#353535; }
+.tl-track div { height:100%; background:#ff004f; transition:width .15s; }
+#tl-bar-prep { background:#00d9ff; }
+.tl .tl-lab .tl-note { font:15px/1.5 system-ui,sans-serif; color:#eeeae0; margin:14px 0; }
+#tl-reset { background:transparent; border:1px solid #eeeae0; color:#eeeae0; padding:9px 14px; font:600 14px system-ui,sans-serif; cursor:pointer; }
+.tl .tl-panic { background:#fff0be; border-color:#d9c48d; }
+.tl-panic-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.tl-stamp { flex:none; border:2px solid #a80032; color:#a80032; transform:rotate(5deg); padding:5px 8px; font:12px/1.35 'Share Tech Mono',monospace; text-align:center; }
+.tl .tl-panic h3 { margin-top:4px; }
+.tl-q { padding:18px 0; border-top:1px solid #d9d5c9; }
+.tl-q:last-child { padding-bottom:0; }
+.tl .tl-q p:first-child { margin-bottom:10px; }
+.tl summary { cursor:pointer; font:600 16px/1.4 system-ui,sans-serif; color:#a80032; padding:8px 0; }
+.tl .tl-q details p { margin:10px 0 0; padding:12px 14px; background:#f0ede3; }
+.tl-deeper { margin:0 0 18px; border:2px solid #191919; background:#ebe7dc; scroll-margin-top:90px; }
+.tl .tl-deeper > summary { padding:20px 24px; font-size:22px; color:#141414; }
+.tl-deeper > summary span { font-weight:400; font-size:16px; color:#514e46; margin-left:6px; }
+.tl-deeper-inner { padding:0 16px 16px; }
+.tl-deeper-inner .content-block { scroll-margin-top:90px; }
+.tl-deeper-intro { font:16px/1.6 system-ui,sans-serif !important; color:#333; margin:0 0 16px; }
+.tl .tl-sources { background:transparent; border:0; padding:18px 0; }
+.tl .tl-sources h2 { font-size:19px; margin-bottom:8px; }
+.tl .tl-sources p, .tl .tl-sources li { font:14px/1.55 system-ui,sans-serif; color:#45423b; }
+.tl .tl-next { background:#141414; border:0; }
+.tl .tl-next .tl-kicker { color:#ff80a8; }
+.tl .tl-next h2, .tl .tl-next p { color:#f4f1e6; }
+.tl .tl-next a { display:inline-block; background:#f4f1e6; color:#141414; padding:12px 16px; text-decoration:none; font:700 16px/1.4 system-ui,sans-serif; border-left:6px solid #ff004f; }
+.tl #deeper, .tl-deeper .py-block, .tl-deeper .quiz-block { margin:16px 0; padding:24px; }
+.tl .reflection-block { background:#fff0be; border:1px solid #d9c48d; color:#222; margin:16px 0 0; }
+.tl .reflection-block h2, .tl .reflection-block h3 { color:#141414; }
+.tl .reflection-block p, .tl .reflection-block .ref-intro { color:#222; opacity:1; font:15px/1.65 system-ui,sans-serif; }
+body .tl .complete-wrap { background:#141414; padding:24px; margin:24px 0; border:0; }
+.tl :focus-visible { outline:3px solid #006b88; outline-offset:3px; }
+.tl .tl-lab :focus-visible { outline-color:#00d9ff; }
+@media (max-width:600px) {
+ .breadcrumb { padding:12px 16px; font-size:10px; letter-spacing:.3px; line-height:1.6; }
+ .breadcrumb span:not([style]) { margin:0 3px; }
+ .tl { padding:0 12px 32px; }
+ .tl .lesson-header { padding:24px 3px 20px; margin-bottom:16px; }
+ .tl .lesson-header h1 { font-size:36px; }
+ .tl .content-block { padding:22px 18px; margin-bottom:14px; }
+ .tl .content-block h2 { font-size:24px; }
+ .tl .content-block p, .tl .content-block li { font-size:15px; line-height:1.7; }
+ .tl .content-block .tl-big { font-size:19px; }
+ .tl-lab { padding:16px 13px; }
+ .tl-bars .tl-bar-row { grid-template-columns:1fr; gap:4px; }
+ .tl-deeper-inner { padding:0 7px 7px; }
+ .tl .tl-deeper > summary { padding:17px 14px; font-size:20px; }
+ .tl .tl-sources { padding:12px 3px; }
+ .tl .tl-sources p, .tl .tl-sources li { font-size:14px; }
+ .tl-deeper .py-block, .tl-deeper .quiz-block, .tl .reflection-block { padding:18px 14px; }
+ .tl .reflection-block p { font-size:15px; }
+ body .tl .complete-btn { padding:14px 12px; width:100%; letter-spacing:1px; }
+}
+@media print {
+ .tl details { display:block; }
+}
+@media (prefers-reduced-motion:reduce) { .tl-track div { transition:none; } }
+.tl-rockets span { height:30px; clip-path:polygon(50% 0,68% 22%,68% 72%,85% 88%,85% 100%,62% 90%,38% 90%,15% 100%,15% 88%,32% 72%,32% 22%); }
+
+</style>
+<style>
+.tl .tl-lab svg { display:block; width:100%; height:auto; margin:16px 0 8px; font-family:system-ui,sans-serif; }
+body .tl .content-block .tl-lab p,
+body .tl .content-block .tl-lab p.tl-note { color:#eeeae0 !important; font:15px/1.5 system-ui,sans-serif; margin:12px 0; }
+body .tl .content-block .tl-lab span { color:#eeeae0; }
+body .tl .content-block .tl-lab .tl-results div:first-child strong { color:#ff80a8 !important; }
+body .tl .content-block .tl-lab .tl-results strong { color:#f4f1e6; }
+.tl .tl-lab select { display:block; width:100%; min-height:44px; margin:8px 0 14px; padding:8px; background:#f4f4f1; color:#141414; border:1px solid #eeeae0; font:16px/1.3 system-ui,sans-serif; }
+.tl .tl-lab .ntn-check { display:flex; align-items:center; gap:10px; margin:8px 0; min-height:44px; font-size:17px; cursor:pointer; }
+.tl .tl-lab .ntn-check input { width:22px; height:22px; flex:none; accent-color:#ff004f; }
+.tl .tl-lab .tl-results div { flex-wrap:wrap; gap:4px 12px; }
+.tl .tl-lab .tl-results strong { white-space:normal; text-align:right; margin-left:auto; overflow-wrap:anywhere; }
+#iot-reset, #mob-reset { background:transparent; border:1px solid #eeeae0; color:#eeeae0; padding:9px 14px; font:600 14px system-ui,sans-serif; cursor:pointer; }
+</style>
+<style id="interactive-floating-button-css">
+html body button.leoaf-top.leoaf-top.avoid-interactive,
+html body button#backToTop.avoid-interactive {
+  opacity:0 !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+  transition:none !important;
+}
+</style>
+</head>
+<body data-leoaf-lesson="mobile-11">
+
+<canvas id="starsCanvas"></canvas>
+
+<header>
+    <a href="../dashboard.html" class="logo"><span>LEO</span><span>AF</span></a>
+    <div class="nav-right">
+        <a href="../course.html#part-9" class="nav-btn">← PART 9</a>
+        <button class="nav-btn" onclick="leoafAbort()">ABORT</button>
+    </div>
+</header><!-- leoaf:top:start --><nav class="lc-top" id="lc-top" aria-label="Course position"><span class="lc-pos">Part 9, lesson 7 of 13 — 5G NTN and direct-to-device</span><span class="lc-links"><a href="../course.html#part-9">Course index</a></span></nav><!-- leoaf:top:end -->
+
+<div class="breadcrumb">
+    <a href="../dashboard.html">DASHBOARD</a><span>/</span>
+    <a href="../course.html#part-9">PART 9</a><span>/</span>
+    <span style="color:#ffffff88;">LESSON 07</span>
+</div>
+
+<div class="lesson-wrap tl">
+
+<div class="lesson-header">
+    <div class="lesson-tag">PART 9 · LESSON 07 OF 13</div>
+    <h1>Can a small sensor talk to a satellite?</h1>
+    <div class="lesson-meta">
+        <div class="l-pill l-pill-q">FOR BEGINNERS</div>
+        <div class="l-pill l-pill-t">ABOUT 10 MIN</div>
+    </div>
+</div>
+
+<section class="content-block" id="tl-hook">
+  <div class="tl-kicker">1 · START HERE</div>
+  <h2>The soil is dry</h2>
+  <p>A farmer pushes a small sensor into the soil at the far end of a field. There is no mobile mast nearby. The sensor runs on a battery, and once in a while it needs to send a short message: the soil is dry.</p>
+  <p>A low-orbit satellite passes overhead for only a few minutes. Sometimes even that satellite cannot reach a ground station at the same moment.</p>
+  <p>How can such a small device get its message out?</p>
+</section>
+
+<section class="content-block" id="tl-idea">
+  <div class="tl-kicker">2 · THE BIG IDEA</div>
+  <h2>Send a little, and wait when you must</h2>
+  <p class="tl-big">A small sensor can talk to a satellite by sending short messages and saving its battery between satellite passes. If the satellite cannot reach the ground yet, it may be able to carry the message until it can.</p>
+
+  <h3>Two ways to use a satellite network</h3>
+  <p>Most of this part is about ordinary phones. The 3rd Generation Partnership Project (3GPP), the group that writes mobile communication standards, calls networks that use satellites non-terrestrial networks (NTN).</p>
+  <p>Phones and broadband devices can use 5G New Radio (NR), the radio system of 5G, adapted for satellites. This is called NR-NTN.</p>
+  <p>Sensors can use a different branch. Small devices that collect and send data without a person using them are part of the Internet of Things (IoT). IoT-NTN connects some of these devices through satellites. Release 17 of the 3GPP standards introduced it.</p>
+  <p>IoT-NTN uses two technologies that already existed for Long Term Evolution (LTE), the mobile system commonly called 4G:</p>
+  <ul>
+    <li><b>Narrowband Internet of Things (NB-IoT)</b> sends very small amounts of data. It receives signals in a strip of radio spectrum 180 kilohertz (kHz) wide. A kilohertz is 1,000 cycles per second.</li>
+    <li><b>Enhanced Machine Type Communication (eMTC)</b>, also called LTE-M, can use a wider strip, up to 1,080 kHz for signals to the device in the cases studied by 3GPP. That gives it room for more data.</li>
+  </ul>
+  <p>Both suit a temperature reading or the location of a shipping container. Neither is meant for streaming a film from the field.</p>
+
+  <p>Signals travelling towards the device are called the <b>downlink</b>. Signals travelling from the device towards the network are called the <b>uplink</b>. For our soil sensor, the report is an uplink message. The network may use the downlink to send settings or to tell the sensor when another satellite will be available.</p>
+  <p>NB-IoT is a good fit when a device sends a tiny reading occasionally. eMTC is useful when the device needs to send somewhat more, such as a longer set of measurements. Neither choice removes the need for a satellite to be within reach.</p>
+  <h3>The same sky, a smaller device</h3>
+  <p>The sensor faces the same problems as a phone. The satellite is far away, so the signal takes time to arrive. The satellite is moving, which changes the frequency of the signal. That change in frequency is called the Doppler effect.</p>
+  <p>In Releases 17 and 18, these IoT devices need a Global Navigation Satellite System (GNSS) receiver, such as the Global Positioning System (GPS), to find their own position. The satellite also sends information about its orbit, called an ephemeris. The sensor combines the two and adjusts when it transmits and at what frequency, before sending anything. If its position or the orbit information is out of date, it normally has to stop transmitting until it has fresh information.</p>
+  <p>A cheap sensor is not assumed to be able to use its GNSS receiver and its satellite radio at the same time. It may have to pause one to use the other, which costs a little time and battery.</p>
+
+  <h3>If the signal is weak, say it again</h3>
+  <p>Imagine trying to tell a friend a number across a noisy street. You repeat it until they understand. Sensors do something similar: they repeat the same transmission, and the receiver combines the copies to recover a weak signal.</p>
+  <p>Repeating helps, but it takes time and uses battery. If the transmission lasts too long, the satellite may move on before it finishes. The standard therefore splits long repeated transmissions into parts, and the sensor updates its timing and frequency correction for each part.</p>
+
+  <p>Think of holding up a card with a faint letter written on it. One glance may not be enough. If you see the same card several times, you can combine what you noticed. The sensor's receiver does a radio version of this. The cost is that the radio stays switched on for longer, and a radio that is switched on uses battery power.</p>
+  <h3>When no satellite is overhead</h3>
+  <p>A low Earth orbit (LEO) constellation with only a few satellites cannot cover every place all the time. A sensor may have coverage, lose it, and get it back later. This is <b>discontinuous coverage</b>.</p>
+  <p>Searching for a satellite all the time would waste battery. When the sensor is idle, meaning it has no active connection, the network can give it information about coming satellites: their orbits, when they will start covering the area, or which frequency to listen on. The sensor can then sleep and wake up for the next pass. Exactly how it predicts the gaps depends on the device.</p>
+  <p>The rest of the network can also know that the device is temporarily out of reach, keep it registered, and hold messages meant for it until it returns.</p>
+
+  <p>The sensor can save its reading in its own memory while it waits. Imagine a reading made at noon and a satellite arriving an hour later. The sensor should keep the time of the reading along with the measurement, if that time matters to the farmer. Otherwise, an old report could look like a new one. This is a practical design choice for the device, rather than something the satellite does automatically.</p>
+  <h3>When the satellite cannot reach the ground</h3>
+  <p>There is a second gap to consider. The satellite may be above the sensor while it is not connected to any ground station. The link from the sensor to the satellite is the service link. The link from the satellite down to a ground station, called a gateway, is the feeder link.</p>
+  <p>Usually, a transparent satellite just relays the signal, so both links need to work at once. Release 19 adds <b>store-and-forward</b> for IoT-NTN. The satellite carries a base station on board, so it can receive and keep the sensor's data. Later, when it reaches a gateway, it sends the data to the ground.</p>
+  <p>A satellite that processes signals on board is called <b>regenerative</b>. The store-and-forward satellite is regenerative, because it must receive the message and keep it. A transparent satellite, acting only as a relay, cannot do this.</p>
+  <p>That is fine for a soil reading. It would be a poor choice for a live phone call.</p>
+  <h3>What a soil report looks like from start to finish</h3>
+  <p>Putting it together: the sensor measures the soil, saves the reading, and sleeps if no satellite is there. When a satellite appears, the sensor uses its position and the satellite's orbit information to prepare its transmission. It sends the short report, repeating it if the signal is weak. The satellite either relays the report straight to the ground or, if it supports store-and-forward, carries it until it can deliver it.</p>
+  <p>Release 17 introduced the basic IoT-NTN system. Release 18 improved it, including how devices handle gaps in coverage and changes of satellite. Release 19 added store-and-forward. A particular sensor and satellite network only use a feature if both support it.</p>
+</section>
+
+<section class="content-block" id="tl-try">
+  <div class="tl-kicker">3 · TRY IT</div>
+  <h2>Help the sensor through an hour</h2>
+  <p>This is an illustrative hour. Each pass lasts about 7.94 minutes, like a 550 km satellite passing overhead and staying above 10 degrees. Move the time slider, then change how many satellites pass.</p>
+  <div class="tl-lab">
+    <label for="iot-time">Time during the hour: <output id="iot-time-out" for="iot-time">30.0 min</output></label>
+    <input id="iot-time" type="range" min="0" max="60" step="0.5" value="30">
+    <label for="iot-passes">Number of passes: <output id="iot-passes-out" for="iot-passes">2</output></label>
+    <input id="iot-passes" type="range" min="1" max="4" step="1" value="2">
+    <label class="ntn-check"><input id="iot-knows" type="checkbox" checked> Sensor knows when the next pass starts</label>
+    <label class="ntn-check"><input id="iot-store" type="checkbox" checked> Satellite can store and forward</label>
+    <svg id="iot-svg" viewBox="0 0 320 118" role="img" aria-label="Timeline of satellite coverage during one hour"></svg>
+    <p class="tl-note">Dark blue: satellite overhead. Light: no satellite. Magenta marker: gateway contact at minute 58. Vertical line: the time you chose.</p>
+    <div class="tl-results" aria-live="polite">
+      <div><span>Sensor</span><strong id="iot-sensor"></strong></div>
+      <div><span>Time with coverage</span><strong id="iot-cover"></strong></div>
+      <div><span>Reading made at minute 0</span><strong id="iot-data"></strong></div>
+    </div>
+    <p id="iot-note" class="tl-note"></p>
+    <button type="button" id="iot-reset">Reset</button>
+  </div>
+  <p>Notice how a sensor with advance information can rest between passes. Then turn store-and-forward off. In this illustration, the first pass has no live connection to the ground, and only the last pass, at the gateway contact, can deliver ordinary relayed data.</p>
+</section>
+
+<section class="content-block" id="tl-example">
+  <div class="tl-kicker">4 · WORKED EXAMPLE</div>
+  <h2>Sending a 200-byte soil report</h2>
+  <p>The sensor sends a report of 200 bytes. The satellite is directly overhead, 550 km away. We use 300,000 km per second as a rounded speed of light.</p>
+  <p>The size of the report and the rate are illustrative. Suppose the sensor transmits 1,000 bits per second and sends the same report 8 times in total, with no gaps between copies.</p>
+  <ol class="tl-steps">
+    <li><b>Change bytes into bits:</b> one byte is 8 bits. 200 bytes × 8 = 1,600 bits.</li>
+    <li><b>Time for one copy:</b> time = number of bits ÷ bits per second. 1,600 ÷ 1,000 = 1.6 seconds.</li>
+    <li><b>Time for all copies:</b> 8 × 1.6 seconds = 12.8 seconds.</li>
+    <li><b>Travel time to the satellite:</b> time = distance ÷ speed. 550 km ÷ 300,000 km/s = 0.001833 seconds ≈ 1.83 milliseconds.</li>
+    <li><b>Up and back down:</b> 2 × 1.83 milliseconds = 3.66 milliseconds. With the unrounded value, 2 × 550 ÷ 300,000 = 0.003667 seconds ≈ 3.67 milliseconds.</li>
+    <li><b>Compare with the pass:</b> 7.94 minutes × 60 = 476.4 seconds. The report uses 12.8 ÷ 476.4 ≈ 0.027, or about 2.7%, of the pass.</li>
+  </ol>
+  <p>Here, sending the repeated report takes far longer than the radio signal takes to travel. The sensor mainly needs to be awake while the satellite is there. The calculation leaves out the journey from the satellite to the gateway and any time spent starting the connection.</p>
+</section>
+
+<section class="content-block tl-panic" id="tl-panic">
+  <div class="tl-kicker">5 · THE TRICKY BIT</div>
+  <div class="tl-panic-head"><h2>Don't panic.</h2><span class="tl-stamp">FORM 27B/6<br>NOT REQUIRED</span></div>
+  <h3>Who is waiting, and why?</h3>
+  <p>Imagine you want to send a letter from a village.</p>
+  <p>If the postman has not reached your village, you keep the letter at home and wait. That is discontinuous coverage: the sensor cannot reach a satellite, so it waits for the next one.</p>
+  <p>Now suppose the postman collects your letter, but will only reach the sorting office tomorrow. The letter is with the postman. That is store-and-forward: the satellite has received the message, but has not yet reached a gateway.</p>
+</section>
+
+<section class="content-block" id="tl-remember">
+  <div class="tl-kicker">6 · REMEMBER</div>
+  <h2>Three things to remember</h2>
+  <ul class="tl-ticks">
+    <li>IoT-NTN adapts the LTE technologies NB-IoT and eMTC so that small devices can send small amounts of data through satellites.</li>
+    <li>If the sensor knows when coverage will return, it can sleep during the gap and save battery.</li>
+    <li>With Release 19 store-and-forward, the satellite can keep the data until it reaches the ground network.</li>
+  </ul>
+</section>
+
+<section class="content-block" id="tl-quiz">
+  <div class="tl-kicker">7 · CHECK YOURSELF</div>
+  <h2>Three quick questions</h2>
+  <div class="tl-q">
+    <p><b>1.</b> What is IoT-NTN for?</p>
+    <details><summary>Show answer</summary><p>It connects small devices that send small amounts of data, using NB-IoT or eMTC over a satellite. Phones and broadband services use NR-NTN.</p></details>
+  </div>
+  <div class="tl-q">
+    <p><b>2.</b> What can a sensor do during a coverage gap if it knows when the next satellite will arrive?</p>
+    <details><summary>Show answer</summary><p>It can sleep and wake for the next pass, saving battery. The network can give it information that helps it predict the next coverage.</p></details>
+  </div>
+  <div class="tl-q">
+    <p><b>3.</b> What does store-and-forward add?</p>
+    <details><summary>Show answer</summary><p>The satellite can collect the sensor's data even when it has no live connection to the ground, and deliver it later when it reaches a gateway.</p></details>
+  </div>
+</section>
+
+<details class="tl-deeper" id="go-deeper">
+<summary>Go deeper <span>(optional)</span></summary>
+<div class="tl-deeper-inner">
+<div class="content-block">
+  <h3>Confirming that data arrived</h3>
+  <p>Hybrid Automatic Repeat Request (HARQ) is a method in which the receiver tells the sender whether a piece of data arrived, so the sender can send it again if needed. Over a long satellite path, waiting for these replies can leave the sender idle.</p>
+  <p>The study for Release 17, in Technical Report (TR) 36.763, recommended not disabling HARQ feedback for IoT-NTN in that release. The final Release 17 version of Technical Specification (TS) 36.300 does not include that option for IoT-NTN. Release 18 added it. The network can now enable or disable feedback for each HARQ process on the downlink, from the satellite network to the device. For the uplink, from the device to the satellite, Release 18 added a HARQ mode in which the device can send new data without waiting for the previous round trip.</p>
+
+  <h3>When one satellite replaces another</h3>
+  <p>The TR 36.763 study considered connected NB-IoT devices mainly recovering after losing their radio link, while connected eMTC devices can be handed over to another cell. TS 36.300 supports conditional handover, prepared in advance and carried out when conditions are met, for eMTC devices. It can use signal strength, time or location.</p>
+  <p>Release 18 also improved how IoT devices start looking for neighbouring cells and satellites. IoT devices receive satellite information in broadcast messages called System Information Blocks (SIB). SIB31 carries information about the serving satellite, and SIB33 carries information about neighbour satellites.</p>
+
+  <h3>Areas and location</h3>
+  <p>The network groups places into tracking areas, which are fixed on the ground in these satellite networks. One satellite cell may announce more than one tracking area code, which helps during a change from one area to another. The network may also ask the device for a rough location, accurate to about 2 km.</p>
+
+  <h3>A longer journey to a higher satellite</h3>
+  <p>A geostationary Earth orbit (GEO) satellite is about 35,786 km high and appears to stay in the same place in the sky. One trip straight up takes 35,786 ÷ 300,000 ≈ 0.1193 seconds, or about 119 milliseconds. A GEO system does not have the same gaps caused by low satellites passing overhead, but each signal travels much farther.</p>
+
+  <h3>How the standard grew</h3>
+  <p>Release 17 specified most of the original IoT-NTN features for transparent satellites. The related radio performance requirements were completed in Release 18, along with the HARQ and mobility improvements. Release 18 also added frequency bands 253 and 254 for IoT-NTN. Release 19 added store-and-forward with a full LTE base station on the satellite, and improvements to how many devices can send data up.</p>
+</div>
+</details>
+
+<section class="content-block tl-sources" id="sources">
+  <h2>Sources</h2>
+  <p>Checked 2 January 2027.</p>
+  <ul>
+    <li><a href="https://www.3gpp.org/technologies/deep-dive/ntn-overview">3GPP: Non-Terrestrial Networks overview</a>: IoT NTN and its development across releases.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/36_series/36.763/36763-h00.zip">3GPP TR 36.763 V17.0.0</a>: Release 17 study of NB-IoT and eMTC over NTN, including the recommendation not to disable HARQ feedback in Release 17.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/36_series/36.300/36300-hd0.zip">3GPP TS 36.300 V17.13.0</a>: Release 17, clause 23.21, IoT NTN.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/36_series/36.300/36300-i80.zip">3GPP TS 36.300 V18.8.0</a>: Release 18, clause 23.21.2.1, which includes enabling and disabling HARQ feedback.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/36_series/36.300/36300-j20.zip">3GPP TS 36.300 V19.1.0</a>: Clauses 4.12 and 23.21, IoT NTN, discontinuous coverage and mobility.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/21_series/21.918/21918-i00.zip">3GPP TR 21.918 V18.0.0</a>: Release 18 description, including IoT NTN enhancements and HARQ feedback enabling and disabling.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/23_series/23.401/23401-j60.zip">3GPP TS 23.401 V19.6.0</a>: Satellite access, discontinuous coverage and store-and-forward in the LTE core network.</li>
+    <li><a href="https://www.3gpp.org/ftp/Specs/archive/21_series/21.919/21919-j00.zip">3GPP TR 21.919 V19.0.0</a>: Release 19 description, including store-and-forward.</li>
+  </ul>
+</section>
+
+<section class="content-block tl-next" id="tl-next">
+  <div class="tl-kicker">8 · NEXT</div>
+  <h2>Core Network Integration</h2>
+  <p>The sensor can wait. A phone in a call cannot. Next, the core network, the central part that manages users, has to know where the device is, even when the satellite moves.</p>
+  <a href="mobile-6.html">Next: Core Network Integration →</a>
+</section>
+
+<!-- MARK COMPLETE -->
+<div class="complete-wrap">
+    <button class="complete-btn" id="completeBtn">MARK LESSON COMPLETE</button>
+    <div class="complete-msg" id="completeMsg"></div>
+</div>
+
+<!-- leoaf:bottom:start --><nav class="lc-bottom" id="lc-bottom" aria-label="Previous and next lessons"><a href="mobile-5.html" class="lc-link lc-prev" data-lc="prev" rel="prev"><span class="lc-dir">← Previous</span><span class="lc-title">Payload for D2D: What&#x27;s Actually New</span></a><a href="mobile-6.html" class="lc-link lc-next" data-lc="next" rel="next"><span class="lc-dir">Next →</span><span class="lc-title">Core Network Integration</span></a></nav><!-- leoaf:bottom:end -->
+
+</div>
+
+<button class="back-to-top" id="backToTop" title="Back to top">↑</button>
+
+<footer>© 2027 LEOAF · PART 9 · LESSON 07 OF 13</footer>
+
+<script>
+const canvas = document.getElementById('starsCanvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function initStars() { stars=[]; for(let i=0;i<180;i++) stars.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,size:Math.random()*1.5+0.4,speed:Math.random()*0.18+0.04,hue:Math.random()*360}); }
+function resizeCanvas() { canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resizeCanvas(); initStars(); window.addEventListener('resize', resizeCanvas);
+function animateStars() { ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{s.y-=s.speed;if(s.y<0){s.y=canvas.height;s.x=Math.random()*canvas.width;} ctx.beginPath();ctx.fillStyle=`hsl(${s.hue},80%,80%)`;ctx.arc(s.x,s.y,s.size,0,Math.PI*2);ctx.fill();}); requestAnimationFrame(animateStars); }
+animateStars();
+</script>
+
+<script src="../user_progress.js"></script>
+<script>
+const LESSON_ID = 'mobile-11';
+(function () {
+    function bounceToLogin(reason) {
+        console.error("Auth guard:", reason, "- redirecting to index.html");
+        window.location.replace("../index.html");
+    }
+    async function init() {
+        if (!(await window.LEOAF_AUTH.ready)) return;
+
+        const btn = document.getElementById('completeBtn');
+        const msg = document.getElementById('completeMsg');
+        function setDone(done) {
+            if (done) {
+                btn.textContent = '✓ COMPLETE — CLICK TO UNDO';
+                btn.classList.add('done');
+                btn.style.cssText = 'border-color:#39ff14;color:#39ff14;background:rgba(57,255,20,0.1);cursor:pointer;opacity:1;';
+                msg.style.color = '#39ff14';
+                msg.textContent = 'Lesson marked complete. Click again to undo.';
+            } else {
+                btn.textContent = 'MARK LESSON COMPLETE';
+                btn.classList.remove('done');
+                btn.style.cssText = '';
+                msg.style.color = '#ffffff55';
+                msg.textContent = 'Not yet marked complete.';
+            }
+        }
+        let mastered = [];
+        try { mastered = await getMasteredSections(); } catch (e) { console.error(e); }
+        setDone(mastered.includes(LESSON_ID));
+        btn.addEventListener('click', async () => {
+            const isCurrentlyDone = btn.classList.contains('done');
+            msg.style.color = '#00d9ff';
+            msg.textContent = 'Saving...';
+            const ok = await upsertSection(LESSON_ID, !isCurrentlyDone);
+            if (ok) { setDone(!isCurrentlyDone); }
+            else { msg.style.color = '#ff004f'; msg.textContent = 'Error saving. Try again.'; }
+        });
+        const btt = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => { btt.classList.toggle('visible', window.scrollY > 400); });
+        btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }
+    else { init(); }
+})();
+</script>
+
+<script id="leoaf-template-interactive">
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var duration = 7.94;
+  function update() {
+    var t = Number($('iot-time').value);
+    var n = Number($('iot-passes').value);
+    var knows = $('iot-knows').checked;
+    var store = $('iot-store').checked;
+    var passes = [];
+    for (var i = 0; i < n; i++) {
+      var start = n === 1 ? 51 : 4 + (51 - 4) * i / (n - 1);
+      passes.push({start: start, end: start + duration});
+    }
+    function x(v) { return 8 + v / 60 * 304; }
+    $('iot-time-out').textContent = t.toFixed(1) + ' min';
+    $('iot-time').setAttribute('aria-valuetext', t.toFixed(1) + ' minutes');
+    $('iot-passes-out').textContent = n;
+    var svg = '<rect x="8" y="28" width="304" height="38" fill="#eeeae0"/>';
+    passes.forEach(function (p, i) {
+      svg += '<rect x="' + x(p.start) + '" y="28" width="' + (x(p.end) - x(p.start)) + '" height="38" fill="#2364aa"/>';
+      svg += '<text x="' + ((x(p.start) + x(p.end)) / 2) + '" y="52" text-anchor="middle" fill="#fff" font-size="12">' + (i + 1) + '</text>';
+    });
+    for (var m = 0; m <= 60; m += 15) {
+      svg += '<text x="' + x(m) + '" y="88" text-anchor="' + (m === 0 ? 'start' : m === 60 ? 'end' : 'middle') + '" fill="#eeeae0" font-size="11">' + m + (m === 60 ? '' : '') + '</text>';
+    }
+    svg += '<path d="M' + x(58) + ' 12 L' + (x(58)-6) + ' 22 L' + (x(58)+6) + ' 22 Z" fill="#ff80a8"/>';
+    svg += '<line x1="' + x(58) + '" y1="22" x2="' + x(58) + '" y2="70" stroke="#ff80a8" stroke-width="2"/>';
+    svg += '<text x="8" y="18" fill="#eeeae0" font-size="11">Gateway contact at minute 58 →</text>';
+    svg += '<line x1="' + x(t) + '" y1="24" x2="' + x(t) + '" y2="72" stroke="#ffe066" stroke-width="3"/>';
+    svg += '<text x="160" y="110" text-anchor="middle" fill="#eeeae0" font-size="11">Minutes</text>';
+    $('iot-svg').innerHTML = svg;
+
+    var inside = passes.filter(function (p) { return t >= p.start && t < p.end; })[0];
+    var next = passes.filter(function (p) { return p.start > t; })[0];
+    var sensor;
+    if (inside) sensor = 'Awake, with coverage';
+    else if (knows) sensor = next ? 'Sleeping until minute ' + next.start.toFixed(1) : 'Sleeping until later coverage';
+    else sensor = 'Searching for a satellite';
+    $('iot-sensor').textContent = sensor;
+    $('iot-cover').textContent = (n * duration).toFixed(1) + ' of 60 min';
+
+    var collected = passes[0].start + 0.5;
+    var data;
+    if (t >= 58) data = 'Delivered at minute 58';
+    else if (store && t >= collected) data = 'Held on the satellite';
+    else data = 'Waiting on the sensor';
+    $('iot-data').textContent = data;
+    var note = knows ? 'The sensor knows the next pass, so it switches off its searching between passes.' : 'Without advance information, the sensor keeps searching during the gaps and uses more battery.';
+    note += ' ' + (store ? 'The first satellite collects the reading at minute ' + collected.toFixed(1) + ', or the sensor waits for that pass, and delivers it at minute 58.' : 'The reading stays on the sensor until minute 58, when a satellite also has a live connection to the gateway.');
+    if (store) note = (knows ? 'The sensor knows the next pass, so it switches off its searching between passes.' : 'Without advance information, the sensor keeps searching during the gaps and uses more battery.') + ' The first satellite collects the reading at minute ' + collected.toFixed(1) + ' and delivers it at minute 58.';
+    $('iot-note').textContent = note;
+  }
+  ['iot-time','iot-passes','iot-knows','iot-store'].forEach(function (id) {
+    $(id).addEventListener('input', update);
+    $(id).addEventListener('change', update);
+  });
+  $('iot-reset').addEventListener('click', function () {
+    $('iot-time').value = 30;
+    $('iot-passes').value = 2;
+    $('iot-knows').checked = true;
+    $('iot-store').checked = true;
+    update();
+  });
+  update();
+})();
+
+(function () {
+  function openTarget() {
+    var id = location.hash.slice(1);
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    var fold = target.closest('details');
+    while (fold) { fold.open = true; fold = fold.parentElement ? fold.parentElement.closest('details') : null; }
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+})();
+</script>
+<!-- leoaf:scripts:start --><script src="../course-data.js"></script><script src="../course-nav.js"></script><!-- leoaf:scripts:end --><script src="../site-menu.js" defer></script>
+<script id="interactive-floating-button">
+(function () {
+  var area = document.getElementById('tl-try');
+  if (!area) return;
+  function update() {
+    var r = area.getBoundingClientRect();
+    var buttons = document.querySelectorAll('.leoaf-top, #backToTop');
+    buttons.forEach(function (b) {
+      var q = b.getBoundingClientRect();
+      var overlap = q.width > 0 && q.height > 0 &&
+        q.left < r.right + 8 && q.right + 8 > r.left &&
+        q.top < r.bottom + 8 && q.bottom + 14 > r.top;
+      b.classList.toggle('avoid-interactive', overlap);
+    });
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  window.addEventListener('pageshow', update);
+  document.addEventListener('toggle', update, true);
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(update);
+    ro.observe(document.body);
+    ro.observe(area);
+  }
+  update();
+})();
+</script>
+</body>
+</html>

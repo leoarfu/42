@@ -14,7 +14,7 @@
     { name: 'Waveforms and access', purpose: 'Turn a link budget into data rate, and see how many users share a radio channel.', prereq: 'Part 2 (modulation and I/Q) and Part 4 (C/N₀). Part 5 is useful for beams and payloads.', lessons: ['m5-1', 'rf-12', 'm5-2', 'rf-16', 'm5-3', 'm5-4', 'rf-13', 'rf-14', 'rf-15', 'm5-5', 'm5-6', 'rf-23', 'm5-7'] },
     { name: 'User terminals and antennas', purpose: 'Understand how user terminals track moving satellites and hand over between them.', prereq: 'Parts 4, 5 and 6.', lessons: ['m6-1', 'm6-2', 'rf-18', 'm6-3', 'm6-4', 'm6-5', 'm6-6', 'm6-7'] },
     { name: 'Networks, laser links and ground stations', purpose: 'Follow data across laser links and down through gateways, and see how a fleet is operated.', prereq: 'Parts 3, 4, 6 and 7.', lessons: M(7, 1, 7).concat(M(8, 1, 7), ['rf-24']) },
-    { name: '5G NTN and direct-to-device', purpose: 'Learn how satellites connect directly to ordinary phones, and how 5G NTN integrates with a mobile network.', prereq: 'Parts 3, 4, 6 and 8.', recap: ['m5-5', 'm5-6'], lessons: MOB(1, 4).concat(['rf-22'], MOB(5, 10)) },
+    { name: '5G NTN and direct-to-device', purpose: 'Learn how satellites connect directly to ordinary phones, and how 5G NTN integrates with a mobile network.', prereq: 'Parts 3, 4, 6 and 8.', recap: ['m5-5', 'm5-6'], lessons: MOB(1, 4).concat(['rf-22'], MOB(5, 5), ['mobile-11'], MOB(6, 8), ['mobile-12'], MOB(9, 10)) },
     { name: 'Regulation, safety, economics and case studies', purpose: 'Put the technical system into its regulatory, operational and commercial setting.', prereq: 'Earlier parts as needed for each case study.', lessons: ['q1-5', 'q1-6', 'q1-7', 'q1-8', 'q1-9', 'q1-10'] }
   ];
 
@@ -108,6 +108,8 @@
     "mobile-8": ["Architecture Comparison, Revisited", "mobile-8"],
     "mobile-9": ["In-Service Operations & Troubleshooting", "mobile-9"],
     "mobile-10": ["Field Vocabulary", "mobile-10"],
+    "mobile-11": ["Can a small sensor talk to a satellite?", "mobile-11"],
+    "mobile-12": ["What happens when the satellite moves on?", "mobile-12"],
     "q1-5": ["Historical Failures — Iridium Original", "q1-5"],
     "q1-6": ["Historical Failures — Teledesic & O3b Gen1", "q1-6"],
     "q1-7": ["Starlink", "q1-7"],
@@ -118,7 +120,6 @@
   var open = ['m1-1', 'rf-1'];
 
   var planned = {
-    9: ['3GPP IoT-NTN (NB-IoT / eMTC) and Release 19 store-and-forward', 'NTN mobility, conditional handover, terrestrial interworking and paging'],
     10: ['Space debris, conjunctions, space situational awareness and disposal', 'Satellite and NTN security: jamming, spoofing and resilience', 'ITU regulation: filings, EPFD and direct-to-device rules', 'Constellation economics and cost per bit']
   };
 
