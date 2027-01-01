@@ -48,6 +48,8 @@
       if (launchHome && hasSession()) launchHome.textContent = 'Dashboard';
       return;
     }
+    // Dashboard: same header as the homepage, with its own sign-out button beside the logo.
+    if (here === 'dashboard.html' || here === '0dashboard.html') return;
     var nav = document.createElement('nav');
     nav.className = 'leoaf-menu';
     nav.setAttribute('aria-label', 'Site');
