@@ -128,6 +128,10 @@
         if (e.data.giscus.error) fail();
       });
     }
+    if (!isForum) {
+      load(); // Only called when the visitor first expands the widget.
+      return;
+    }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); load(); }
@@ -199,30 +203,141 @@
     });
   }
 
+  var widgetCss = (function () {
+    var W = '.lfw';
+    function imp(s) {
+      return s.split(';').filter(Boolean).map(function (d) { return d + '!important'; }).join(';');
+    }
+    function rule(sel, decls) { return sel + '{' + imp(decls) + '}'; }
+    return [
+      rule(W, 'all:initial;box-sizing:border-box;position:relative;z-index:5;display:block;width:auto;max-width:40rem;min-width:0;height:auto;margin:.55rem 0 .8rem;padding:0;border:1.5px solid #141414;border-left:4px solid #ff004f;border-radius:0;background:#f4f4f1;color:#141414;box-shadow:2px 2px 0 #141414;font:400 .88rem/1.3 ' + sans + ';text-align:left;letter-spacing:normal;text-transform:none;opacity:1;visibility:visible;white-space:normal;grid-column:1/-1;flex:1 1 100%;align-self:stretch'),
+      rule(W + ' *', 'box-sizing:border-box'),
+      rule(W + ' .lfw-bar', 'all:initial;box-sizing:border-box;display:flex;align-items:center;gap:.5rem;width:100%;height:36px;min-height:36px;max-height:36px;margin:0;padding:0 .65rem;border:0;border-radius:0;background:transparent;color:#141414;font:400 .86rem/1 ' + sans + ';text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden'),
+      rule(W + ' .lfw-bar:hover', 'background:#e9e9e4'),
+      W + ' .lfw-bar:focus-visible,' + W + ' a:focus-visible,' + W + ' .lfw-panel:focus-visible{outline:3px solid #006b88!important;outline-offset:-3px!important}',
+      rule(W + ' .lfw-bar svg', 'display:block;flex:none;width:18px;height:18px;margin:0;color:#c2003a'),
+      rule(W + ' .lfw-name', 'display:inline;flex:none;margin:0;padding:0;color:#141414;font:800 .92rem/1 ' + sans + ';letter-spacing:normal;text-transform:none'),
+      rule(W + ' .lfw-hint', 'display:block;flex:1 1 auto;min-width:0;margin:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3d3d3d;font:400 .84rem/1.2 ' + sans + ';letter-spacing:normal;text-transform:none'),
+      rule(W + ' .lfw-bar .lfw-chevron', 'color:#141414;margin-left:auto;transition:transform .15s ease'),
+      rule(W + ' .lfw-bar[aria-expanded="true"] .lfw-chevron', 'transform:rotate(180deg);color:#141414;margin-left:auto'),
+      rule(W + ' .lfw-panel', 'display:block;position:relative;width:auto;max-width:100%;max-height:min(45vh,380px);margin:0;padding:.55rem .65rem;border:0;border-top:1px solid #141414;background:#f4f4f1;color:#141414;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font:400 .88rem/1.4 ' + sans + ''),
+      rule(W + ' .lfw-panel[hidden],' + W + ' [hidden]', 'display:none'),
+      rule(W + ' .lfw-panel p', 'display:block;margin:.2rem 0 .5rem;padding:0;color:#3d3d3d;font:400 .86rem/1.4 ' + sans + ';text-align:left;text-transform:none;letter-spacing:normal'),
+      rule(W + ' ul', 'display:block;list-style:none;margin:0;padding:0'),
+      rule(W + ' li', 'display:block;margin:0;padding:0;border:0'),
+      rule(W + ' a', 'color:#c2003a;text-decoration:underline;text-underline-offset:2px'),
+      rule(W + ' a.lfw-thread', 'display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;margin:0;padding:.5rem 0;border:0;border-bottom:1px solid #c9c9c2;background:transparent;color:#141414;text-decoration:none;font:600 .9rem/1.3 ' + sans + ';min-height:36px'),
+      rule(W + ' a.lfw-thread:hover', 'color:#c2003a;text-decoration:underline'),
+      rule(W + ' .lfw-thread span', 'display:inline;min-width:0;margin:0;padding:0;color:inherit;font:inherit;overflow-wrap:anywhere'),
+      rule(W + ' time', 'flex:none;color:#555;font:400 .74rem/1.3 ' + type),
+      rule(W + ' a.lfw-open', 'display:inline-flex;align-items:center;min-height:34px;margin:.35rem 0 0;padding:0;font:700 .88rem/1.2 ' + sans),
+      rule(W + ' .lf-widget', 'display:block;width:100%;max-width:100%;margin:0;padding:0'),
+      rule(W + ' iframe', 'display:block;width:100%;max-width:100%;border:0'),
+      '@media (prefers-reduced-motion: reduce){' + W + ' .lfw-bar .lfw-chevron{transition:none!important}}',
+      '@media print{' + W + '{display:none!important}}'
+    ].join('\n');
+  })();
+
+  function buildWidget() {
+    var title = document.querySelector('main h1') || document.querySelector('h1');
+    var anchor = title;
+    if (!anchor) anchor = document.querySelector('body > header, body > main > header');
+    if (!anchor) return;
+
+    var box = el('section', 'lfw');
+    box.id = isLesson ? 'lesson-discussion' : 'page-forum';
+    box.setAttribute('aria-label', 'Forum');
+    var bar = el('button', 'lfw-bar');
+    bar.type = 'button';
+    bar.setAttribute('aria-expanded', 'false');
+    bar.setAttribute('aria-controls', box.id + '-panel');
+    bar.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="lfw-name">Forum</span><span class="lfw-hint"></span><svg class="lfw-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>';
+    var hint = bar.querySelector('.lfw-hint');
+    hint.textContent = isLesson ? 'Discuss this lesson' : 'Read and join the discussion';
+    var panel = el('div', 'lfw-panel');
+    panel.id = box.id + '-panel';
+    panel.hidden = true;
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-label', 'Forum discussions');
+    panel.tabIndex = 0;
+    box.appendChild(bar);
+    box.appendChild(panel);
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    if (here === 'reset-password.html') {
+      var header = anchor.closest('.ministry-header');
+      if (header && header.parentNode) header.parentNode.insertBefore(box, header.nextSibling);
+    }
+
+    var threadsPromise = null;
+    function threads() {
+      if (!threadsPromise) threadsPromise = latest();
+      return threadsPromise;
+    }
+    if (!isLesson && configured) {
+      threads().then(function (list) {
+        if (list.length) hint.textContent = 'Latest: ' + list[0].title;
+        else hint.textContent = 'Be the first to ask';
+      });
+    }
+
+    var filled = false;
+    function fill() {
+      if (filled) return;
+      filled = true;
+      if (isLesson) {
+        panel.appendChild(el('p', null, 'Discuss this lesson — comments appear in the forum.'));
+        embed(panel);
+      } else {
+        var msg = el('p', null, configured ? 'Loading the latest threads…' : 'Forum opening soon.');
+        var list = el('ul');
+        panel.appendChild(msg);
+        panel.appendChild(list);
+        threads().then(function (items) {
+          if (!items.length) {
+            msg.textContent = configured ? 'No threads yet. Be the first to ask.' : 'Forum opening soon.';
+            return;
+          }
+          msg.hidden = true;
+          items.forEach(function (t) {
+            var li = el('li');
+            var a = link(t.url, null, 'lfw-thread');
+            a.appendChild(el('span', null, t.title));
+            var d = new Date(t.date);
+            if (t.date && !isNaN(d)) {
+              var time = el('time', null, d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+              time.dateTime = d.toISOString();
+              a.appendChild(time);
+            }
+            li.appendChild(a);
+            list.appendChild(li);
+          });
+        });
+        panel.appendChild(link(href('forum.html'), 'Open full forum →', 'lfw-open'));
+      }
+    }
+    bar.addEventListener('click', function () {
+      var open = bar.getAttribute('aria-expanded') !== 'true';
+      if (open) fill();
+      bar.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) {
+        bar.setAttribute('aria-expanded', 'false');
+        panel.hidden = true;
+        bar.focus();
+      }
+    });
+  }
+
   function build() {
     if (document.head && /leoaf:redirect:start/.test(document.head.innerHTML)) return;
-    if (!isHome && !isForum && !isLesson) return;
+    // The shared menu loads this script on every non-redirect page.
     var style = document.createElement('style');
     style.id = 'leoaf-forum-css';
-    style.textContent = css;
+    style.textContent = css + '\n' + widgetCss;
     document.head.appendChild(style);
 
-    if (isHome) {
-      var intro = document.querySelector('.hero-intro');
-      if (intro) {
-        var home = el('section', 'leoaf-forum lf-home');
-        home.id = 'home-forum';
-        home.setAttribute('aria-labelledby', 'home-forum-title');
-        var h = el('h2', null, 'Latest from the forum');
-        h.id = 'home-forum-title';
-        home.appendChild(h);
-        renderLatest(home, 3);
-        home.appendChild(link(href('forum.html'), 'Open the forum →', 'lf-open'));
-        intro.parentNode.insertBefore(home, intro.nextSibling);
-        home.parentNode.style.paddingBottom = '14px';
-      }
-      return;
-    }
     if (isForum) {
       var l = document.getElementById('forum-latest');
       if (l) renderLatest(l, 10);
@@ -244,17 +359,7 @@
       if (g) embed(g);
       return;
     }
-    var box = el('section', 'leoaf-forum lf-lesson');
-    box.id = 'lesson-discussion';
-    box.setAttribute('aria-labelledby', 'lesson-discussion-title');
-    var title = el('h2', null, 'Discuss this lesson');
-    title.id = 'lesson-discussion-title';
-    box.appendChild(title);
-    box.appendChild(el('p', null, 'Discuss this lesson — comments appear in the forum.'));
-    var footer = document.querySelector('footer');
-    if (footer && footer.parentNode) footer.parentNode.insertBefore(box, footer);
-    else document.body.appendChild(box);
-    embed(box);
+    buildWidget();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);

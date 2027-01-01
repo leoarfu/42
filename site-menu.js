@@ -1,4 +1,4 @@
-/* LEOAF site menu: Home · Course · Glossary · Forum · Blast-off / Dashboard.
+/* LEOAF site menu: Home · Course · Glossary · Blast-off / Dashboard.
    One shared script for every page. It finds the site root from its own URL. */
 (function () {
   'use strict';
@@ -19,8 +19,6 @@
     '.leoaf-menu .lm-auth{margin-left:auto;padding:2px 10px;border:2px solid #141414;background:#f4f4f1;font:inherit;cursor:pointer;min-height:36px;color:#141414;text-decoration:none;display:inline-flex;align-items:center}',
     '.leoaf-menu .lm-auth:hover{background:#141414;color:#f4f4f1}',
     '@media(max-width:640px){.leoaf-menu{gap:2px 14px;padding:2px 12px;font-size:14px}.leoaf-menu a{min-height:34px}.leoaf-menu .lm-auth{min-height:32px;padding:1px 8px}}',
-
-    '@media(max-width:480px){.leoaf-menu{flex-wrap:nowrap;gap:2px 10px;padding:2px 10px;font-size:13.5px;white-space:nowrap}.leoaf-menu .lm-auth{padding:1px 7px}}',
     '#launchBtn[hidden]{display:none!important}',
     '@media print{.leoaf-menu{display:none}}'
   ].join('\n');
@@ -35,6 +33,13 @@
       }
     } catch (e) {}
     return false;
+  }
+
+  function simpleLink(url, text) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.textContent = text;
+    return a;
   }
 
   function build() {
@@ -55,7 +60,24 @@
     var nav = document.createElement('nav');
     nav.className = 'leoaf-menu';
     nav.setAttribute('aria-label', 'Site');
-    var items = [['index.html', 'Home'], ['course.html', 'Course'], ['glossary.html', 'Glossary'], ['forum.html', 'Forum']];
+    if (here === 'forum.html') {
+      // The forum has its own short navigation only.
+      nav.appendChild(simpleLink(href('index.html?overview=1'), 'Home'));
+      nav.appendChild(simpleLink(href('dashboard.html'), 'Dashboard'));
+      var back = simpleLink(href('index.html?overview=1'), 'Back');
+      back.addEventListener('click', function (e) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var previous = null;
+        try { previous = document.referrer ? new URL(document.referrer) : null; } catch (err) {}
+        if (previous && previous.origin === location.origin && history.length > 1) history.back();
+        else location.href = href('index.html?overview=1');
+      });
+      nav.appendChild(back);
+      document.body.insertBefore(nav, document.body.firstChild);
+      return;
+    }
+    var items = [['index.html', 'Home'], ['course.html', 'Course'], ['glossary.html', 'Glossary']];
     items.forEach(function (it) {
       var a = document.createElement('a');
       a.href = href(it[0] === 'index.html' ? 'index.html?overview=1' : it[0]);
@@ -233,7 +255,7 @@
     }
     (b.__leoafAdd || b.addEventListener.bind(b))('click', function () {
       window.scrollTo({ top: 0, left: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
-      var target = document.querySelector('.skip-link') || document.querySelector('header a, h1');
+      var target = document.querySelector('header.masthead a, .leoaf-menu a, header a, h1');
       if (target && target.focus) {
         if (!target.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT)$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
         try { target.focus({ preventScroll: true }); } catch (e) {}
@@ -257,7 +279,37 @@
   else build();
 })();
 
-/* Forum components: only the homepage, the forum page and the 95 lessons need them. */
+
+/* Skip links stay out of sight until reached with the keyboard. */
+(function () {
+  'use strict';
+  if (document.head && /leoaf:redirect:start/.test(document.head.innerHTML)) return;
+  var sel = '.skip-link, .skip-nav, .skip-to-content, a[class*="skip"]';
+  var hidden = [
+    'position:fixed!important','top:0!important','left:0!important','width:1px!important','height:1px!important',
+    'min-width:0!important','min-height:0!important','margin:0!important','padding:0!important','overflow:hidden!important',
+    'clip-path:inset(50%)!important','clip:rect(0,0,0,0)!important','white-space:nowrap!important','border:0!important','transform:none!important'
+  ].join(';');
+  var shown = [
+    'position:fixed!important','top:.5rem!important','left:.5rem!important','width:auto!important','height:auto!important',
+    'margin:0!important','padding:.5rem .8rem!important','overflow:visible!important','clip-path:none!important','clip:auto!important',
+    'white-space:nowrap!important','transform:none!important','visibility:visible!important','opacity:1!important','z-index:2147483000!important',
+    'background:#141414!important','color:#f4f4f1!important','outline:3px solid #00d9ff!important','outline-offset:2px!important','pointer-events:auto!important'
+  ].join(';');
+  var style=document.createElement('style');
+  style.id='leoaf-skip-css';
+  style.textContent='a.leoaf-skip{'+hidden+'}a.leoaf-skip:focus-visible{'+shown+'}';
+  (document.head||document.documentElement).appendChild(style);
+  function mark(){
+    var list=document.querySelectorAll(sel);
+    for(var i=0;i<list.length;i++) list[i].classList.add('leoaf-skip');
+    var links=document.querySelectorAll('a[href^="#"]');
+    for(var j=0;j<links.length;j++) if(/^\s*skip\s+to\b/i.test(links[j].textContent||'')) links[j].classList.add('leoaf-skip');
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+
+/* Forum components: every non-redirect page. */
 (function () {
   'use strict';
   if (document.head && /leoaf:redirect:start/.test(document.head.innerHTML)) return;
@@ -265,7 +317,6 @@
   if (!script || !script.src) return;
   var root = new URL('.', script.src);
   var here = location.pathname.slice(root.pathname.length) || 'index.html';
-  if (!/^(index\.html|0index\.html|forum\.html|m[1-8]-\d+\.html|q1-(5|6|7|8|9|10)\.html|electro\/rf-\d+\.html|mobile\/mobile-\d+\.html)$/.test(here)) return;
   var s = document.createElement('script');
   s.src = new URL('site-forum.js', root).href;
   s.async = false;
