@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOBILE-09 — In-Service Operations & Troubleshooting · LEOAF Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="any" type="image/x-icon">
+<meta name="theme-color" content="#F2F0E8">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; -webkit-text-size-adjust:100%; }
+body {
+  font-family:'Source Serif 4',Georgia,serif;
+  background:#F2F0E8;
+  color:#17232E;
+  min-height:100vh;
+  line-height:1.6;
+}
+::selection { background:#D4590A; color:#F2F0E8; }
+
+/* ---- top bar ---- */
+header.topbar {
+  background:#F2F0E8f2;
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid #D3CFC0;
+  position:sticky; top:0; z-index:100;
+  padding:14px clamp(1.25rem,5vw,3.5rem);
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px;
+}
+.brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.brand-mark { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:2px; color:#17232E; }
+.brand-mark span { color:#D4590A; }
+.brand-sub { font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#566072; letter-spacing:1.5px; border-left:1px solid #D3CFC0; padding-left:10px; }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.hub-link { font-family:'Space Grotesk',sans-serif; font-size:11px; letter-spacing:1px; color:#566072; text-decoration:none; padding:6px 12px; border:1px solid #D3CFC0; transition:.15s; }
+.hub-link:hover { border-color:#D4590A; color:#D4590A; }
+
+/* signature element: signal bars */
+.signal-bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
+.signal-bars i { display:block; width:3px; background:#D3CFC0; border-radius:1px; }
+.signal-bars i:nth-child(1){height:25%;} .signal-bars i:nth-child(2){height:45%;}
+.signal-bars i:nth-child(3){height:65%;} .signal-bars i:nth-child(4){height:82%;}
+.signal-bars i:nth-child(5){height:100%;}
+.signal-bars i.lit { background:#D4590A; }
+
+/* ---- breadcrumb / position ---- */
+.posbar {
+  padding:10px clamp(1.25rem,5vw,3.5rem);
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#566072;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  border-bottom:1px solid #E4E1D6;
+}
+.posbar a { color:#8a6a4a; text-decoration:none; }
+.posbar a:hover { color:#D4590A; }
+
+/* ---- layout ---- */
+.wrap { max-width:760px; margin:0 auto; padding:0 clamp(1.25rem,5vw,3.5rem) 90px; }
+.lesson-head { padding:36px 0 26px; border-bottom:2px solid #17232E; margin-bottom:34px; }
+.lesson-tag { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#D4590A; letter-spacing:2.5px; margin-bottom:12px; text-transform:uppercase; }
+.lesson-head h1 { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(24px,4vw,36px); line-height:1.15; margin-bottom:14px; letter-spacing:-.3px; }
+.lesson-intro { font-size:15.5px; line-height:1.85; color:#3b4552; }
+.lesson-intro em, .lesson-intro i { color:#8a6a4a; font-style:italic; }
+
+.section { margin-bottom:42px; }
+.section h2 {
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;
+  letter-spacing:1.5px; text-transform:uppercase; color:#17232E;
+  padding-bottom:9px; margin-bottom:16px; border-bottom:2px solid #D4590A;
+  scroll-margin-top:70px;
+}
+.section h3 {
+  font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12.5px;
+  letter-spacing:.5px; color:#8a6a4a; margin:22px 0 10px; text-transform:uppercase;
+}
+.section p { font-size:15px; line-height:1.85; margin-bottom:14px; color:#242f3a; }
+.section ul, .section ol { margin:0 0 16px 0; padding-left:0; }
+.section li { list-style:none; font-size:15px; line-height:1.8; margin-bottom:8px; padding-left:22px; position:relative; color:#242f3a; }
+.section ul li::before { content:'—'; position:absolute; left:0; color:#D4590A; }
+.section ol { counter-reset:ol; }
+.section ol li { counter-increment:ol; }
+.section ol li::before { content:counter(ol)'.'; position:absolute; left:0; color:#D4590A; font-family:'IBM Plex Mono',monospace; font-size:13px; }
+.section strong { color:#17232E; font-weight:700; }
+
+/* ---- data table ---- */
+.dtable { width:100%; border-collapse:collapse; margin:18px 0 22px; font-size:13.5px; }
+.dtable th { font-family:'Space Grotesk',sans-serif; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; text-align:left; color:#566072; padding:8px 12px; border-bottom:2px solid #17232E; }
+.dtable td { padding:9px 12px; border-bottom:1px solid #E4E1D6; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#242f3a; }
+.dtable tr:last-child td { border-bottom:1px solid #17232E; }
+.dtable-note { font-size:11.5px; color:#8a6a4a; font-style:italic; margin-top:-14px; margin-bottom:22px; }
+
+/* ---- know cold panel ---- */
+.knowcold { background:#FBFAF6; border:1.5px solid #17232E; padding:22px 26px; margin:38px 0; position:relative; }
+.knowcold::before { content:'KNOW COLD'; position:absolute; top:-11px; left:20px; background:#F2F0E8; padding:0 10px; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#D4590A; font-weight:700; }
+.knowcold ul { margin:6px 0 0; }
+.knowcold li { font-size:13.5px; line-height:1.75; padding-left:16px; margin-bottom:9px; color:#242f3a; }
+.knowcold li::before { content:'▸'; color:#D4590A; }
+.knowcold li b, .knowcold li strong { font-family:'IBM Plex Mono',monospace; color:#17232E; }
+.knowcold-empty { font-size:13px; font-style:italic; color:#8a6a4a; }
+
+/* ---- python block (deliberate dark inversion) ---- */
+.pyblock { background:#17232E; color:#EDEAE0; padding:24px 26px; margin:30px 0; }
+.pyblock .py-label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#D4590A; margin-bottom:14px; }
+.pyblock pre { font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.7; overflow-x:auto; white-space:pre; color:#EDEAE0; }
+.pyblock pre .c { color:#7d8a97; } /* comment */
+
+/* ---- reflection ---- */
+.reflection { margin:38px 0; }
+.reflection h2 { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:#17232E; padding-bottom:9px; margin-bottom:16px; border-bottom:2px solid #17232E; }
+.reflection ol { counter-reset:rf; }
+.reflection li { list-style:none; counter-increment:rf; font-size:14.5px; line-height:1.85; margin-bottom:16px; padding-left:30px; position:relative; color:#3b4552; }
+.reflection li::before { content:counter(rf); position:absolute; left:0; top:0; width:20px; height:20px; border:1.5px solid #D4590A; color:#D4590A; font-family:'IBM Plex Mono',monospace; font-size:11px; display:flex; align-items:center; justify-content:center; }
+
+/* ---- sources ---- */
+.sources { margin:32px 0 8px; padding-top:18px; border-top:1px solid #D3CFC0; }
+.sources h2 { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#8a6a4a; margin-bottom:10px; }
+.sources li { font-size:12px; line-height:1.7; color:#566072; padding-left:14px; position:relative; margin-bottom:5px; list-style:none; }
+.sources li::before { content:'·'; position:absolute; left:0; color:#8a6a4a; }
+
+/* ---- verify flag ---- */
+.verify { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.5px; color:#a34a00; background:#F3DFC6; border:1px solid #D4590A55; padding:2px 8px; margin-left:6px; }
+
+/* ---- complete button ---- */
+.complete-wrap { margin:44px 0 20px; padding:22px 0; border-top:1px solid #D3CFC0; border-bottom:1px solid #D3CFC0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+.complete-btn {
+  font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12px; letter-spacing:1px;
+  background:#17232E; color:#F2F0E8; border:none; padding:13px 22px; cursor:pointer; transition:.2s;
+}
+.complete-btn:hover { background:#D4590A; }
+.complete-btn.done { background:#1D7A4C; }
+.complete-btn.done:hover { background:#155c39; }
+.complete-msg { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8a6a4a; }
+
+/* ---- prev/next nav ---- */
+.pagenav { display:flex; justify-content:space-between; gap:16px; margin:24px 0 50px; }
+.pagenav a { flex:1; text-decoration:none; border:1px solid #D3CFC0; padding:16px 18px; transition:.15s; }
+.pagenav a:hover { border-color:#D4590A; }
+.pagenav .dir { font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:1.5px; color:#8a6a4a; display:block; margin-bottom:5px; }
+.pagenav .ttl { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13.5px; color:#17232E; }
+.pagenav .next { text-align:right; }
+
+footer.sitefoot { text-align:center; padding:26px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a6a4a; letter-spacing:1px; }
+
+@media (max-width:600px){
+  .pagenav { flex-direction:column; }
+  .brand-sub { display:none; }
+}
+</style><!-- leoaf:stage2:css --><style>
+.tw{overflow-x:auto;max-width:100%;margin:18px 0 22px}
+.tw .dtable{margin:0}
+.dtable td,.dtable th{overflow-wrap:anywhere}
+.calc{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.75;background:#FBFAF6;border:1px solid #D3CFC0;padding:14px 16px;margin:16px 0 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.section a,.sources a{color:#a0440c;overflow-wrap:anywhere}
+details.check{border:1px solid #D3CFC0;padding:10px 14px;margin:10px 0;background:#FBFAF6;font-size:14px;line-height:1.7}
+details.check summary{cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.section code,.knowcold code{font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:500px){.dtable td,.dtable th{padding:7px 6px;font-size:12px}}
+</style>
+<!-- leoaf:css:start --><link rel="stylesheet" href="../course.css"><!-- leoaf:css:end --><!-- leoaf:auth:start --><style>html:not([data-leoaf-auth="allowed"]),html:not([data-leoaf-auth="allowed"]) body{background:#f4f4f1!important}
+html:not([data-leoaf-auth="allowed"]) body,html:not([data-leoaf-auth="allowed"]) body *:not(#leoaf-auth-notice):not(#leoaf-auth-notice *){visibility:hidden!important;pointer-events:none!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice{visibility:visible!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:16px!important;padding:32px 8vw!important;background:#f4f4f1!important;color:#141414!important;font:18px/1.5 Arial,sans-serif!important;box-sizing:border-box!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice *{visibility:visible!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice h1{font:700 32px/1.1 Arial,sans-serif!important;margin:0!important;color:#141414!important;border-top:4px solid #ff004f;padding-top:16px}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice p{max-width:560px;margin:0!important;color:#141414!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice a{color:#006b88!important;text-decoration:underline}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice button{font:inherit;padding:8px 16px;background:#141414;color:#fff;border:0;cursor:pointer}</style><script>document.documentElement.classList.add("leoaf-locked");</script><script src="../course-auth.js" data-file="mobile/mobile-9.html"></script><script>if(!window.LEOAF_AUTH){document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("div");n.id="leoaf-auth-notice";n.setAttribute("role","alert");n.textContent="The sign-in check could not be loaded. This page remains closed. Check your connection and reload the page.";document.body.appendChild(n);});}</script><noscript><style>html body::after{content:"JavaScript is required to sign in and read this page. Enable JavaScript and reload.";visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#f4f4f1;color:#141414;padding:32px;font:18px Arial,sans-serif}</style></noscript><!-- leoaf:auth:end --></head>
+<body data-leoaf-lesson="mobile-9">
+
+<header class="topbar">
+  <a href="../index.html?overview=1" class="brand">
+    <span class="brand-mark">LEOAF </span>
+    <span class="brand-sub">DIRECT-TO-DEVICE &amp; 5G NTN</span>
+  </a>
+  <div class="topbar-right">
+    <div class="signal-bars" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class=""></i></div>
+    <a href="../course.html#part-9" class="hub-link">COURSE INDEX</a>
+  </div>
+</header><!-- leoaf:top:start --><nav class="lc-top" id="lc-top" aria-label="Course position"><span class="lc-pos">Part 9, lesson 10 of 11 — 5G NTN and direct-to-device</span><span class="lc-links"><a href="../course.html#part-9">Course index</a></span></nav><!-- leoaf:top:end -->
+
+
+<div class="posbar">
+  <span><a href="../course.html#part-9">COURSE</a> &nbsp;/&nbsp; PART 9</span>
+  <span>5G NTN AND DIRECT-TO-DEVICE</span>
+</div>
+
+<div class="wrap">
+  <div class="lesson-head">
+    <div class="lesson-tag">MOBILE-09</div>
+    <h1>In-Service Operations &amp; Troubleshooting</h1>
+    <p class="lesson-intro">A working satellite connection still has to survive the satellite moving away, changes of gateway, and changes in signal strength. This lesson explains those transitions and gives a way to investigate a failure.</p>
+  </div>
+  <div class="section">
+    <h2>1. Two different kinds of switch</h2>
+
+<p>A LEO satellite is visible only for a short time. For a 550 km orbit, an overhead pass above 10° elevation lasts about 7.94 minutes. Keeping a phone connected therefore requires planned changes.</p>
+<ul>
+<li>A <strong>service link switch</strong> changes the satellite payload serving the phone.</li>
+<li>A <strong>feeder link switchover</strong> changes the gateway connected to a satellite payload. It is a transport-network procedure, although it may also move the affected phones between gNBs.</li>
+</ul>
+<p>In a <strong>hard</strong> switch, there is no overlap, and the radio link may be interrupted. In a <strong>soft</strong> switch, the old and new connections overlap for a time. For a soft feeder link switchover, the satellite can connect to more than one gateway during the transition.</p>
+
+  </div>
+  <div class="section">
+    <h2>2. Handover and conditional handover</h2>
+
+<p>A handover moves a connected phone to another cell. In a normal handover, the network sends a handover command and the phone executes it. In a <strong>conditional handover</strong> (CHO), the network sends the configuration in advance, and the phone executes the handover only when one or more conditions are met. Sending the configuration early is useful because the satellite's movement can be predicted and because signalling takes time to cross the satellite link.</p>
+<p>For NTN, TS 38.300 adds these CHO trigger conditions:</p>
+<ul>
+<li>the measurement-based event A4;</li>
+<li>a time-based trigger;</li>
+<li>a location-based trigger.</li>
+</ul>
+<p>RACH-less handover, in which the phone can access the target without the usual random-access procedure, is also supported in NTN.</p>
+<p>Some satellite changes do not require the phone to change its cell identity. With a transparent payload and quasi-Earth-fixed beams, if the next satellite uses the same SSB frequency and the same gNB, the network can use <strong>satellite switch with re-synchronization</strong>. The physical cell identity stays the same over that geographical area, and the phone re-synchronizes with the new satellite. The network can announce when a cell will stop serving its current area with the <code>t-Service</code> field.</p>
+<p>The phone can also move between satellite and terrestrial networks. The satellite network may broadcast information about terrestrial coverage areas and their frequencies in SIB25. The phone can use that information to skip terrestrial measurements where they are not needed.</p>
+
+  </div>
+  <div class="section">
+    <h2>3. Loss of timing and frequency information</h2>
+
+<p>An NR-NTN phone needs a valid GNSS position, satellite ephemeris and Common TA parameters before it transmits. If any of these is missing, it must not transmit until the required information is available again.</p>
+<p>The network sets a validity duration for its assistance information, in seconds. The phone runs timer T430 for that duration and should obtain SIB19 again before it expires. If T430 expires while the phone is connected, the phone treats uplink synchronization as lost and acquires SIB19.</p>
+<p>Incorrect information changes the correction the phone applies. Two illustrative errors at 1.9 GHz:</p>
+<div class="calc">Distance error of 1 km:
+  round-trip timing error = 2 × 1,000 m / c = 6.67 µs
+
+Radial-speed error of 100 m/s:
+  Doppler error = 100 / c × 1.9 GHz = 633.8 Hz</div>
+<p>The largest Doppler shift occurs near the horizon: about 44.27 kHz at 1.9 GHz and 550 km. For an overhead pass, the Doppler shift is zero when the satellite is overhead, but the Doppler shift changes fastest there. In the simplified model, that rate is about 611 Hz per second. The slope of the propagation delay behaves the other way: delay changes fastest near the horizon, where the line-of-sight speed is greatest.</p>
+
+  </div>
+  <div class="section">
+    <h2>4. Loss of signal strength</h2>
+
+<p>Even with correct timing, the received signal can become too weak. The distance itself changes during a pass. At 550 km and 1.9 GHz:</p>
+<div class="tw"><table class="dtable"><thead><tr><th>Elevation</th><th>Slant range</th><th>Free-space path loss</th></tr></thead><tbody><tr><td>90°</td><td>550.0 km</td><td>152.83 dB</td></tr><tr><td>10°</td><td>1,815.1 km</td><td>163.20 dB</td></tr><tr><td>0°</td><td>2,703.8 km</td><td>166.66 dB</td></tr></tbody></table></div>
+<div class="calc">Increase from overhead to 10°:
+  20 × log10(1,815.1 / 550) = 10.37 dB</div>
+<p>ITU-R P.618 lists other effects on Earth-space links. Absorption by atmospheric gases, and absorption and scattering by rain and clouds, are especially important above about 10 GHz. Non-ionized atmospheric effects can also be critical at low elevation angles. The local environment, including buildings and trees, can attenuate the signal. These effects are additional to free-space path loss.</p>
+<p>Sharing also matters. Suppose a satellite divides a fixed amount of transmit power equally among users, and transmits to all of them at the same time. If the number of users rises from one to four, each user's share falls by 10 × log10(4) = 6.02 dB. This is an illustrative assumption; a real scheduler may divide time, frequency and power differently.</p>
+<p>A connected phone monitors reference signals. It declares a <strong>radio link failure</strong> in several cases, including expiry of a timer after the physical layer reports radio problems, failure of the random-access procedure, and RLC failure.</p>
+
+  </div>
+  <div class="section">
+    <h2>5. A diagnostic sequence</h2>
+
+<p>The following sequence is a practical checklist for this course, not a procedure mandated by 3GPP. Start with the layer suggested by the symptom if that symptom is clear. For example, a registration rejection with a location-related cause points directly to the checks in step 4.</p>
+<ol>
+<li><strong>Coverage and scope.</strong> Was a suitable satellite above the minimum elevation? Is the affected area within a coverage gap? Check whether one phone, one beam, one gateway or many gateways are affected, and whether the failure coincides with a scheduled switchover.</li>
+<li><strong>Synchronization.</strong> Check GNSS availability, the age of the ephemeris, T430 expiry, timing advance and residual frequency offset.</li>
+<li><strong>Received signal and load.</strong> Compare received signal strength and quality with what the link budget expects at that elevation. Look for obstruction, weather affecting the relevant band, and heavy use of the beam. Check the service link and the feeder link separately.</li>
+<li><strong>Handover and core.</strong> Check which handover conditions were configured and whether the phone reached the target. Then check registration, location checks, tracking-area configuration and session setup in the core.</li>
+</ol>
+<div class="tw"><table class="dtable"><thead><tr><th>Observation</th><th>Possible cause to check</th></tr></thead><tbody><tr><td>Many phones in one area lose service at the same scheduled time</td><td>A hard switchover, or a problem with the next gateway or satellite</td></tr><tr><td>One phone stops transmitting while it can still hear the satellite</td><td>Invalid GNSS or expired assistance information</td></tr><tr><td>Phones fail mainly at low elevation</td><td>Longer path, obstruction or late handover</td></tr><tr><td>A phone hears the cell but its registration is rejected</td><td>Operator restrictions or a location where the selected network may not serve the phone</td></tr></tbody></table></div>
+<p>These observations suggest checks; none of them proves a single cause.</p>
+
+  </div>
+  <div class="section">
+    <h2>6. Measuring the result</h2>
+
+<p>Operators can track whether changes improve service by counting events over a defined period. The two indicators below are simple teaching examples, not a list of standardised 3GPP counters.</p>
+<div class="calc">Handover success rate
+  = successful handovers / handover attempts
+  = 95 / 100 = 95 %
+
+Service availability over one day
+  = time with service / total time
+  = (1,440 min − 12 min) / 1,440 min
+  = 99.17 %</div>
+<p>Break these indicators down by satellite, gateway, beam and elevation where possible. A single average can hide a fault that affects only one gateway or only low-elevation connections. Define exactly what counts as an attempt or as available time before comparing two periods.</p>
+
+  </div>
+  <div class="knowcold-wrap"><div class="knowcold"><ul><li><b>Service link switch</b> — changes the serving satellite payload.</li><li><b>Feeder link switchover</b> — changes the gateway serving a payload.</li><li><b>Conditional handover</b> — configured in advance; executed by the phone when its conditions are met.</li><li><b>NTN CHO triggers</b> — include A4, time and location.</li><li><b>T430</b> — validity of NTN assistance information; expiry means uplink synchronization is lost.</li><li><b>Path loss</b> — at 550 km, about 10.37 dB more at 10° elevation than overhead.</li></ul></div></div>
+  <div class="reflection"><h2>Reflection</h2><ol><li>Why can the network prepare a conditional handover before a LEO satellite leaves the area?</li><li>Many users lose service at once, and the time matches a gateway change. Which link would you investigate first?</li><li>Why can a phone receive a satellite signal and still be unable to transmit?</li></ol></div>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.3gpp.org/ftp/Specs/archive/38_series/38.300/38300-j50.zip">3GPP TS 38.300 V19.5.0</a> — clauses 9.2.3.4, 9.2.7, 16.14.2, 16.14.3 and 16.14.4.</li><li><a href="https://www.3gpp.org/ftp/Specs/archive/38_series/38.331/38331-i00.zip">3GPP TS 38.331 V18.0.0</a> — clause 5.2.2.6, T430 expiry, and the t-Service and ntn-UlSyncValidityDuration field descriptions.</li><li><a href="https://www.3gpp.org/ftp/Specs/archive/23_series/23.501/23501-j90.zip">3GPP TS 23.501 V19.9.0</a> — clauses 5.4.10 and 5.4.11.4, restrictions and location verification.</li><li><a href="https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.618-14-202308-I!!PDF-E.pdf">Recommendation ITU-R P.618-14 (08/2023)</a> — Annex 1, introduction.</li><li><a href="../m4-1.html">M4-1</a> — free-space path loss.</li><li>Numerical examples: computed for a circular 550 km orbit, or illustrative counts stated in the text.</li></ul></div>
+
+  <div class="complete-wrap">
+    <button class="complete-btn" id="completeBtn">MARK LESSON COMPLETE</button>
+    <span class="complete-msg" id="completeMsg">Checking status...</span>
+  </div>
+
+  <!-- leoaf:bottom:start --><nav class="lc-bottom" id="lc-bottom" aria-label="Previous and next lessons"><a href="mobile-8.html" class="lc-link lc-prev" data-lc="prev" rel="prev"><span class="lc-dir">← Previous</span><span class="lc-title">Architecture Comparison, Revisited</span></a><a href="mobile-10.html" class="lc-link lc-next" data-lc="next" rel="next"><span class="lc-dir">Next →</span><span class="lc-title">Field Vocabulary</span></a></nav><!-- leoaf:bottom:end -->
+</div>
+<footer class="sitefoot">LEOAF · 5G NTN AND DIRECT-TO-DEVICE · SELF-DIRECTED STUDY, NOT A CREDENTIAL</footer>
+
+<script src="../user_progress.js"></script>
+<script>
+const LESSON_ID = 'mobile-9';
+(function () {
+    function bounceToLogin(reason) {
+        console.error("Auth guard:", reason, "- redirecting to ../index.html");
+        window.location.replace("../index.html");
+    }
+    async function init() {
+        if (!(await window.LEOAF_AUTH.ready)) return;
+
+        const btn = document.getElementById('completeBtn');
+        const msg = document.getElementById('completeMsg');
+        function setDone(done) {
+            if (done) {
+                btn.textContent = 'MARKED COMPLETE — CLICK TO UNDO';
+                btn.classList.add('done');
+                msg.textContent = 'Saved. Click again to undo.';
+            } else {
+                btn.textContent = 'MARK LESSON COMPLETE';
+                btn.classList.remove('done');
+                msg.textContent = 'Not yet marked complete.';
+            }
+        }
+        let mastered = [];
+        try { mastered = await getMasteredSections(); } catch (e) { console.error(e); }
+        setDone(mastered.includes(LESSON_ID));
+        btn.addEventListener('click', async () => {
+            const isCurrentlyDone = btn.classList.contains('done');
+            msg.textContent = 'Saving...';
+            const ok = await upsertSection(LESSON_ID, !isCurrentlyDone);
+            if (ok) {
+                setDone(!isCurrentlyDone);
+                if (!isCurrentlyDone) {
+                    msg.textContent = 'Saved. Moving to next lesson...';
+                    setTimeout(() => { window.location.href = window.LEOAF_NEXT(); }, 700);
+                }
+            } else {
+                msg.textContent = 'Error saving. Try again.';
+            }
+        });
+    }
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }
+    else { init(); }
+})();
+</script>
+
+<!-- leoaf:scripts:start --><script src="../course-data.js"></script><script src="../course-nav.js"></script><!-- leoaf:scripts:end --><script src="../site-menu.js" defer></script>
+</body>
+</html>

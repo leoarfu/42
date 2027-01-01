@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mission Dashboard — LEOAF</title>
+<meta name="theme-color" content="#f4f4f1">
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&amp;family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Source+Sans+3:wght@400;600;700&amp;family=Special+Elite&amp;display=swap" rel="stylesheet"/>
+<link href="favicon.ico" rel="icon" sizes="any" type="image/x-icon"/>
+<link href="favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="favicon-96x96.png" rel="icon" sizes="96x96" type="image/png"/>
+<link href="apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="site.webmanifest" rel="manifest"/>
+<style>
+
+:root {
+ color-scheme:light;
+ --paper:#f4f4f1; --paper-2:#e9e9e4; --ink:#141414; --ink-2:#3d3d3d; --ink-3:#555;
+ --rule:#141414; --hair:#c9c9c2; --red:#ff004f; --red-text:#c2003a; --blue:#00d9ff; --blue-text:#006b88;
+ --display:'Bricolage Grotesque','Source Sans 3',system-ui,sans-serif;
+ --body:'Source Sans 3',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+ --type:'Special Elite','Courier New',monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{position:relative;margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 var(--body);overflow-x:hidden}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+h1,h2,h3{font-family:var(--display);line-height:1.05}
+a{color:var(--red-text);text-underline-offset:3px}
+a:hover{color:var(--ink)}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--blue-text);outline-offset:3px}
+.wrap{width:min(100% - 2rem,76rem);margin-inline:auto}
+#flight-scene{position:relative;z-index:1}
+.skip-link{position:fixed;z-index:120;top:.45rem;left:.45rem;transform:translateY(-150%);padding:.65rem;background:var(--paper);color:var(--ink)}
+.skip-link:focus{transform:none}
+.masthead{position:relative;z-index:45;background:var(--paper);border-bottom:2px solid var(--ink)}
+.masthead .wrap{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-block:.65rem}
+.logo{display:inline-flex;align-items:center;gap:.45rem;font:700 1.3rem/1 'Orbitron',var(--body);letter-spacing:.14em;color:var(--ink);text-decoration:none}
+.logo-word{color:var(--red)}
+.logo-bolt{width:15px;height:30px;display:block;overflow:visible;flex:none}
+.logo-bolt .mis-b{transform:translate(1.6px,1.2px)}
+.header-controls{display:flex;align-items:center;gap:.8rem;min-width:0}
+.user-id{font:400 .8rem var(--type);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:17rem}
+.btn,.logoff-btn{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:.4rem .75rem;font-weight:700;text-decoration:none;cursor:pointer;border-radius:0}
+.logoff-btn{font:700 .85rem var(--type)}
+.btn:hover,.logoff-btn:hover{background:var(--ink);color:var(--paper)}
+.dashboard-sky{position:relative;z-index:42;overflow:hidden;background:#0d0f14;color:#f1efe6;border:2px solid #141414;box-shadow:4px 4px 0 #ff004f;margin:1.6rem 4px 1.6rem 0;min-height:180px}
+#starsCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.sky-copy{position:relative;z-index:1;padding:1.2rem 1.25rem;pointer-events:none}
+.kicker,.form-label{font:400 .8rem/1.4 var(--type);letter-spacing:.06em;text-transform:uppercase}
+.sky-copy .kicker{color:#00d9ff}
+.welcome-msg{font-size:clamp(2.5rem,7vw,4.8rem);font-weight:800;letter-spacing:-.035em;margin:.35rem 0 .6rem}
+.welcome-msg em{font-style:normal;color:#ff004f;text-shadow:2px 2px 0 #00d9ff}
+.intro-copy{max-width:36rem;color:#f1efe6}
+.sky-drawing{position:absolute;right:3%;top:8%;width:32%;max-width:290px;height:84%;opacity:.9}
+.top-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.25rem;margin-bottom:2.3rem}
+.form{border:2px solid var(--ink);background:#faf9f3;padding:1rem 1.1rem;box-shadow:4px 4px 0 var(--ink);position:relative}
+.form-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px dashed var(--ink);padding-bottom:.5rem;margin-bottom:.8rem}
+.stamp{display:inline-block;border:2px solid var(--red-text);color:var(--red-text);font:700 .75rem/1.2 var(--type);text-transform:uppercase;letter-spacing:.05em;padding:.2rem .4rem;transform:rotate(-4deg);white-space:nowrap}
+.form h2{font-size:1.65rem;margin-bottom:.4rem}
+.continue-title{font-size:1.2rem;font-weight:700;margin-bottom:.75rem}
+.continue-meta{font:400 .82rem/1.4 var(--type);color:var(--ink-2);margin-bottom:.3rem}
+.btn.primary{background:var(--red);border-color:var(--ink);color:#000}
+.btn.primary:hover{background:var(--ink);color:var(--paper)}
+.total-number{font:800 3rem/1 var(--display);margin:.1rem 0 .5rem}
+.total-note{font-size:.92rem;color:var(--ink-2);margin:.55rem 0 0}
+.meter{height:12px;border:1px solid var(--ink);background:var(--paper);overflow:hidden}
+.meter>span,.progress-fill{display:block;height:100%;width:0;background:var(--ink)}
+.meter.complete>span{background:var(--red)}
+.section-block{margin:0 0 2.4rem;scroll-margin-top:1rem}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:.75rem;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:.5rem;margin-bottom:0}
+.section-head h2,.section-block>h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em}
+.part-list{list-style:none;padding:0}
+.part{border-bottom:1px solid var(--ink)}
+.part-row{display:grid;grid-template-columns:3.2rem minmax(0,1fr) 11rem auto;gap:.6rem 1rem;align-items:center;padding:.95rem .2rem}
+.part-no{font:800 2rem/1 var(--display);color:var(--ink)}
+.part.done .part-no{color:var(--red-text)}
+.part-name{display:inline;font:700 1.2rem/1.2 var(--display);color:var(--ink);text-decoration:none}
+.part-name:hover{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.part-purpose{font-size:.93rem;color:var(--ink-2);margin-top:.25rem}
+.part-progress{font:400 .8rem/1.35 var(--type)}
+.part-progress .meter{height:8px;margin-top:.35rem}
+.part details{grid-column:2/-1;margin-top:-.35rem;padding:0 .2rem .8rem}
+summary{cursor:pointer;font:400 .85rem var(--type)}
+.part details summary{width:max-content;max-width:100%;padding:.2rem 0}
+.lesson-list{padding:0;margin:.55rem 0 0;list-style:none;border-top:1px dashed var(--hair)}
+.lesson-list li{border-bottom:1px dashed var(--hair)}
+.lesson-list a{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.5rem .15rem;color:var(--ink);text-decoration:none}
+.lesson-list a:hover{background:var(--paper-2);text-decoration:underline}
+.lesson-state{font:400 .75rem var(--type);color:var(--ink-3);flex:none;text-align:right}
+.lesson-list .done .lesson-state{color:var(--red-text)}
+.part-count{font:400 .8rem var(--type);color:var(--ink-3)}
+.resource-list{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem;border-top:2px solid var(--ink)}
+.resource-list li{border-bottom:1px solid var(--hair)}
+.resource-list a{display:block;height:100%;padding:.85rem .1rem;text-decoration:none;color:var(--ink)}
+.resource-list a:hover strong{text-decoration:underline}
+.resource-list strong{display:block;font:700 1.1rem/1.25 var(--display)}
+.resource-list p{font-size:.95rem;color:var(--ink-2);margin-top:.2rem}
+.legacy{border-top:2px solid var(--ink);padding-top:.8rem}
+.legacy>summary{font-size:1rem}
+.legacy .section-block:first-of-type{margin-top:1.5rem}
+.track-grid{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;list-style:none;padding:0;margin-top:.6rem}
+.track-card{color:var(--ink);font-weight:600}
+.progress-header{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin:.8rem 0 .4rem}
+.progress-track{height:10px;border:1px solid var(--ink)}
+.progress-note{font-size:.9rem;color:var(--ink-2);margin-top:.4rem}
+.phase{margin-top:1rem}
+.phase h3{font-size:1.1rem}
+.module-list{list-style:none;padding:0;margin-top:.4rem}
+.module-card{display:grid;grid-template-columns:3rem 1fr auto;gap:.6rem;padding:.55rem 0;border-bottom:1px dashed var(--hair);color:var(--ink);text-decoration:none}
+.module-description{display:block;color:var(--ink-2);font-size:.9rem}
+.module-tag,.module-state,.progress-stats{font:400 .8rem var(--type)}
+.site-footer{border-top:2px solid var(--ink);padding:1rem 0 1.5rem;font:400 .85rem var(--type)}
+.site-footer .wrap{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+body:not(.signed-in) .invader{display:none}
+@media(max-width:760px){
+ .top-grid{grid-template-columns:1fr;gap:1.2rem}
+ .part-row{grid-template-columns:2.5rem minmax(0,1fr);padding:.85rem 0}
+ .part-no{font-size:1.6rem;align-self:start}
+ .part-progress{grid-column:2}
+ .part-count{display:none}
+ .part details{grid-column:2;margin-top:-.2rem}
+ .sky-drawing{display:none}
+}
+@media(max-width:440px){
+ .wrap{width:calc(100% - 1.4rem)}
+ .logo{font-size:1.05rem;letter-spacing:.08em}
+ .logo-bolt{width:13px;height:26px}
+ .user-id{max-width:7.5rem;font-size:.7rem}
+ .header-controls{gap:.4rem}
+ .logoff-btn{padding:.3rem .45rem}
+ .resource-list{grid-template-columns:1fr}
+ .module-card{grid-template-columns:2.4rem 1fr}
+ .module-state{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important}}
+
+.part-row+.part-details, .part>.part-details {margin:0 0 0 4.2rem;padding:0 0 .8rem}
+@media(max-width:760px){.part>.part-details{margin-left:3.1rem}}
+
+body::before {
+content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.resource-section>h2{margin-bottom:.4rem}
+
+@media (max-width: 640px) {.invader {width: 40px; height: 40px; font-size: 26px;}}
+.invader-hint {margin: 0; max-width: 28rem; font-size: .95rem; color: var(--ink-3); border-left: 3px solid var(--blue); padding-left: .7rem;}
+@media (max-width: 860px) {.invader-hint {font-size: .88rem;}}
+.invader {position: fixed;
+--flight-right: calc(100vw - 58px);
+--flight-bottom: calc(100dvh - 60px);
+top: 8px; left: 8px;
+width: 44px; height: 44px;
+display: grid; place-items: center;
+font-size: clamp(26px, 3vw, 38px);
+line-height: 1.2;
+background: none; border: 0; padding: 0;
+animation: orbitDrift 28s linear infinite;
+animation-delay: var(--orbit-offset, 0s);
+cursor: pointer;
+touch-action: manipulation;
+z-index: 50;}
+@supports not (height: 100dvh) {.invader {--flight-bottom: calc(100vh - 60px);}}
+.invader[aria-disabled="true"] {pointer-events: none;}
+.invader.is-respawning {visibility: hidden;}
+.invader-inner {display: block; transform-origin: center; filter: drop-shadow(0 0 1px #141414) drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+.invader.is-spinning .invader-inner {animation: invaderSpin .35s ease-in both;}
+@keyframes orbitDrift {
+0%, 100% { transform: translate(0, 34vh); }
+12% { transform: translate(24vw, 3vh); }
+25% { transform: translate(var(--flight-right), 11vh); }
+37% { transform: translate(38vw, 37vh); }
+50% { transform: translate(var(--flight-right), var(--flight-bottom)); }
+63% { transform: translate(45vw, 65vh); }
+76% { transform: translate(2vw, var(--flight-bottom)); }
+89% { transform: translate(30vw, 49vh); }
+}
+@keyframes invaderSpin { to { transform: rotate(540deg) scale(1.4); } }
+.baby-invader {position: fixed; top: 0; left: 0; font-size: 20px; z-index: 60; pointer-events: none; will-change: transform;}
+html.warp-active {overflow: hidden; overscroll-behavior: none;}
+#flight-scene.is-warping {transform-origin: var(--warp-x) var(--warp-y);
+animation: whirlpoolReturn var(--warp-duration) linear both;
+will-change: transform, opacity;}
+#warpCanvas {position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70;}
+@keyframes whirlpoolReturn {
+0%   { transform: rotate(0) scale(1); opacity: 1; filter: none; }
+14%  { transform: rotate(-8deg) scale(.99); opacity: .95; filter: saturate(.7); }
+31%  { transform: rotate(-88deg) scale(.76); opacity: .8; filter: saturate(.38); }
+45%  { transform: rotate(-310deg) scale(.21); opacity: .48; filter: saturate(.2) blur(1px); }
+54%, 72% { transform: rotate(-720deg) scale(0); opacity: 0; filter: none; visibility: hidden; }
+73%  { transform: rotate(-720deg) scale(.02); opacity: 0; visibility: visible; }
+85%  { transform: rotate(-720deg) scale(.67); opacity: .76; }
+100% { transform: rotate(-720deg) scale(1); opacity: 1; filter: none; }
+}
+.calm-warp {position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(20,20,20,.55); padding: 1rem;}
+.calm-warp[hidden] {display: none;}
+.calm-card {background: var(--paper); border: 2px solid var(--ink); max-width: 26rem; padding: 1.2rem 1.4rem;}
+.calm-card p {margin: 0 0 .8rem;}
+.after-warp {position: fixed; right: 1rem; top: 4.2rem; z-index: 90; display: flex; gap: .6rem; align-items: center; background: var(--ink); color: var(--paper); padding: .6rem .8rem; max-width: calc(100vw - 2rem);}
+.after-warp[hidden] {display: none;}
+.after-warp a {color: var(--blue); font-weight: 700;}
+.after-warp button {background: none; border: 0; color: var(--paper); font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0 .2rem;}
+@media (prefers-reduced-motion: reduce) {.invader, .invader.is-spinning .invader-inner {animation: none !important;}
+.invader {transform: translate(var(--flight-right), var(--flight-bottom));}}
+.invader {animation:none !important; top:0; left:0; border-radius:50%;}
+.invader.no-room {visibility:hidden;}
+@media (max-width:860px) {.hero-links .invader-hint {margin-left:0;}}
+#flight-scene {position: relative; z-index: 1;}
+.invader {z-index: 40;}
+.invader-inner {width: 36px; height: 30px;}
+.invader-inner .px {display: block; width: 100%; height: 100%; overflow: visible;}
+.px .f1, .px .f2 {fill: #141414;}
+.invader.on-dark .px .f1, .invader.on-dark .px .f2 {fill: #f1efe6;}
+.px .f2 {opacity: 0;}
+.px .f1 {animation: pxA .7s steps(1, end) infinite;}
+.px .f2 {animation: pxB .7s steps(1, end) infinite;}
+@keyframes pxA { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes pxB { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+.baby-invader {width: 24px; height: 20px;}
+.baby-invader .px {display: block; width: 100%; height: 100%;}
+.invader.is-spinning .invader-inner {animation: invaderSpin .35s ease-in both;}
+@media (max-width: 640px) {.invader {width: 40px; height: 40px;}
+.invader-inner {width: 32px; height: 27px;}}
+@media (prefers-reduced-motion: reduce) {.px .f1, .px .f2 {animation: none !important;}
+.px .f2 {opacity: 0;}
+.px .f1 {opacity: 1;}}
+.baby-invader .px .f1, .baby-invader .px .f2 {fill: #ff004f; stroke: #f1efe6; stroke-width: .45px; paint-order: stroke;}
+.invader.header-fallback {z-index: 52;}
+.invader {animation: orbitDrift 28s linear infinite !important; top: 8px; left: 8px;}
+.invader.no-room {visibility: visible;}
+@media (prefers-reduced-motion: reduce) {.invader {animation: none !important; transform: translate(var(--flight-right), var(--flight-bottom));}}
+
+body:not(.signed-in) .invader{display:none}
+/* v6: invader hit area, nearby pause and tiny hint */
+
+.invader, .invader.header-fallback { z-index: 65; }
+.invader::before { content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); border-radius: 50%; }
+.invader { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.invader.is-near { animation-play-state: paused !important; }
+.invader-tap { position: absolute; left: 50%; top: calc(100% - 2px); transform: translateX(-50%) rotate(-4deg); font: 400 11px/1.2 'Special Elite','Courier New',monospace; color: #141414; background: #f4f4f1; border: 1px solid #141414; padding: 1px 4px; white-space: nowrap; pointer-events: auto; }
+.invader.on-dark .invader-tap { color: #f1efe6; background: #0d0f14; border-color: #f1efe6; }
+.invader.is-spinning .invader-tap, .invader.is-respawning .invader-tap, .invader[aria-disabled="true"] .invader-tap { visibility: hidden; }
+</style>
+<script>
+// Bulletproof ABORT: inline onclick calls this. No dependency on script
+// timing or on Supabase loading. Always redirects; signs out first if it can.
+window.leoafAbort = async function () {
+    function go() { window.location.replace("index.html?signedout=1"); }
+    try {
+        if (typeof client !== "undefined" && client && client.auth && client.auth.signOut) {
+            // local scope clears the stored token immediately, no network wait
+            try { await client.auth.signOut({ scope: "local" }); } catch (e) {}
+        }
+    } catch (e) {}
+    go();
+};
+</script>
+</head>
+<body>
+
+<canvas id="warpCanvas" aria-hidden="true" hidden></canvas>
+<div id="flight-scene">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap">
+<a aria-label="LEOAF home" class="logo" href="index.html"><svg aria-hidden="true" class="logo-bolt" focusable="false" viewbox="0 0 100 220"><defs><clippath id="boltTop"><rect height="120" width="130" x="-10" y="-10"></rect></clippath><clippath id="boltBot"><rect height="130" width="130" x="-10" y="110"></rect></clippath></defs><polygon class="mis-b" fill="#00d9ff" points="70,0 30,110 65,110 40,220 100,95 60,95"></polygon><polygon clip-path="url(#boltTop)" fill="#ff004f" points="70,0 30,110 65,110 40,220 100,95 60,95"></polygon><polygon clip-path="url(#boltBot)" fill="#00d9ff" points="70,0 30,110 65,110 40,220 100,95 60,95"></polygon><polygon fill="none" points="70,0 30,110 65,110 40,220 100,95 60,95" stroke="#141414" stroke-linejoin="miter" stroke-width="5"></polygon></svg><span class="logo-word">LEO<span>AF</span></span></a>
+<div class="header-controls">
+<span id="userEmail" class="user-id"></span>
+<button id="logoffBtn" class="logoff-btn" type="button" onclick="leoafAbort()" aria-label="Abort and sign out">ABORT</button>
+</div>
+</div></header>
+
+<main id="main" class="wrap" hidden>
+<section class="dashboard-sky" aria-labelledby="dash-title">
+<canvas id="starsCanvas" aria-hidden="true"></canvas>
+<svg class="sky-drawing" viewBox="0 0 290 160" aria-hidden="true" fill="none" stroke="#f1efe6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 151 Q145 95 284 145" stroke-width="2"/>
+<path d="M28 116 Q70 10 260 35" stroke="#00d9ff" stroke-dasharray="5 5"/>
+<g transform="translate(183 48) rotate(-12)">
+<rect x="-12" y="-12" width="24" height="24" fill="#0d0f14"/>
+<rect x="-53" y="-9" width="32" height="18" stroke="#00d9ff"/>
+<rect x="21" y="-9" width="32" height="18" stroke="#00d9ff"/>
+<path d="M-21 0H-12M12 0H21M-43 -9V9M-32 -9V9M32 -9V9M43 -9V9"/>
+<path d="M-5 12L-9 20H9L5 12"/>
+</g>
+<path d="M181 73L101 128M181 73L153 119" stroke="#ff004f"/>
+<path d="M91 128Q124 139 158 122" stroke="#ff004f" stroke-width="3"/>
+<text x="35" y="28" fill="#f1efe6" stroke="none" font-family="Special Elite, monospace" font-size="13">one course, ten parts</text>
+</svg>
+<div class="sky-copy">
+<p class="kicker">LEOAF / flight log</p>
+<h1 class="welcome-msg" id="dash-title">Mission <em>Dashboard</em></h1>
+<p class="intro-copy">One course in 10 parts, from radio and orbit basics to LEO constellations and 5G NTN.</p>
+</div>
+</section>
+
+<div class="top-grid">
+<section class="form" id="continueCard" aria-labelledby="continue-heading">
+<div class="form-head"><span class="form-label">Form 42/LEO · Next entry</span><span class="stamp" id="continueStamp">In file</span></div>
+<h2 id="continue-heading">Continue where you left off</h2>
+<p class="continue-meta" id="continueMeta">Loading your progress…</p>
+<p class="continue-title"><a id="continueLink" href="course.html">Open the full course</a></p>
+<a class="btn primary" id="continueButton" href="course.html">Open course →</a>
+</section>
+<section class="form" aria-labelledby="total-heading">
+<div class="form-head"><span class="form-label">Course progress</span><span class="stamp" id="totalStamp">In progress</span></div>
+<h2 id="total-heading" class="form-label" style="font-size:.85rem">Completed lessons</h2>
+<p class="total-number" id="totalNumber">—</p>
+<div class="meter" id="course-progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="courseFill"></span></div>
+<p class="total-note" id="totalNote">Loading progress…</p>
+<p class="total-note"><a href="course.html">Open the full course →</a></p>
+</section>
+</div>
+
+<section id="course-parts" class="section-block" aria-labelledby="parts-heading">
+<div class="section-head"><h2 id="parts-heading">The course</h2><span class="kicker">Form 42/LEO · Course index · In triplicate</span></div>
+<ol class="part-list" id="partList"></ol>
+</section>
+
+</main>
+
+<footer class="site-footer"><div class="wrap"><span>LEOAF · Mission Dashboard</span><a href="index.html?overview=1">Home</a></div></footer>
+<button aria-label="Space Invader" class="invader" type="button"><span aria-hidden="true" class="invader-inner"></span><span class="invader-tap" aria-hidden="true">click it</span></button>
+</div>
+<div class="after-warp" hidden="" id="afterWarp" role="status">
+<span>Back already?</span>
+<button aria-label="Dismiss" id="afterWarpClose" type="button">×</button>
+</div>
+<div aria-labelledby="calmTitle" aria-modal="true" class="calm-warp" hidden="" id="calmWarp" role="dialog">
+<div class="calm-card">
+<p id="calmTitle"><strong>The invader has taken you on its trip.</strong> Normally the page would spiral in, go black and come back, like a fall into a black hole and a shortcut through a wormhole. Motion is reduced on your device, so here is the short version.</p>
+<button class="btn btn-small" id="calmClose" type="button">Close</button>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script data-inlined="supabase.js">
+// ── Supabase Client Init ──────────────────────────
+// Include this file on every page, after the CDN script tag:
+// <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
+// <script src="supabase.js"><\/script>
+
+const supabaseUrl = 'https://kpkpptqtuuhnbdntuluc.supabase.co';
+const supabaseKey = 'sb_publishable_aws8RQ085UqKFBUWfojluQ_o9R9WKBb';
+const { createClient } = supabase;
+const client = createClient(supabaseUrl, supabaseKey);
+
+</script>
+<script data-inlined="user_progress.js">
+// ============================================
+// USER PROGRESS — Read, Save, Update, Delete
+// Requires: supabase.js loaded before this file
+// ============================================
+
+
+// ✅ GET all topics for the logged-in user
+async function getAllProgress() {
+    const { data, error } = await client
+        .from('user_progress')
+        .select('*')
+        .order('updated_at', { ascending: false });
+
+    if (error) { console.error('Error fetching progress:', error.message); return []; }
+    return data;
+}
+
+
+// ✅ GET progress for one specific topic
+async function getSection(section) {
+    const { data, error } = await client
+        .from('user_progress')
+        .select('*')
+        .eq('section', section)
+        .maybeSingle();
+
+    if (error) { console.error('Error fetching section:', error.message); return null; }
+    return data;
+}
+
+
+// ✅ GET only mastered topics — returns plain array of section names
+async function getMasteredSections() {
+    const { data, error } = await client
+        .from('user_progress')
+        .select('section')
+        .eq('mastered', true);
+
+    if (error) { console.error('Error fetching mastered sections:', error.message); return []; }
+    return data.map(row => row.section);
+}
+
+
+// ✅ SAVE OR UPDATE in one call — use this as your main function
+async function upsertSection(section, mastered) {
+    const { data, error } = await client
+        .from('user_progress')
+        .upsert(
+            { section, mastered, updated_at: new Date().toISOString() },
+            { onConflict: 'user_id,section' }
+        )
+        .select()
+        .single();
+
+    if (error) { console.error('Error upserting section:', error.message); return null; }
+    window.dispatchEvent(new Event("progressUpdated"));
+    return data;
+}
+
+
+// ✅ DELETE a topic
+async function deleteSection(section) {
+    const { error } = await client
+        .from('user_progress')
+        .delete()
+        .eq('section', section);
+
+    if (error) { console.error('Error deleting section:', error.message); return false; }
+    return true;
+}
+
+</script>
+<script data-inlined="course-data.js">
+// LEOAF course: single source of lesson order.
+// Edit this file, then run /workspace/leoaf/stage1-work/apply.py to refresh static copies.
+(function () {
+  var M = function (m, from, to) { var a = []; for (var i = from; i <= to; i++) a.push('m' + m + '-' + i); return a; };
+  var RF = function (from, to) { var a = []; for (var i = from; i <= to; i++) a.push('rf-' + i); return a; };
+  var MOB = function (from, to) { var a = []; for (var i = from; i <= to; i++) a.push('mobile-' + i); return a; };
+
+  var parts = [
+    { name: 'The big picture', purpose: 'See why LEO constellations exist and how orbit, delay, cost and spectrum shape a satellite system.', prereq: 'None. Start here.', lessons: M(1, 1, 7) },
+    { name: 'Radio waves and signals', purpose: 'Learn how radio waves carry information, and how to use decibels, frequency and modulation.', prereq: 'Part 1, or start here if you only want the radio physics.', lessons: RF(1, 11) },
+    { name: 'Orbits and constellations', purpose: 'Calculate how satellites move, what a ground observer sees, and how many satellites give coverage.', prereq: 'Part 1.', lessons: M(2, 1, 7) },
+    { name: 'Link budgets', purpose: 'Work out whether enough signal reaches a receiver, allowing for noise, weather and interference.', prereq: 'Part 2 (waves and decibels) and Part 3 (slant range).', lessons: ['rf-17', 'm4-1', 'rf-19', 'm4-2', 'rf-20', 'm4-3', 'm4-4', 'm4-5', 'm4-6', 'm4-7'] },
+    { name: 'Satellites and payloads', purpose: 'See how a satellite is built and how its payload processes signals and forms beams.', prereq: 'Parts 3 and 4.', lessons: ['m3-1', 'm3-2', 'rf-21', 'm3-3', 'm3-4', 'm3-5', 'm3-6'] },
+    { name: 'Waveforms and access', purpose: 'Turn a link budget into data rate, and see how many users share a radio channel.', prereq: 'Part 2 (modulation and I/Q) and Part 4 (C/N₀). Part 5 is useful for beams and payloads.', lessons: ['m5-1', 'rf-12', 'm5-2', 'rf-16', 'm5-3', 'm5-4', 'm5-5', 'm5-6', 'rf-13', 'rf-14', 'rf-15', 'rf-23', 'm5-7'] },
+    { name: 'User terminals and antennas', purpose: 'Understand how user terminals track moving satellites and hand over between them.', prereq: 'Parts 4, 5 and 6.', lessons: ['m6-1', 'm6-2', 'rf-18', 'm6-3', 'm6-4', 'm6-5', 'm6-6', 'm6-7'] },
+    { name: 'Networks, laser links and ground stations', purpose: 'Follow data across laser links and down through gateways, and see how a fleet is operated.', prereq: 'Parts 3, 4, 6 and 7.', lessons: M(7, 1, 7).concat(M(8, 1, 7), ['rf-24']) },
+    { name: '5G NTN and direct-to-device', purpose: 'Learn how satellites connect directly to ordinary phones, and how 5G NTN integrates with a mobile network.', prereq: 'Parts 3, 4, 6 and 8.', recap: ['m5-5', 'm5-6'], lessons: MOB(1, 4).concat(['rf-22'], MOB(5, 10)) },
+    { name: 'Regulation, safety, economics and case studies', purpose: 'Put the technical system into its regulatory, operational and commercial setting.', prereq: 'Earlier parts as needed for each case study.', lessons: ['q1-5', 'q1-6', 'q1-7', 'q1-8', 'q1-9', 'q1-10'] }
+  ];
+
+  var titles = {
+    "m1-1": ["Why LEO Now", "m1-1"],
+    "m1-2": ["Orbital Regimes Compared", "m1-2"],
+    "m1-3": ["The Physics of Latency", "m1-3"],
+    "m1-4": ["Multi-Orbit Hybrid Architectures", "m1-4"],
+    "m1-5": ["GEO vs LEO: The Commercial Delta", "m1-5"],
+    "m1-6": ["Spectrum & Regulatory Orientation", "m1-6"],
+    "m1-7": ["Module 1 Synthesis: The Architect's Mental Model", "m1-7"],
+    "m2-1": ["Kepler & Newton: The Two-Body Foundation", "m2-1"],
+    "m2-2": ["Real Orbits: Perturbations & Orbital Elements", "m2-2"],
+    "m2-3": ["Ground Tracks & Doppler", "m2-3"],
+    "m2-4": ["Walker Patterns & Coverage Geometry", "m2-4"],
+    "m2-5": ["Station-Keeping & Orbital Decay", "m2-5"],
+    "m2-6": ["Launch & Deployment Logistics", "m2-6"],
+    "m2-7": ["Constellation Architecture Synthesis", "m2-7"],
+    "m3-1": ["Bus Architecture: Power, Structure & Thermal", "m3-1"],
+    "m3-2": ["ADCS & Propulsion", "m3-2"],
+    "m3-3": ["Payload Architectures: Transparent vs Regenerative", "m3-3"],
+    "m3-4": ["Multibeam Antennas & Phased Arrays", "m3-4"],
+    "m3-5": ["Frequency Reuse, Beam-Hopping & Flexible Payloads", "m3-5"],
+    "m3-6": ["Manufacturing at Scale", "m3-6"],
+    "m4-1": ["The Link Budget: EIRP, Path Loss & G/T", "m4-1"],
+    "m4-2": ["Noise: Sources, Temperature & the Receiver Chain", "m4-2"],
+    "m4-3": ["Frequency Bands: Ka, Ku, V & E — Tradeoffs", "m4-3"],
+    "m4-4": ["Propagation, Rain Fade & Atmospherics", "m4-4"],
+    "m4-5": ["Ionosphere, Scintillation & Space Weather", "m4-5"],
+    "m4-6": ["Interference: EPFD, C/I & Co-Channel Physics", "m4-6"],
+    "m4-7": ["Link Budget Synthesis: The Full Engine", "m4-7"],
+    "m5-1": ["Waveforms & Modulation Fundamentals", "m5-1"],
+    "m5-2": ["MODCOD & Adaptive Coding/Modulation", "m5-2"],
+    "m5-3": ["Multiple Access & Scheduling", "m5-3"],
+    "m5-4": ["DVB-S2X vs Proprietary Air Interfaces", "m5-4"],
+    "m5-5": ["The 3GPP NTN Air Interface", "m5-5"],
+    "m5-6": ["Direct-to-Device Physical Layer", "m5-6"],
+    "m5-7": ["Synthesis: Throughput per Beam", "m5-7"],
+    "m6-1": ["The Terminal Design Problem", "m6-1"],
+    "m6-2": ["Phased Arrays: Elements & the Array Factor", "m6-2"],
+    "m6-3": ["Beamforming Architectures", "m6-3"],
+    "m6-4": ["Scan Loss, Skew & the Regulatory Mask", "m6-4"],
+    "m6-5": ["Pointing, Tracking & Handover Dynamics", "m6-5"],
+    "m6-6": ["Terminal Types & Aviation Certification", "m6-6"],
+    "m6-7": ["Synthesis: The Terminal Trade Space", "m6-7"],
+    "m7-1": ["Bent-Pipe vs Mesh: The Architecture Decision", "m7-1"],
+    "m7-2": ["Optical Inter-Satellite Links: Physics & Pointing", "m7-2"],
+    "m7-3": ["The ISL Topology & Its Dynamics", "m7-3"],
+    "m7-4": ["Routing Under Churn", "m7-4"],
+    "m7-5": ["SDN & Segment Routing in Space", "m7-5"],
+    "m7-6": ["End-to-End Latency & the Transport Layer", "m7-6"],
+    "m7-7": ["Synthesis: The Routing & Latency Model", "m7-7"],
+    "m8-1": ["The Gateway & the Feeder Link", "m8-1"],
+    "m8-2": ["Site Diversity & Feeder-Link Availability", "m8-2"],
+    "m8-3": ["Gateway Placement & the PoP Topology", "m8-3"],
+    "m8-4": ["TT&C at Scale", "m8-4"],
+    "m8-5": ["Early-Orbit Operations & Commissioning", "m8-5"],
+    "m8-6": ["Anomalies, Playbooks & Automated Fleet Operations", "m8-6"],
+    "m8-7": ["Synthesis: The Ground & Operations Model", "m8-7"],
+    "rf-1": ["What is an electromagnetic wave?", "rf-1"],
+    "rf-2": ["From digital bits to electromagnetic waves", null],
+    "rf-3": ["The Electromagnetic Spectrum", "rf-3"],
+    "rf-4": ["Power, Energy and Decibels", null],
+    "rf-5": ["Frequency Bands and Allocation", null],
+    "rf-6": ["Carriers, Channels and Bandwidth", null],
+    "rf-7": ["Time Domain vs. Frequency Domain", null],
+    "rf-8": ["Multiplexing and Spectrum Sharing", null],
+    "rf-9": ["From Bits to Electromagnetic Signals", null],
+    "rf-10": ["Modulation Fundamentals", null],
+    "rf-11": ["I/Q and QAM", null],
+    "rf-12": ["Bandwidth and Data Throughput", null],
+    "rf-13": ["OFDM from First Principles", null],
+    "rf-14": ["Building an OFDM Waveform", null],
+    "rf-15": ["OFDMA and Resource Allocation", null],
+    "rf-16": ["Making Communication Reliable", null],
+    "rf-17": ["Antennas and Polarization", null],
+    "rf-18": ["Phased Arrays, Beamforming and MIMO", null],
+    "rf-19": ["Propagation and Link Budgets", null],
+    "rf-20": ["Inside a Radio Transceiver", null],
+    "rf-22": ["LEO and 5G NTN", null],
+    "rf-23": ["Wi-Fi and Terrestrial 5G", null],
+    "rf-24": ["End-to-End Connectivity Architecture", null],
+    "rf-21": ["GEO and MEO Satellite Communications", null],
+    "mobile-1": ["Orientation: LEO, MEO, IRIS² & Starlink", "mobile-1"],
+    "mobile-2": ["The Direct-to-Device Landscape", "mobile-2"],
+    "mobile-3": ["Closing the Link to a Handset", "mobile-3"],
+    "mobile-4": ["The 3GPP NTN Standard, Plainly", "mobile-4"],
+    "mobile-5": ["Payload for D2D: What's Actually New", "mobile-5"],
+    "mobile-6": ["Core Network Integration", "mobile-6"],
+    "mobile-7": ["O-RAN, SMO & Orchestration", "mobile-7"],
+    "mobile-8": ["Architecture Comparison, Revisited", "mobile-8"],
+    "mobile-9": ["In-Service Operations & Troubleshooting", "mobile-9"],
+    "mobile-10": ["Field Vocabulary", "mobile-10"],
+    "q1-5": ["Historical Failures — Iridium Original", "q1-5"],
+    "q1-6": ["Historical Failures — Teledesic & O3b Gen1", "q1-6"],
+    "q1-7": ["Starlink", "q1-7"],
+    "q1-8": ["OneWeb", "q1-8"],
+    "q1-9": ["Amazon Leo", "q1-9"],
+    "q1-10": ["Telesat Lightspeed", "q1-10"]
+  };
+  var open = ['m1-1', 'rf-1'];
+
+  var planned = {
+    9: ['3GPP IoT-NTN (NB-IoT / eMTC) and Release 19 store-and-forward', 'NTN mobility, conditional handover, terrestrial interworking and paging'],
+    10: ['Space debris, conjunctions, space situational awareness and disposal', 'Satellite and NTN security: jamming, spoofing and resilience', 'ITU regulation: filings, EPFD and direct-to-device rules', 'Constellation economics and cost per bit']
+  };
+
+  var byId = {}, all = [];
+  parts.forEach(function (p, i) {
+    p.n = i + 1;
+    p.planned = planned[p.n] || [];
+    p.items = p.lessons.map(function (id, j) {
+      var file = id.indexOf('rf-') === 0 ? 'electro/' + id + '.html' : id.indexOf('mobile-') === 0 ? 'mobile/' + id + '.html' : id + '.html';
+      var t = titles[id];
+      var l = {
+        id: id, file: file, title: t[0],
+        open: open.indexOf(id) >= 0,
+        // Existing user_progress.section value. null = this lesson does not record progress.
+        progressId: t[1] || null,
+        part: p.n, x: j + 1, y: p.lessons.length
+      };
+      byId[id] = l; all.push(l); return l;
+    });
+  });
+
+  var script = document.currentScript;
+  var root = new URL('.', location.href);
+  function url(file) { return new URL(file, root).href; }
+  // One ordered sequence for everyone; earlier core-path choices no longer change it.
+  function isCore() { return false; }
+  function setCore(on) {}
+  function sequence(coreOnly) { return all; }
+  function neighbours(l, coreOnly) {
+    var i = all.indexOf(l);
+    var list = coreOnly ? sequence(true) : all;
+    var before = list.filter(function (o) { return all.indexOf(o) < i; });
+    var after = list.filter(function (o) { return all.indexOf(o) > i; });
+    var coreAfter = all.filter(function (o, k) { return k > i && o.core; });
+    return { prev: before.length ? before[before.length - 1] : null, next: after.length ? after[0] : null, nextCore: coreAfter.length ? coreAfter[0] : null };
+  }
+  window.LEOAF_COURSE = { parts: parts, all: all, byId: byId, url: url, isCore: isCore, setCore: setCore, sequence: sequence, neighbours: neighbours };
+})();
+</script>
+<script>
+(() => {
+    async function init() {
+        let session;
+        try {
+            const { data, error } = await client.auth.getSession();
+            if (error) throw error;
+            session = data?.session;
+        } catch {
+            window.location.replace("index.html");
+            return;
+        }
+        if (!session) {
+            window.location.replace("index.html");
+            return;
+        }
+
+        document.getElementById("main").hidden = false;
+        const email = document.getElementById("userEmail");
+        email.textContent = session.user.email || "Signed in";
+    }
+
+    init();
+})();
+</script>
+<script>
+(() => {
+ const C=window.LEOAF_COURSE;
+ const list=document.getElementById("partList");
+ const $=id=>document.getElementById(id);
+ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+ const partViews=[];
+ C.parts.forEach((p,i)=>{
+   const li=make("li","part");
+   const row=make("div","part-row");
+   const no=make("span","part-no",String(i+1).padStart(2,"0"));
+   no.setAttribute("aria-hidden","true");
+   const info=make("div");
+   const a=make("a","part-name",p.name);
+   a.href="course.html#part-"+p.n;
+   a.setAttribute("aria-label","Part "+p.n+": "+p.name);
+   info.append(a,make("p","part-purpose",p.purpose));
+   const progress=make("div","part-progress");
+   const label=make("span",null,"Loading progress…");
+   const meter=make("div","meter");
+   const fill=make("span");meter.append(fill);progress.append(label,meter);
+   const lessons=p.lessons.map(id=>C.byId[id]);
+   const count=make("span","part-count",lessons.length+" lessons");
+   row.append(no,info,progress,count);
+   const details=make("details","part-details");
+   details.append(make("summary",null,"Show "+lessons.length+" lessons"));
+   const ul=make("ul","lesson-list");
+   const items=lessons.map(l=>{
+     const item=make("li"), link=make("a");
+     link.href=l.file;
+     const state=make("span","lesson-state",l.progressId?"":"Not tracked");
+     link.append(make("span",null,l.title),state);item.append(link);ul.append(item);
+     return {l,item,state};
+   });
+   details.append(ul);li.append(row,details);list.append(li);
+   partViews.push({li,label,meter,fill,items,lessons});
+ });
+
+ function setMeter(meter,fill,done,total){
+   const pct=total?Math.round(100*done/total):0;
+   fill.style.width=pct+"%";
+   meter.classList.toggle("complete",total>0&&done===total);
+   return pct;
+ }
+ function render(mastered){
+   for(const v of partViews){
+     const tracked=v.lessons.filter(l=>l.progressId);
+     const done=tracked.filter(l=>mastered.has(l.progressId)).length;
+     v.label.textContent=tracked.length
+       ? done+" / "+tracked.length+(tracked.length===v.lessons.length?" lessons":" tracked lessons")
+       : "Progress not recorded";
+     setMeter(v.meter,v.fill,done,tracked.length);
+     v.li.classList.toggle("done",tracked.length>0&&done===tracked.length);
+     for(const x of v.items){
+       const finished=!!x.l.progressId&&mastered.has(x.l.progressId);
+       x.item.classList.toggle("done",finished);
+       x.state.textContent=finished?"✓ Complete":x.l.progressId?"Not complete":"Not tracked";
+     }
+   }
+   const tracked=C.all.filter(l=>l.progressId);
+   const done=tracked.filter(l=>mastered.has(l.progressId)).length;
+   $("totalNumber").textContent=done+" / "+tracked.length;
+   const pct=setMeter($("course-progress"),$("courseFill"),done,tracked.length);
+   $("course-progress").setAttribute("aria-valuenow",pct);
+   $("course-progress").setAttribute("aria-valuetext",done+" of "+tracked.length+" tracked lessons complete");
+   $("totalNote").textContent=C.all.length+" lessons. "+(C.all.length-tracked.length)+" RF lessons do not record completion, so they are not included in this total.";
+   $("totalStamp").textContent=done===tracked.length?"Approved":done?"In progress":"Not started";
+ }
+ function point(lesson){
+   for(const id of ["continueLink","continueButton"]) $(id).href=lesson.file;
+   $("continueLink").textContent=lesson.title;
+   $("continueButton").textContent="Open lesson →";
+ }
+ async function resume(mastered){
+   const rows=await getAllProgress();
+   const byProgress=new Map(C.all.filter(l=>l.progressId).map(l=>[l.progressId,l]));
+   const sorted=[...(Array.isArray(rows)?rows:[])].sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")));
+   const latest=sorted.find(r=>byProgress.has(r.section));
+   if(!latest){
+     const first=C.all[0];
+     $("continue-heading").textContent="Start the course";
+     $("continueMeta").textContent="No progress recorded yet · Part 1";
+     $("continueStamp").textContent="New file";
+     point(first);return;
+   }
+   const last=byProgress.get(latest.section);
+   $("continue-heading").textContent="Continue where you left off";
+   $("continueStamp").textContent="In file";
+   let next=last;
+   if(latest.mastered||mastered.has(latest.section)){
+     const start=C.all.indexOf(last);
+     next=C.all.slice(start+1).find(l=>l.progressId&&!mastered.has(l.progressId))
+       ||C.all.slice(0,start).find(l=>l.progressId&&!mastered.has(l.progressId))||null;
+   }
+   if(!next){
+     $("continueMeta").textContent="All tracked lessons are complete.";
+     $("continueLink").textContent="Review the full course";
+     $("continueLink").href="course.html";$("continueButton").href="course.html";
+     $("continueButton").textContent="Open course →";return;
+   }
+   $("continueMeta").textContent="Part "+next.part+" · "+C.parts[next.part-1].name
+     +(next===last?" · Last saved lesson":" · After "+last.title);
+   point(next);
+ }
+ async function refresh(){
+   try{
+     const history=await getMasteredSections();
+     if(!Array.isArray(history))throw new Error("Unexpected progress format");
+     const mastered=new Set(history);
+     render(mastered);
+     await resume(mastered);
+   }catch{
+     $("totalNote").textContent="Progress unavailable";
+     $("continueMeta").textContent="Progress unavailable. You can still open the full course.";
+     document.querySelectorAll(".part-progress>span").forEach(e=>e.textContent="Progress unavailable");
+   }
+ }
+ let opened=false;
+ const observer=new MutationObserver(()=>{
+   const visible=!$("main").hidden;
+   document.body.classList.toggle("signed-in",visible);
+   if(visible&&!opened){opened=true;refresh();resizeStars();}
+ });
+ observer.observe($("main"),{attributes:true,attributeFilter:["hidden"]});
+ if(!$("main").hidden){opened=true;document.body.classList.add("signed-in");queueMicrotask(refresh);}
+ window.addEventListener("progressUpdated",()=>{if(!$("main").hidden)refresh();});
+
+ const canvas=$("starsCanvas"),ctx=canvas.getContext("2d");
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)");
+ let stars=[],w=0,h=0,last=0;
+ function resizeStars(){
+   const r=canvas.getBoundingClientRect();
+   w=Math.max(1,Math.round(r.width));h=Math.max(1,Math.round(r.height));
+   canvas.width=w;canvas.height=h;
+   stars=Array.from({length:Math.round(Math.min(150,Math.max(55,w*h/1800)))},(_,i)=>({x:Math.random()*w,y:Math.random()*h,z:[.7,1,1.5][i%3],v:[14,30,48][i%3]}));
+   drawStars();
+ }
+ function drawStars(){
+   ctx.clearRect(0,0,w,h);ctx.fillStyle="#f1efe6";
+   for(const s of stars){ctx.globalAlpha=s.z>1?.9:.55;ctx.fillRect(s.x,s.y,s.z,s.z);}
+   ctx.globalAlpha=1;
+ }
+ function animate(now){
+   const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+   if(!reduce.matches&&!document.hidden&&!$("main").hidden){
+     for(const s of stars){s.x-=s.v*dt;if(s.x<0)s.x+=w;}
+     if(Math.floor(now/33)%1===0)drawStars();
+   }
+   requestAnimationFrame(animate);
+ }
+ function setViewportHeight(){document.documentElement.style.setProperty("--vh",(innerHeight*.01)+"px");}
+ addEventListener("resize",()=>{setViewportHeight();resizeStars();});
+ reduce.addEventListener("change",drawStars);
+ setViewportHeight();resizeStars();requestAnimationFrame(animate);
+
+ // Keep the idle invader clear of the sign-out control and other dashboard controls.
+ let dpx=-1e4,dpy=-1e4;
+ addEventListener("pointermove",e=>{dpx=e.clientX;dpy=e.clientY;},{passive:true});
+ addEventListener("pointerdown",e=>{dpx=e.clientX;dpy=e.clientY;},{passive:true});
+ addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")setTimeout(()=>{dpx=-1e4;dpy=-1e4;},900);},{passive:true});
+ const inv=document.querySelector(".invader");
+ let ox=0,oy=0;
+ function roam(){
+   const r=inv.getBoundingClientRect();
+   const nx=r.left-ox,ny=r.top-oy;
+   const cx=nx+r.width/2,cy=ny+r.height/2;
+   const mast=document.querySelector(".masthead").getBoundingClientRect();
+   let tx=0,ty=0;
+   if(ny<mast.bottom+4)ty=mast.bottom+8-ny;
+   const copy=document.querySelector(".sky-copy").getBoundingClientRect();
+   const y0=ny+ty;
+   if(!document.getElementById("main").hidden){
+     const overlap=nx<copy.right+8&&nx+r.width>copy.left-8&&y0<copy.bottom+24&&y0+r.height+20>copy.top-8;
+     if(overlap){
+       const sky=document.querySelector(".dashboard-sky").getBoundingClientRect();
+       if(innerWidth>760)tx=Math.max(0,sky.left+sky.width*.52-nx);
+       else ty=Math.max(ty,copy.bottom+32-ny);
+     }
+   }
+   inv.classList.toggle("is-near",Math.hypot(dpx-(r.left+r.width/2),dpy-(r.top+r.height/2))<110);
+   const tip=inv.querySelector(".invader-tap");
+   if(tip){const x=r.left+r.width/2,half=tip.offsetWidth/2+6;tip.style.marginLeft=(Math.max(half,Math.min(innerWidth-half,x))-x).toFixed(1)+"px";}
+   tx=Math.max(4-nx,Math.min(innerWidth-r.width-16-nx,tx));
+   ty=Math.max(4-ny,Math.min(innerHeight-r.height-28-ny,ty));
+   ox=tx;oy=ty;
+   inv.style.translate=ox.toFixed(1)+"px "+oy.toFixed(1)+"px";
+   const sky=document.querySelector(".dashboard-sky").getBoundingClientRect();
+   inv.classList.toggle("on-dark",cx>sky.left&&cx<sky.right&&cy+oy>sky.top&&cy+oy<sky.bottom);
+   requestAnimationFrame(roam);
+ }
+ requestAnimationFrame(roam);
+})();
+</script>
+<script>
+/* Pixel-art sprites, classic arcade style. Each string row is one pixel row. */
+window.LEOAF_SPRITES = (() => {
+  const S = {
+    invader: [
+`..#.....#..
+...#...#...
+..#######..
+.##.###.##.
+###########
+#.#.###.#.#
+#.#.....#.#
+...##.##...`,
+`..#.....#..
+#..#...#..#
+#..#####..#
+###.###.###
+.#########.
+..#######..
+..#.....#..
+.#.......#.`
+    ],
+    alien: [
+`...#####...
+..#######..
+.#########.
+##.##.##.##
+###########
+.##.###.##.
+..##...##..
+.##.....##.`,
+`...#####...
+..#######..
+.#########.
+##.##.##.##
+###########
+...##.##...
+..##...##..
+...#...#...`
+    ],
+    saucer: [
+`....#####....
+..#########..
+.###########.
+##.#.#.#.#.##
+#############
+..##.....##..
+...#.....#...`,
+`....#####....
+..#########..
+.###########.
+#.#.#.#.#.#.#
+#############
+...##...##...
+..#.......#..`
+    ]
+  };
+  const cache = {};
+  function frame(rows, cls) {
+    let d = "";
+    f0=rows; rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === "#") d += "M" + x + " " + y + "h1v1h-1z"; });
+    return '<path class="' + cls + '" d="' + d + '"/>';
+  }
+  function svg(kind) {
+    if (cache[kind]) return cache[kind];
+    const f = S[kind].map(s => s.split("\n"));
+    const w = f[0][0].length, h = f[0].length;
+    cache[kind] = '<svg class="px px-' + kind + '" viewBox="0 0 ' + w + ' ' + h + '" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
+      frame(f[0], "f1") + frame(f[1], "f2") + '</svg>';
+    return cache[kind];
+  }
+  return { svg, kinds: ["invader", "alien", "saucer"] };
+})();
+</script>
+<script>
+/* ---------- Invader: original sequence and timing ---------- */
+(() => {
+  const invader = document.querySelector(".invader");
+  const sprite = invader.querySelector(".invader-inner");
+  const scene = document.getElementById("flight-scene");
+  const warpCanvas = document.getElementById("warpCanvas");
+  const warpContext = warpCanvas.getContext("2d");
+  const afterWarp = document.getElementById("afterWarp");
+  const calmWarp = document.getElementById("calmWarp");
+  const explain = document.getElementById("explain");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  sprite.dataset.kind = "invader";
+  sprite.innerHTML = LEOAF_SPRITES.svg("invader");
+  const characters = [
+    ["👾", "Space Invader"],
+    ["👽", "Alien"],
+    ["🛸", "Spaceship"]
+  ];
+  const warpDuration = 4800;
+  const babySize = 24;
+  const particles = [];
+  let bounceFrame = 0;
+  let previousBounceTime = 0;
+  let character = 0;
+  let busy = false;
+  let warpFrame = 0;
+  let warpTimer = 0;
+  let restoreFocus = false;
+  let warped = false;
+  function showCharacter() {
+    const [emoji, name] = characters[character];
+    sprite.innerHTML = LEOAF_SPRITES.svg(["invader", "alien", "saucer"][character]);
+    sprite.dataset.kind = ["invader", "alien", "saucer"][character];
+    invader.setAttribute("aria-label", name);
+    invader.style.setProperty("--orbit-offset", (character * -6.2) + "s");
+    invader.removeAttribute("aria-disabled");
+    invader.classList.remove("is-spinning", "is-respawning");
+    busy = false;
+  }
+  function moveParticles(now) {
+    const dt = Math.min(.05, (now - previousBounceTime) / 1000);
+    previousBounceTime = now;
+    const right = Math.max(0, innerWidth - babySize);
+    const bottom = Math.max(0, innerHeight - babySize);
+    for (const particle of particles) {
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      if (particle.x < 0 || particle.x > right) particle.vx *= -1;
+      if (particle.y < 0 || particle.y > bottom) particle.vy *= -1;
+      particle.x = Math.max(0, Math.min(right, particle.x));
+      particle.y = Math.max(0, Math.min(bottom, particle.y));
+      particle.node.style.transform = "translate(" + particle.x + "px, " + particle.y + "px)";
+    }
+    bounceFrame = requestAnimationFrame(moveParticles);
+  }
+  function burst(bounds, emoji) {
+    const baseHue = Math.random() * 360;
+    for (let index = 0; index < 15; index++) {
+      const node = document.createElement("span");
+      node.className = "baby-invader";
+      node.setAttribute("aria-hidden", "true");
+      node.innerHTML = LEOAF_SPRITES.svg(sprite.dataset.kind || "invader");
+      const hue = (baseHue + index * 137.5) % 360;
+      node.style.filter = "hue-rotate(" + hue + "deg) saturate(3) brightness(1.2)";
+      const x = bounds.left + (bounds.width - babySize) / 2;
+      const y = bounds.top + (bounds.height - babySize) / 2;
+      node.style.transform = "translate(" + x + "px, " + y + "px)";
+      scene.append(node);
+      const angle = (index + Math.random()) * Math.PI * 2 / 15;
+      const speed = 220 + Math.random() * 230;
+      particles.push({ node, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed });
+    }
+    if (!bounceFrame) {
+      previousBounceTime = performance.now();
+      bounceFrame = requestAnimationFrame(moveParticles);
+    }
+  }
+  function clearParticles() {
+    cancelAnimationFrame(bounceFrame);
+    bounceFrame = 0;
+    particles.forEach(({ node }) => node.remove());
+    particles.length = 0;
+    document.querySelectorAll(".baby-invader").forEach(n => n.remove());
+  }
+  function paintTunnel() {
+    if (!warpContext) return;
+    const streaks = Array.from({ length: 170 }, () => ({ angle: Math.random() * Math.PI * 2, distance: Math.random(), brightness: .4 + Math.random() * .6 }));
+    const start = performance.now();
+    function draw(now) {
+      const p = Math.min(1, (now - start) / warpDuration);
+      const width = innerWidth, height = innerHeight;
+      if (warpCanvas.width !== width || warpCanvas.height !== height) { warpCanvas.width = width; warpCanvas.height = height; }
+      const centerX = width / 2, centerY = height / 2;
+      const radius = Math.hypot(centerX, centerY);
+      const collapse = p < .54;
+      const blackout = p >= .54 && p < .68;
+      const sweep = collapse ? p / .54 : (p - .68) / .32;
+      const intensity = collapse ? Math.min(1, sweep / .48) * Math.min(1, (1 - sweep) / .1) : Math.min(1, sweep / .2, (1 - sweep) / .35);
+      const darkness = blackout ? 1 : collapse ? sweep ** 1.4 : Math.max(0, 1 - sweep * 1.5);
+      warpContext.clearRect(0, 0, width, height);
+      warpContext.fillStyle = "rgba(0, 0, 0, " + darkness + ")";
+      warpContext.fillRect(0, 0, width, height);
+      if (blackout) { warpFrame = requestAnimationFrame(draw); return; }
+      warpContext.lineCap = "round";
+      for (const star of streaks) {
+        const progress = (star.distance + sweep * (collapse ? .8 : 1.9)) % 1;
+        const r = radius * (collapse ? (1 - progress) * (1 - sweep ** 3) : progress ** 1.5);
+        const angle = star.angle + (collapse ? -(sweep ** 2) * 8 - r / radius * 2.6 : -2.75);
+        const tail = collapse ? angle + .28 : angle;
+        const tailRadius = collapse ? r * (1.13 + sweep * .28) + 5 : r * (.82 - sweep * .36);
+        const tipX = centerX + Math.cos(angle) * r, tipY = centerY + Math.sin(angle) * r;
+        const alpha = intensity * star.brightness;
+        warpContext.strokeStyle = "rgba(182, 209, 240, " + alpha + ")";
+        warpContext.lineWidth = .45 + star.brightness * (collapse ? .85 : 1.25);
+        warpContext.beginPath();
+        warpContext.moveTo(centerX + Math.cos(tail) * tailRadius, centerY + Math.sin(tail) * tailRadius);
+        if (collapse) {
+          const bend = angle + .09;
+          const bendRadius = r + (tailRadius - r) * .66;
+          warpContext.quadraticCurveTo(centerX + Math.cos(bend) * bendRadius, centerY + Math.sin(bend) * bendRadius, tipX, tipY);
+        } else {
+          warpContext.lineTo(tipX, tipY);
+        }
+        warpContext.stroke();
+      }
+      const core = radius * (collapse ? .055 * (1 - sweep * .86) : .03 + .085 * Math.sin(Math.PI * sweep));
+      const glow = warpContext.createRadialGradient(centerX, centerY, 0, centerX, centerY, Math.max(1, core));
+      glow.addColorStop(0, "rgba(248, 251, 255, " + intensity * .9 + ")");
+      glow.addColorStop(.25, "rgba(145, 185, 231, " + intensity * .47 + ")");
+      glow.addColorStop(1, "rgba(65, 95, 140, 0)");
+      warpContext.fillStyle = glow;
+      warpContext.fillRect(centerX - core, centerY - core, core * 2, core * 2);
+      if (p < 1) warpFrame = requestAnimationFrame(draw);
+    }
+    warpFrame = requestAnimationFrame(draw);
+  }
+  function offerExplanation() {
+    warped = true;
+    afterWarp.hidden = false;
+  }
+  function startWarp() {
+    clearParticles();
+    document.documentElement.classList.add("warp-active");
+    const bounds = scene.getBoundingClientRect();
+    scene.style.setProperty("--warp-x", (innerWidth / 2 - bounds.left) + "px");
+    scene.style.setProperty("--warp-y", (innerHeight / 2 - bounds.top) + "px");
+    scene.style.setProperty("--warp-duration", warpDuration + "ms");
+    scene.inert = true;
+    warpCanvas.hidden = false;
+    scene.classList.add("is-warping");
+    paintTunnel();
+    clearTimeout(warpTimer);
+    warpTimer = setTimeout(endWarp, warpDuration + 400);
+  }
+  function endWarp() {
+    clearTimeout(warpTimer);
+    const wasWarping = scene.classList.contains("is-warping");
+    cancelAnimationFrame(warpFrame);
+    warpCanvas.hidden = true;
+    scene.classList.remove("is-warping");
+    document.documentElement.classList.remove("warp-active");
+    scene.inert = false;
+    clearParticles();
+    character = 0;
+    showCharacter();
+    if (restoreFocus) invader.focus({ preventScroll: true });
+    if (wasWarping) offerExplanation();
+  }
+  function calmTrip() {
+    clearParticles();
+    calmWarp.hidden = false;
+    scene.inert = true;
+    afterWarp.hidden = true;
+    document.getElementById("calmClose").focus({ preventScroll: true });
+  }
+  function closeCalm() {
+    if (calmWarp.hidden) return;
+    calmWarp.hidden = true;
+    scene.inert = false;
+    character = 0;
+    showCharacter();
+    if (restoreFocus) invader.focus({ preventScroll: true });
+    offerExplanation();
+  }
+  document.getElementById("calmClose").addEventListener("click", closeCalm);
+  document.getElementById("afterWarpClose").addEventListener("click", () => { afterWarp.hidden = true; });
+
+  scene.addEventListener("animationend", event => {
+    if (event.target === scene && event.animationName === "whirlpoolReturn") endWarp();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && scene.classList.contains("is-warping")) endWarp();
+    if (event.key === "Escape" && !calmWarp.hidden) closeCalm();
+  });
+  let handledPointer = 0;
+  function activate(event) {
+    if (busy) return;
+    busy = true;
+    restoreFocus = event.detail === 0;
+    afterWarp.hidden = true;
+    invader.setAttribute("aria-disabled", "true");
+    invader.classList.add("is-spinning");
+    setTimeout(() => {
+      if (!reduceMotion.matches) burst(invader.getBoundingClientRect(), characters[character][0]);
+      invader.classList.add("is-respawning");
+      setTimeout(() => {
+        character++;
+        if (character === characters.length) {
+          if (reduceMotion.matches) { calmTrip(); return; }
+          startWarp();
+          return;
+        }
+        showCharacter();
+        if (restoreFocus) invader.focus({ preventScroll: true });
+      }, character === characters.length - 1 ? 3200 : 1000);
+    }, 350);
+  }
+  // Touch and pen activate on press, so a moving target cannot slip away before release.
+  invader.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.pointerType === "mouse") return;
+    handledPointer = performance.now();
+    event.preventDefault();
+    activate(event);
+  });
+  // Suppress the click that a tap would otherwise send to whatever is underneath once the invader disappears.
+  invader.addEventListener("touchstart", event => {
+    if (event.cancelable) event.preventDefault();
+    if (!window.PointerEvent) { handledPointer = performance.now(); activate(event); }
+  }, { passive: false });
+  invader.addEventListener("touchend", () => { handledPointer = performance.now(); }, { passive: true });
+  invader.addEventListener("click", event => {
+    if (event.detail !== 0 && performance.now() - handledPointer < 1200) return;
+    activate(event);
+  });
+})();
+</script>
+<script src="site-menu.js" defer></script>
+</body>
+</html>

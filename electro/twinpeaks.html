@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f0e8">
+<meta name="description" content="A from-scratch guide to a 12 GHz Ku-band example, 16-QAM, OFDM subcarriers, sinc spectra, and LEO Doppler.">
+<title>From bits to Ku-band · LEOAF Mobile</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f2f0e8;color:#17232e;font:1.08rem/1.65 Georgia,serif}main,.bar{width:min(1120px,92%);margin:auto}.bar{padding:1rem 0;border-bottom:1px solid #d3cfc0;font:bold .8rem system-ui;letter-spacing:.13em}.bar span{color:#943b10}h1,h2,h3,nav,label{font-family:system-ui,sans-serif;line-height:1.2}h1{font-size:clamp(2.6rem,7vw,5.4rem);letter-spacing:-.06em;margin:.35em 0}h2{font-size:clamp(1.55rem,4vw,2.4rem);letter-spacing:-.035em;margin-top:0}h3{font-size:1.15rem}a{color:#8e3710;text-underline-offset:.18em}.hero{display:grid;grid-template-columns:1fr minmax(230px,340px);align-items:start;gap:clamp(1.4rem,5vw,5rem);padding:2rem 0}.intro{font-size:1.24rem;max-width:39rem}figure{margin:0}img{display:block;width:100%;height:auto;border-radius:4px}figcaption,small{font-size:.89rem;color:#4e5864}nav{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:1.35rem 0;font-size:.92rem}.reading{max-width:840px;margin:auto}section{border-top:1px solid #d3cfc0;padding:2rem 0}p,ul,ol{margin:.75rem 0 1rem}.formula{font:1rem/1.5 ui-monospace,monospace;background:#e8e4d8;border-left:3px solid #a34a24;padding:.7rem 1rem;overflow-wrap:anywhere}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.97rem}th,td{text-align:left;padding:.6rem .65rem;border-bottom:1px solid #d3cfc0}th{font-family:system-ui,sans-serif}code,output{font-family:ui-monospace,monospace}input[type=range]{width:100%;accent-color:#934015}output{display:block;margin:.65rem 0;color:#7e3010;min-height:1.6em}.demo{background:#e8e4d8;padding:1rem 1.15rem;margin:1rem 0}canvas{display:block;width:100%;height:auto;background:#202529;border-radius:4px}.controls{margin:.6rem 0}button{font:inherit;font-size:.9rem;color:inherit;background:#f2f0e8;border:1px solid #877b6b;border-radius:3px;padding:.3rem .6rem;margin:.2rem}.caption{font-size:.92rem;color:#4e5864}.footer{border-top:1px solid #d3cfc0;padding:1rem 0 2rem} :focus-visible{outline:2px solid #b44718;outline-offset:3px}@media(max-width:650px){.hero{grid-template-columns:1fr}.hero figure{max-width:300px;margin:auto}.bar{letter-spacing:.08em}th,td{padding:.45rem}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">LEOAF <span>·</span> MOBILE</header>
+<main id="top">
+<div class="hero">
+<div>
+<h1>From bits<br>to Ku-band</h1>
+<p class="intro">Read the phone case from top to bottom. Start with a 20 MHz satellite downlink, zoom into four subcarriers carrying 16‑QAM symbols, then calculate how a moving satellite shifts the whole signal.</p>
+<nav aria-label="On this page"><a href="#channel">RF channel</a><a href="#qam">16‑QAM</a><a href="#ofdm">OFDM</a><a href="#sinc">Sinc and orthogonality</a><a href="#receiver">Receiver</a><a href="#doppler">Doppler</a><a href="#summary">Read the case</a></nav>
+<p>The artwork uses a generic example downlink. The four subcarriers are a zoom near the center of the channel. The Doppler curve describes the raw frequency shift before any correction.</p>
+</div>
+<figure>
+<a href="#artwork" aria-label="View full-size artwork"><img id="case-preview" src="OFDM-Ku-downlink-case.png" width="875" height="1798" alt="Charcoal case artwork with a 12 GHz, 20 MHz Ku downlink, four signed sinc subcarrier curves around unused DC, a downlink Doppler plot, chevrons, and yellow _did_ier signature"></a>
+<figcaption>The latest case artwork. The Doppler section below explains the scope of its near-horizon example.</figcaption>
+</figure>
+</div>
+<div class="reading">
+<section id="channel">
+<h2>1. A channel is a slice of radio spectrum</h2>
+<p>A radio wave is an oscillating electromagnetic field. Its frequency is how many cycles occur each second. One hertz (Hz) is one cycle per second. A kilohertz is 1,000 Hz, a megahertz is 1 million Hz, and a gigahertz is 1 billion Hz.</p>
+<p>The drawing shows a satellite-to-ground <strong>downlink</strong> in Ku-band. Its example <strong>center frequency</strong> is 12.000 GHz. The channel is 20 MHz wide, so its nominal edges sit 10 MHz on either side.</p>
+<p class="formula">11.990 GHz ← 10 MHz → 12.000 GHz ← 10 MHz → 12.010 GHz</p>
+<p>Frequency plots can use absolute RF frequency or an offset from the center. The case uses both. In its zoom, <strong>0 kHz means 12.000 GHz</strong>. A −15 kHz offset means 11.999985 GHz. A −30 kHz offset means 11.999970 GHz. The offsets are tiny compared with the width of the whole channel.</p>
+<p>At 12 GHz the wavelength in vacuum is about 25 mm, from λ = c/f. Wavelength describes spacing in <em>space</em>. The frequency plot’s horizontal axis describes spacing in <em>frequency</em>.</p>
+</section>
+<section id="qam">
+<h2>2. Four bits choose one 16‑QAM symbol</h2>
+<p>Start with a bit, either 0 or 1. A radio maps groups of bits to <strong>symbols</strong>. With four bits there are 2<sup>4</sup> = 16 possible groups, so <strong>16‑QAM</strong> gives each group a point in a 16-point constellation. The mapping below is one consistent Gray-coded example, where adjacent points differ by one bit.</p>
+<p>A point is described by <strong>I</strong> and <strong>Q</strong>, the in-phase and quadrature coordinates. These weight two oscillations at the same frequency, a cosine and a sine. The two components are 90° apart. Adding them produces an oscillation whose amplitude is the distance from the origin and whose phase is the angle of the point.</p>
+<p class="formula">X = I + jQ &nbsp;·&nbsp; s(t) = I cos(2πft) − Q sin(2πft) &nbsp;·&nbsp; A = √(I² + Q²)</p>
+<p>Here <em>j</em> means a 90° rotation in the complex plane. The minus sign follows the convention s(t) = Re{X e<sup>j2πft</sup>}. Using 00 → −3, 01 → −1, 11 → +1, and 10 → +3 for each coordinate gives these example symbols before power normalization.</p>
+<div class="table"><table><thead><tr><th>Offset</th><th>Coded bits</th><th>I</th><th>Q</th></tr></thead><tbody><tr><td>−30 kHz</td><td><code>0000</code></td><td>−3</td><td>−3</td></tr><tr><td>−15 kHz</td><td><code>0110</code></td><td>−1</td><td>+3</td></tr><tr><td>0 kHz</td><td>Unused DC</td><td>0</td><td>0</td></tr><tr><td>+15 kHz</td><td><code>1011</code></td><td>+3</td><td>+1</td></tr><tr><td>+30 kHz</td><td><code>1101</code></td><td>+1</td><td>−1</td></tr></tbody></table></div>
+<p>The constellation is a set of possible values. The curves on the case are normalized subcarrier shapes. Their equal peak heights leave the independent effect of the I/Q symbols out of the picture.</p>
+<p><strong>MODCOD</strong> pairs a modulation with a forward-error-correction code rate. For example, 16‑QAM at rate 3/4 represents about 3 information bits per data subcarrier per OFDM symbol before other overhead. OFDM describes how the radio combines subcarriers. The artwork specifies 16‑QAM and leaves the code rate open.</p>
+</section>
+<section id="ofdm">
+<h2>3. OFDM transmits many symbols in parallel</h2>
+<p><strong>OFDM</strong> means orthogonal frequency-division multiplexing. Across the channel, the transmitter sets up closely spaced frequencies called subcarriers. During one OFDM symbol interval, each active data subcarrier gets one complex value X<sub>k</sub>. The four bit groups on the case are sent <strong>in the same interval on four different subcarriers</strong>. The next interval can assign a new value to each one.</p>
+<p class="formula">fₖ = f<sub>c</sub> + kΔf &nbsp;·&nbsp; Δf = 15 kHz &nbsp;·&nbsp; k = −2, −1, 0, +1, +2</p>
+<p>At complex baseband, the center of the channel is represented as 0 Hz. That bin is called <strong>DC</strong> because its basis function is constant in time. This example leaves it empty. The nearest active subcarriers at −15 and +15 kHz are consequently 30 kHz apart even though the grid step remains 15 kHz.</p>
+<p>The baseband signal is the sum of all the complex oscillations, each weighted by its symbol. In a digital transmitter an <strong>IFFT</strong> computes samples of that sum efficiently. The transmitter can then shift the baseband signal to 12 GHz for radiation. All subcarriers coexist as one composite signal at the antenna.</p>
+<p class="formula">x(t) = Σₖ Xₖ exp(j2πkΔf t), &nbsp; 0 ≤ t &lt; Tᵤ</p>
+<p>The useful symbol time is Tᵤ = 1/Δf ≈ 66.7 μs. This is the shared window that gives the subcarriers their orthogonality. A 20 MHz channel spans about 1,333 grid steps at 15 kHz. The number of active data subcarriers is usually smaller because the system can reserve edge guards, pilots, DC, and other resources.</p>
+</section>
+<section id="sinc">
+<h2>4. Why the curves overlap and still separate</h2>
+<p>A sinusoid of infinite duration has one exact frequency. Observing it for a finite rectangular window of length Tᵤ spreads its Fourier transform into a <strong>sinc</strong> shape. The case draws each basis function separately as a signed, normalized amplitude, with the time-origin phase and the data symbol factored out. A magnitude plot would take its absolute value, and a normalized power plot would square it.</p>
+<p class="formula">Aₖ(f) = sinc((f − fₖ)Tᵤ) &nbsp;·&nbsp; sinc(u) = sin(πu)/(πu), with sinc(0) = 1</p>
+<p>The first zeros are one grid step on either side of the peak, so the main lobe is <strong>30 kHz null to null</strong>. Subsequent zeros also land on the 15 kHz grid. At −15 kHz the −15 kHz curve peaks and the other curves are zero. At 0 kHz all the drawn curves are zero because there is no active DC basis function and every active center lies an integer number of spacings away.</p>
+<div class="demo">
+<h3>Inspect the exact subcarrier shapes</h3>
+<div class="controls"><button type="button" data-spectrum="signed" aria-pressed="true">Signed amplitude</button><button type="button" data-spectrum="magnitude" aria-pressed="false">Magnitude</button><button type="button" data-spectrum="power" aria-pressed="false">Power</button></div>
+<canvas id="spectrum" width="960" height="330" aria-label="Four subcarrier curves with peaks at minus 30, minus 15, plus 15 and plus 30 kilohertz and nulls at the other centers."></canvas>
+<p class="caption">Dashed lines mark the receiver’s bin centers. The overlap between them is compatible with orthogonality. This plot shows the individual basis functions in an ideal rectangular window.</p>
+</div>
+<p>Orthogonality comes from integrating the product of two basis functions over Tᵤ. For distinct k and m, the phase difference completes an integer number of turns, so the product averages to zero. This also explains the frequency-domain nulls. The receiver can separate the symbols even though the curves overlap between the bin centers.</p>
+</section>
+<section id="receiver">
+<h2>5. The receiver finds the window and recovers the bits</h2>
+<ol>
+<li><strong>Downconvert.</strong> Shift the incoming RF channel to complex baseband and sample its I/Q signal.</li>
+<li><strong>Synchronize.</strong> Find the symbol boundary and estimate the carrier frequency offset. Timing and frequency alignment let the receiver use the intended basis functions.</li>
+<li><strong>Remove the cyclic prefix.</strong> The transmitter prepends a copy of the end of the symbol. This gives delayed copies of the signal a guard interval. With correct timing and delay spread within that guard, the receiver can model the channel as one complex gain per FFT bin.</li>
+<li><strong>Run the FFT.</strong> Project the received samples onto the subcarrier basis functions to recover their complex values. Use known pilot symbols to estimate the channel and equalize each bin.</li>
+<li><strong>Demap and decode.</strong> Turn estimated constellation points into bit decisions or soft probabilities, then use error-correction decoding to recover the information bits.</li>
+</ol>
+<p>The cyclic prefix increases the total symbol time. Pilots, reserved bins, coding, and framing also reduce the payload relative to a simple count of constellation bits. With the four shown data bins alone, one OFDM interval represents 16 coded bits, before those wider system details.</p>
+</section>
+<section id="doppler">
+<h2>6. LEO motion shifts the channel</h2>
+<p><strong>Range rate</strong> is the rate at which the distance between the satellite and terminal changes. It measures motion along the line of sight. A positive range rate means the satellite is receding. The wave arrives at a lower frequency. A negative range rate means it is approaching, so the received frequency rises.</p>
+<p class="formula">Δf<sub>D</sub> ≈ −f<sub>c</sub> v<sub>r</sub>/c &nbsp;·&nbsp; c = 299,792,458 m/s</p>
+<p>At 12.000 GHz, each 1 km/s of range rate shifts the downlink by about <strong>40.0 kHz</strong>. At +6 km/s the shift is roughly <strong>−240 kHz</strong>, about <strong>16 times</strong> the 15 kHz spacing. At −6 km/s the sign reverses. This describes an uncompensated frequency offset, not a change to the transmitter’s assigned channel.</p>
+<div class="demo">
+<label for="speed"><strong>Try a range rate</strong></label>
+<input id="speed" type="range" min="-7" max="7" step=".1" value="6">
+<output id="doppler-value" for="speed" aria-live="polite">+6.0 km/s → −240.2 kHz · −16.01 grid steps</output>
+</div>
+<p>The artwork calls ±6 km/s a near-horizon worst-case example. <strong>Low-elevation example</strong> is the more precise description. For a circular 550 km orbit and an overhead pass, ignoring Earth rotation, the approximate absolute range rates at 0°, 25°, and 30° elevation are 6.99, 6.33, and 6.05 km/s. Those give raw 12 GHz shifts of about 280, 253, and 242 kHz respectively. Pass geometry, orbital altitude, and Earth rotation affect the actual values.</p>
+<details><summary>Derive the elevation numbers</summary><p>Let R be Earth’s radius and r = R + 550 km be the orbital radius. In a circular overhead pass, the orbital speed is √(μ/r), where μ is Earth’s gravitational parameter. The line-of-sight projection of the tangential velocity has magnitude √(μ/r) × (R/r) cos(e), where e is the ground elevation angle. This gives about 6.99 km/s at the horizon using R = 6,371 km and μ = 398,600 km³/s².</p></details>
+<p>In practice a system can predict much of the offset from satellite and terminal geometry, then estimate and track the residual with synchronization signals and pilots. An exact whole-bin error shifts bin indices. A residual fractional-bin error makes the FFT projection leak energy across bins, causing <strong>intercarrier interference</strong>. The case’s 16× comparison shows the size of the acquisition and compensation problem, not the residual left after correction.</p>
+</section>
+<section id="summary">
+<h2>7. Read the case in one pass</h2>
+<ol>
+<li><strong>12.000 GHz / 20 MHz.</strong> The RF center and nominal width of the example downlink.</li>
+<li><strong>15 kHz / four 16‑QAM labels.</strong> Four parallel data values on a fine grid inside that channel, with DC intentionally unused.</li>
+<li><strong>Signed sinc curves.</strong> A finite symbol window puts the nulls on the neighboring grid centers. The FFT uses that structure to separate the data.</li>
+<li><strong>±240 kHz.</strong> The raw 12 GHz Doppler shift at ±6 km/s. Synchronization and correction bring the bins back into alignment.</li>
+</ol>
+</section>
+<section id="artwork">
+<h2>Full-size artwork</h2>
+<p><a id="download" download="OFDM-Ku-downlink-case.png">Download the 875 × 1798 PNG</a>.</p>
+<button id="show-art" type="button" aria-expanded="false" aria-controls="full-art">Show full-size image</button>
+<figure id="full-art" hidden></figure>
+<noscript><p>The artwork is shown in the page header.</p></noscript>
+</section>
+<div class="footer"><a href="#top">Back to top</a></div>
+</div>
+</main>
+<script>
+'use strict';
+const preview = document.querySelector('#case-preview');
+document.querySelector('#download').href = preview.src;
+const show = document.querySelector('#show-art');
+const fullArt = document.querySelector('#full-art');
+show.addEventListener('click', () => {
+  if (!fullArt.firstChild) {
+    const image = preview.cloneNode();
+    image.removeAttribute('id');
+    fullArt.append(image);
+  }
+  fullArt.hidden = !fullArt.hidden;
+  show.textContent = fullArt.hidden ? 'Show full-size image' : 'Hide full-size image';
+  show.setAttribute('aria-expanded', String(!fullArt.hidden));
+});
+preview.parentElement.addEventListener('click', () => {
+  if (fullArt.hidden) show.click();
+});
+const speed = document.querySelector('#speed');
+const doppler = document.querySelector('#doppler-value');
+const signed = (n, digits) => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(digits);
+function updateDoppler() {
+  const v = Number(speed.value);
+  const shift = -12e9 * v / 299792458;
+  doppler.textContent = signed(v, 1) + ' km/s → ' + signed(shift, 1) + ' kHz · ' + signed(shift / 15, 2) + ' grid steps';
+}
+speed.addEventListener('input', updateDoppler);
+updateDoppler();
+
+const canvas = document.querySelector('#spectrum');
+const ctx = canvas.getContext('2d');
+const buttons = [...document.querySelectorAll('[data-spectrum]')];
+const centers = [-30, -15, 15, 30];
+const colors = ['#ffd5ae', '#e7ac7d', '#a8d7ce', '#dce7a8'];
+function draw(mode) {
+  const x = f => 70 + (f + 48) * 820 / 96;
+  const y = a => 26 + (1.05 - a) * 232 / 1.30;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#aaa194';
+  ctx.beginPath(); ctx.moveTo(x(-48), y(0)); ctx.lineTo(x(48), y(0)); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.font = '22px system-ui';
+  for (const f of [-30,-15,0,15,30]) {
+    ctx.strokeStyle = f === 0 ? '#eed77c' : '#797d7a';
+    ctx.setLineDash([5, 6]);
+    ctx.beginPath(); ctx.moveTo(x(f), 25); ctx.lineTo(x(f), 266); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = f === 0 ? '#eed77c' : '#f2e8d8';
+    ctx.fillText(f === 0 ? '0 · DC' : signed(f, 0), x(f), 292);
+  }
+  ctx.fillStyle = '#f2e8d8';
+  ctx.fillText('Frequency offset (kHz)', x(0), 322);
+  centers.forEach((f, index) => {
+    ctx.strokeStyle = colors[index];
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 1920; i++) {
+      const offset = -48 + i / 20;
+      const u = (offset - f) / 15;
+      const amplitude = u === 0 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u);
+      const value = mode === 'power' ? amplitude ** 2 : mode === 'magnitude' ? Math.abs(amplitude) : amplitude;
+      if (i === 0) ctx.moveTo(x(offset), y(value)); else ctx.lineTo(x(offset), y(value));
+    }
+    ctx.stroke();
+  });
+  ctx.lineWidth = 1;
+}
+buttons.forEach(button => button.addEventListener('click', () => {
+  buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  draw(button.dataset.spectrum);
+}));
+draw('signed');
+</script>
+</body>
+</html>

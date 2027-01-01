@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-08 — Multiplexing and Spectrum Sharing · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top:85px; }
+.rf8-table { overflow-x:auto; margin:1rem 0; }
+.rf8-table table { width:100%; border-collapse:collapse; }
+.rf8-table th,.rf8-table td { vertical-align:top; text-align:left; padding:.55rem .65rem; border-bottom:1px solid var(--line); }
+.rf8-table th,.rf8-quiz summary { font-family:var(--sans); }
+.rf8-formula { font-family:var(--mono); overflow-wrap:anywhere; margin:.75rem 0; }
+.rf8-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem; }
+.rf8-form label { display:grid; gap:.3rem; font-family:var(--sans); }
+.rf8-form select,.rf8-form input { width:100%; padding:.45rem; color:var(--ink); background:var(--white); border:1px solid var(--line); font:inherit; }
+.rf8-result { display:block; margin:1rem 0; white-space:pre-line; font-family:var(--mono); overflow-wrap:anywhere; }
+.rf8-quiz details { margin:.6rem 0; padding:.45rem 0; border-bottom:1px solid var(--line); }
+.rf8-quiz summary { cursor:pointer; }
+.rf8-grid table { table-layout:fixed; }
+.rf8-grid th,.rf8-grid td { padding:.42rem .12rem; text-align:center; }
+.rf8-grid th:first-child { width:5.25rem; text-align:left; overflow-wrap:anywhere; }
+.rf8-grid .user-a { background:#dce8f1; }
+.rf8-grid .user-b { background:#f5e0d1; }
+</style>
+<!-- leoaf:css:start --><link rel="stylesheet" href="../course.css"><!-- leoaf:css:end --><!-- leoaf:auth:start --><style>html:not([data-leoaf-auth="allowed"]),html:not([data-leoaf-auth="allowed"]) body{background:#f4f4f1!important}
+html:not([data-leoaf-auth="allowed"]) body,html:not([data-leoaf-auth="allowed"]) body *:not(#leoaf-auth-notice):not(#leoaf-auth-notice *){visibility:hidden!important;pointer-events:none!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice{visibility:visible!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:16px!important;padding:32px 8vw!important;background:#f4f4f1!important;color:#141414!important;font:18px/1.5 Arial,sans-serif!important;box-sizing:border-box!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice *{visibility:visible!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice h1{font:700 32px/1.1 Arial,sans-serif!important;margin:0!important;color:#141414!important;border-top:4px solid #ff004f;padding-top:16px}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice p{max-width:560px;margin:0!important;color:#141414!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice a{color:#006b88!important;text-decoration:underline}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice button{font:inherit;padding:8px 16px;background:#141414;color:#fff;border:0;cursor:pointer}</style><script>document.documentElement.classList.add("leoaf-locked");</script><script src="../course-auth.js" data-file="electro/rf-8.html"></script><script>if(!window.LEOAF_AUTH){document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("div");n.id="leoaf-auth-notice";n.setAttribute("role","alert");n.textContent="The sign-in check could not be loaded. This page remains closed. Check your connection and reload the page.";document.body.appendChild(n);});}</script><noscript><style>html body::after{content:"JavaScript is required to sign in and read this page. Enable JavaScript and reload.";visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#f4f4f1;color:#141414;padding:32px;font:18px Arial,sans-serif}</style></noscript><!-- leoaf:auth:end --></head>
+<body data-leoaf-lesson="rf-8">
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="../index.html?overview=1" class="brand">LEOAF </a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="../course.html#part-2" class="hub-link">PART 2</a>
+</header><!-- leoaf:top:start --><nav class="lc-top" id="lc-top" aria-label="Course position"><span class="lc-pos">Part 2, lesson 8 of 11 — Radio waves and signals</span><span class="lc-links"><a href="../course.html#part-2">Course index</a></span></nav><!-- leoaf:top:end -->
+<div class="posbar">
+  <span><a href="../course.html#part-2">PART 2</a> / LESSON 08 OF 24</span>
+  <span>PART 02 — SPECTRUM, FREQUENCIES AND CHANNELIZATION</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-08 · Spectrum engineering</div>
+  <h1>Multiplexing and Spectrum Sharing</h1>
+  <p class="lesson-intro">Two aircraft can talk to the same satellite at the same time. They can also take turns on the same carrier, or reuse the same carrier simultaneously in different beams. Follow the waveforms and the packet assignments to see how the receiver tells them apart.</p>
+</div>
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#problem">01 — What is being shared?</a>
+  <a href="#frequency">02 — FDM and FDMA</a>
+  <a href="#time">03 — TDM, TDMA and shared carriers</a>
+  <a href="#grid">04 — MF-TDMA and OFDMA</a>
+  <a href="#code">05 — CDMA and spreading</a>
+  <a href="#duplex">06 — FDD and TDD</a>
+  <a href="#reuse">07 — Frequency and polarization reuse</a>
+  <a href="#interference">08 — Interference and link margin</a>
+  <a href="#case">09 — Worked aircraft SATCOM case</a>
+  <a href="#lab">10 — Interactive sharing lab</a>
+  <a href="#check">11 — Knowledge check</a>
+  <a href="#sources">12 — Reference documents</a>
+</nav>
+
+<section id="problem" class="section">
+  <h2>01 · What is being shared?</h2>
+  <p>Suppose Alice and Ben each have an aircraft modem and want to send packets to one gateway. The gateway’s receive antenna delivers a single voltage waveform for the signals within its receive path. If the two transmitters are on at the same time, their fields add at the antenna. The receiver needs a way to identify each contribution well enough to decode the data.</p>
+  <p><strong>Multiplexing</strong> combines several streams on a common link or shared medium. <strong>Multiple access</strong> defines how different terminals use that shared medium. <strong>Duplexing</strong> organizes the two directions of a link. One system can do all three. For example, a gateway can multiplex many users on a forward carrier, let terminals share the return spectrum through time slots, and use separate frequency blocks for the two directions.</p>
+  <div class="rf8-table"><table>
+    <thead><tr><th scope="col">What differs</th><th scope="col">Example</th><th scope="col">How the receiver separates signals</th></tr></thead>
+    <tbody>
+      <tr><td>Frequency</td><td>Both transmit through different carriers at the same time.</td><td>Tune or filter to each carrier.</td></tr>
+      <tr><td>Time</td><td>Both use the same carrier in different slots.</td><td>Acquire each burst in its assigned interval.</td></tr>
+      <tr><td>Code</td><td>Both transmit on the same frequencies at the same time with distinct spreading sequences.</td><td>Correlate with the relevant sequence.</td></tr>
+      <tr><td>Space or polarization</td><td>The same channel is reused in separate beams or on orthogonal polarizations.</td><td>Apply directional or polarization discrimination.</td></tr>
+    </tbody>
+  </table></div>
+  <p>A <strong>scheduler</strong> selects which user gets which resources. A <strong>grant</strong> tells a terminal when and where to transmit, and may specify waveform settings or power. A packet address identifies its destination. On a shared forward carrier, the receiver can synchronize to a common waveform before checking which packets belong to it.</p>
+</section>
+
+<section id="frequency" class="section">
+  <h2>02 · FDM and FDMA</h2>
+  <p><strong>Frequency-division multiplexing</strong> (FDM) places different streams on different frequency slices. A hub might generate two carriers and feed both into the same transmit chain. <strong>Frequency-division multiple access</strong> (FDMA) applies the frequency separation to different users or terminals.</p>
+  <p>Take two 30 MBd carriers with roll-off 0.20. Each ideally spans 36 MHz. Put their centers at 14,250 MHz and 14,290 MHz. Carrier A covers approximately 14,232–14,268 MHz and B covers 14,272–14,308 MHz in the ideal model. Their center spacing is 40 MHz and their ideal edge gap is 4 MHz. The receiver can use a separate tuning and filter path for each carrier, even though both waveforms arrive together.</p>
+  <p><strong>Single channel per carrier</strong> (SCPC) commonly describes a dedicated carrier for one logical link or traffic aggregate. It can carry many IP flows. A dedicated carrier suits steady demand and provides predictable access, but its reserved slice can sit underused when traffic is bursty. Real frequency plans also account for frequency error, spectral regrowth, the emission mask, and receiver selectivity.</p>
+</section>
+
+<section id="time" class="section">
+  <h2>03 · TDM, TDMA and shared carriers</h2>
+  <p><strong>Time-division multiplexing</strong> (TDM) puts streams in different time intervals. A single gateway modem can transmit A’s frame, B’s frame, then A’s next frame on the same forward carrier. A and B may both hear the carrier throughout. The frame structure, scheduling information or packet addressing determines what each terminal delivers to its network stack.</p>
+  <p><strong>Time-division multiple access</strong> (TDMA) assigns different transmitters different intervals on a shared carrier. Alice might get the first slot and Ben the second. The receiving network needs the bursts to arrive in those slots. If their path delays differ, it can use <strong>ranging</strong> to estimate the delays and instruct the terminals to advance their transmission times. A receiver typically uses a known <strong>burst preamble</strong> to acquire timing, carrier frequency and phase.</p>
+  <h3>A slot has room for overhead</h3>
+  <p>Assume each slot lasts 1 ms. The illustrative burst spends 0.1 ms on acquisition and leaves 0.1 ms of guard, so 0.8 ms carries data. At 10 MBd with QPSK ½, the nominal information rate is 10 Mb/s during that data interval. One scheduled slot delivers 8,000 information bits before any further framing overhead. One such slot in each 10 ms frame gives an average of 0.8 Mb/s for that terminal. Missing grants or retransmissions change IP goodput.</p>
+  <p>A <strong>guard time</strong> gives margin for timing uncertainty and switching. <strong>Random access</strong> can let terminals send requests without a dedicated grant. Two terminals may pick the same opportunity. The resulting collision and recovery depend on the protocol. Scheduled data and contention-based requests can coexist on one network.</p>
+</section>
+
+<section id="grid" class="section">
+  <h2>04 · MF-TDMA and OFDMA</h2>
+  <p>Draw frequency vertically and time horizontally. A scheduler can choose both a carrier and a slot. <strong>Multi-frequency TDMA</strong> (MF-TDMA) is the example used on the DVB-RCS2 return. A terminal might get slot 2 on carrier 1 and later slot 6 on carrier 2. Individual carriers in a return plan can have different burst parameters. A terminal’s transmitter must support the assigned tuning and burst timing. <a href="#sources">DVB-RCS2 return link specification</a>.</p>
+  <p><strong>Orthogonal frequency-division multiplexing</strong> (OFDM) adds many orthogonal subcarriers within one channel. <strong>Orthogonal frequency-division multiple access</strong> (OFDMA) assigns groups of subcarriers and time intervals to different users. In 5G NR, a resource block is 12 consecutive subcarriers in frequency. With 15 kHz spacing that is 180 kHz of nominal grid width. Time allocation is specified separately. Some resource elements carry reference signals or control instead of user data. <a href="#sources">3GPP resource grid reference</a>.</p>
+  <p>In MF-TDMA, a slot is a burst opportunity on a carrier. In OFDMA, users can occupy different groups of subcarriers within the same OFDM symbol interval. The antenna still sees the sum of whatever transmits at that instant. Matching the receiver’s time and frequency grid is what makes separation possible. Residual frequency error can disrupt the orthogonality between neighboring subcarriers.</p>
+</section>
+
+<section id="code" class="section">
+  <h2>05 · CDMA and spreading</h2>
+  <p>In <strong>code-division multiple access</strong> (CDMA), users can share time and frequency while using distinct spreading codes. A simplified direct-sequence transmitter expresses one data bit as +1 or −1, then multiplies it by a known sequence of faster sign changes called <strong>chips</strong>. The receiver multiplies the received chips by the expected sequence and adds them, an operation called <strong>correlation</strong>.</p>
+  <p>Suppose A uses [+1, +1, −1, −1] and sends +1. B uses [+1, −1, +1, −1] and sends −1, so B actually transmits [−1, +1, −1, +1]. Adding the two gives the received teaching sequence [0, +2, −2, 0]. Correlating with A’s code gives +4. Correlating with B’s gives −4. Divide by four chips and you recover +1 and −1.</p>
+  <p>This example assumes synchronized chips, equal receive levels and a clean channel. Real code cross-correlation can be nonzero with timing offsets or delayed echoes. A strong nearby user can swamp a weak one, the <strong>near–far problem</strong>. Power control, careful code selection and receiver processing help. A destination address is a field in a packet. It works after demodulation, while a spreading code helps separate signals during reception.</p>
+</section>
+
+<section id="duplex" class="section">
+  <h2>06 · FDD and TDD</h2>
+  <div class="rf8-table"><table>
+    <thead><tr><th scope="col">Duplex method</th><th scope="col">Direction separation</th><th scope="col">Design issue</th></tr></thead>
+    <tbody>
+      <tr><td>Frequency-division duplex (FDD)</td><td>Separate frequency ranges for transmit and receive</td><td>Filtering and isolation keep a strong local transmitter from desensitizing a weak receiver.</td></tr>
+      <tr><td>Time-division duplex (TDD)</td><td>Transmit and receive in distinct time intervals on a shared frequency resource</td><td>Switching and propagation delay affect timing and guard needs. Nearby systems can interfere when their directions are misaligned.</td></tr>
+    </tbody>
+  </table></div>
+  <p>FDD can support simultaneous transmit and receive where the hardware allows it. TDD can vary the time split to match an asymmetric traffic load. In both cases the scheduler can use a multiple-access method within either direction. A satellite terminal can receive one forward carrier while transmitting TDMA bursts on a separate return band. This describes FDD and TDMA in the same design.</p>
+</section>
+
+<section id="reuse" class="section">
+  <h2>07 · Frequency and polarization reuse</h2>
+  <p>A <strong>spot beam</strong> directs coverage toward part of Earth. A satellite can transmit on the same carrier in two beams at the same time if each intended receiver sees its wanted beam strongly enough relative to the other. This is <strong>spatial reuse</strong>. Antenna sidelobes and coverage overlaps limit isolation. A terminal near a beam edge may see less wanted power and more interference than a terminal near the center.</p>
+  <p>A frequency plan can also use two orthogonal <strong>polarizations</strong>, orientations of the electromagnetic field. For example, horizontal and vertical linear polarizations can reuse a frequency if the antennas separate them well enough. Misalignment, antenna imperfections and propagation can couple power from one polarization into the other.</p>
+  <h3>What a four-color plan assigns</h3>
+  <p>A color is a frequency-and-polarization combination. One teaching plan uses two frequency blocks F1 and F2 and two polarizations H and V. Its colors are F1/H, F1/V, F2/H and F2/V. A planner repeats colors across beams where isolation is adequate. Some systems use more aggressive reuse and interference mitigation. <a href="#sources">ITU-R guidance on spot-beam reuse</a>.</p>
+  <p>If 16 equally provisioned beams each get one quarter of a frequency–polarization resource pool, the sum of their assigned resources is four times that pool. That counting example assumes the same usable spectral efficiency and adequate terminal, feeder and payload capacity. Real throughput depends on loaded beams, interference, weather, available power and the traffic demand in each beam.</p>
+</section>
+
+<section id="interference" class="section">
+  <h2>08 · Interference and link margin</h2>
+  <p><strong>Co-channel interference</strong> shares the wanted receive channel. A frequency filter cannot isolate two components that occupy the same channel at the same time. <strong>Adjacent-channel interference</strong> comes from neighboring allocations. Leakage and imperfect selectivity let some of that energy enter the wanted receiver, as RF-06 showed.</p>
+  <p>Let C represent wanted carrier power, N receiver noise power and I interference power, all in the same measurement bandwidth and at the same reference plane. Add N and I in linear power units. If you have the ratios C/N and C/I, you can calculate SINR, the signal-to-interference-plus-noise ratio:</p>
+  <p class="rf8-formula">SINR (dB) = −10 log₁₀(10^(−(C/N in dB)/10) + 10^(−(C/I in dB)/10))</p>
+  <p>With C/N = 15 dB and C/I = 15 dB, N and I have equal power. They double the denominator relative to noise alone, so SINR is about 12 dB. If a target operating mode needs 13 dB under the same measurement definition, the link is about 1 dB short. The system might change the assignment, improve spatial isolation or select a more robust MODCOD. A lower MODCOD reduces information throughput per symbol but can keep packets flowing.</p>
+</section>
+
+<section id="case" class="section">
+  <h2>09 · Worked aircraft SATCOM case</h2>
+  <p>Two aircraft use the same transparent Ku satellite. On the forward path, a hub multiplexes their frames and sends them toward the satellite. The payload translates and relays the waveform to the user beam. The terminals synchronize to the carrier and recover the traffic assigned to them. On the return path, both aircraft receive scheduling grants and transmit bursts in time and frequency slots. The satellite relays those bursts to a gateway, which demodulates and routes them.</p>
+  <ol>
+    <li><strong>Assign the resource.</strong> Give A carrier 1, slot 3, and B carrier 2, slot 3. They transmit in parallel on separate frequencies. If B moves to carrier 1, it needs another slot unless another separation mechanism applies.</li>
+    <li><strong>Align arrival time.</strong> If B’s relevant propagation path is 60 km longer, its burst would arrive about 200 µs later for the same transmit time. The timing system compensates for that path difference. The remaining uncertainty has to fit within the chosen guard time.</li>
+    <li><strong>Check the next beam.</strong> A second beam may reuse carrier 1 in slot 3. Verify its interference at the receiver and calculate SINR. Beam handover can change both the spectrum assignment and the interfering neighbors.</li>
+    <li><strong>Measure service throughput.</strong> Separate RF performance from scheduling and queueing. High SINR with too few grants can still give poor throughput. Many grants with a poor burst error rate can produce the same user complaint for a different reason.</li>
+  </ol>
+</section>
+
+<section id="lab" class="section">
+  <h2>10 · Interactive sharing lab</h2>
+  <p>Each occupied cell represents a 1 ms opportunity. Of that, 0.8 ms carries information at the illustrative active rate of 10 Mb/s. Each cell therefore delivers 8,000 bits and eight slots make an 8 ms frame. The presets illustrate different assignments. They use different quantities of frequency or spatial resources.</p>
+  <form id="rf8-form" class="rf8-form">
+    <label>Schedule
+      <select name="mode">
+        <option value="fdma">FDMA · two dedicated carriers</option>
+        <option value="tdma">TDMA · one shared carrier</option>
+        <option value="mf">MF-TDMA · different carrier/slot grants</option>
+        <option value="reuse">Spatial reuse · same carrier in two beams</option>
+      </select>
+    </label>
+    <label>Receiver C/N (dB)<input name="cn" type="number" value="15" min="-30" max="60" step="any" required></label>
+    <label>Receiver C/I (dB)<input name="ci" type="number" value="15" min="-30" max="60" step="any" required></label>
+    <label>Illustrative SINR target (dB)<input name="target" type="number" value="13" min="-30" max="60" step="any" required></label>
+  </form>
+  <div class="rf8-table rf8-grid">
+    <table aria-label="Transmission schedule, frequency or beam by time slot">
+      <thead><tr><th scope="col">Time slot</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th></tr></thead>
+      <tbody id="rf8-grid"></tbody>
+    </table>
+  </div>
+  <output id="rf8-output" class="rf8-result" aria-live="polite"></output>
+  <p>The scheduled rates assume successful delivery of all allocated cells. The separate SINR calculation checks a receiver against a target. It does not infer a packet error rate or automatically adjust the schedule.</p>
+  <ol>
+    <li>Compare FDMA with TDMA. In the first plan, A and B send together on two frequencies. In the second, they split eight slots on one frequency.</li>
+    <li>Switch to MF-TDMA and follow terminal A across both carrier rows. Its assignments never require simultaneous bursts on both carriers.</li>
+    <li>Switch to spatial reuse. Both beams use F1 in all slots. With C/N and C/I both 15 dB, one receiver’s SINR is about 12 dB. Raise C/I to 25 dB to model better isolation and see whether the margin recovers.</li>
+  </ol>
+</section>
+
+<section id="check" class="section rf8-quiz">
+  <h2>11 · Knowledge check</h2>
+  <details><summary>What is the difference between multiplexing and multiple access?</summary><p>Multiplexing combines streams on a shared resource. Multiple access specifies how several transmitters or users share it.</p></details>
+  <details><summary>Can two FDMA users transmit at the same instant?</summary><p>Yes. They use different frequency slices and the receiver separates those slices.</p></details>
+  <details><summary>What timing matters in TDMA?</summary><p>Burst arrival time at the receiving network. Different propagation delays can require different transmit timing advances.</p></details>
+  <details><summary>What two coordinates identify an MF-TDMA burst opportunity?</summary><p>A carrier assignment and a time slot.</p></details>
+  <details><summary>How does a code let a CDMA receiver identify its signal?</summary><p>The receiver correlates the combined chips with the expected spreading sequence.</p></details>
+  <details><summary>Can FDD and TDMA be used together?</summary><p>Yes. FDD separates the directions in frequency, while TDMA assigns time slots to different transmitters in a direction.</p></details>
+  <details><summary>How does OFDMA share a time interval?</summary><p>Different users can be assigned different groups of subcarriers in the same interval.</p></details>
+  <details><summary>What are the four colors in a two-frequency, two-polarization plan?</summary><p>F1/H, F1/V, F2/H and F2/V.</p></details>
+  <details><summary>What happens to SINR when noise and interference have equal power?</summary><p>The denominator is twice the noise power. SINR is about 3 dB below C/N.</p></details>
+  <details><summary>Why can a beam edge have lower throughput even on the same carrier?</summary><p>Wanted power can fall and interfering beams can become stronger relative to it, lowering the viable MODCOD or increasing errors.</p></details>
+  <details><summary>How many useful bits fit in 0.8 ms at 10 Mb/s?</summary><p>8,000 bits before any further framing overhead.</p></details>
+  <details><summary>What should you check when SINR is healthy but throughput is poor?</summary><p>Check grants, airtime, queueing, framing overhead and bottlenecks elsewhere in the service path.</p></details>
+</section>
+
+<section id="sources" class="section">
+  <h2>12 · Reference documents</h2>
+  <ul>
+    <li>MF-TDMA burst allocation and return link structure. <a href="https://www.etsi.org/deliver/etsi_en/301500_301599/30154502/01.04.01_60/en_30154502v010401p.pdf">ETSI EN 301 545-2, DVB-RCS2, clauses 7 and 7.5</a>.</li>
+    <li>NR resource elements and resource blocks. <a href="https://www.etsi.org/deliver/etsi_ts/138200_138299/138211/17.08.00_60/ts_138211v170800p.pdf">3GPP TS 38.211, clauses 4.4.3–4.4.4</a>.</li>
+    <li>Spot beams and frequency reuse. <a href="https://www.itu.int/dms_pubrec/itu-r/rec/s/R-REC-S.1782-1-201909-I%21%21PDF-E.pdf">ITU-R S.1782-1</a>.</li>
+  </ul>
+</section>
+<p>Next in the track is RF-09, <em>From Bits to Electromagnetic Signals</em>.</p>
+<!-- leoaf:bottom:start --><nav class="lc-bottom" id="lc-bottom" aria-label="Previous and next lessons"><a href="rf-7.html" class="lc-link lc-prev" data-lc="prev" rel="prev"><span class="lc-dir">← Previous</span><span class="lc-title">Time Domain vs. Frequency Domain</span></a><a href="rf-9.html" class="lc-link lc-next" data-lc="next" rel="next"><span class="lc-dir">Next →</span><span class="lc-title">From Bits to Electromagnetic Signals</span></a></nav><!-- leoaf:bottom:end -->
+</main>
+<footer>LEOAF · RF-08 · Multiplexing and Spectrum Sharing</footer>
+<script>
+  const form = document.getElementById('rf8-form');
+  const grid = document.getElementById('rf8-grid');
+  const output = document.getElementById('rf8-output');
+  const schedules = {
+    fdma: [['F1', 'AAAAAAAA'], ['F2', 'BBBBBBBB']],
+    tdma: [['F1', 'AAAABBBB'], ['F2', '--------']],
+    mf: [['F1', 'AAB-AB-A'], ['F2', 'B-AB-ABB']],
+    reuse: [['F1 · Beam 1', 'AAAAAAAA'], ['F1 · Beam 2', 'BBBBBBBB']]
+  };
+  const labels = { A: 'Aircraft A', B: 'Aircraft B', '-': 'Unused' };
+
+  function update() {
+    const field = name => form.elements.namedItem(name);
+    const schedule = schedules[field('mode').value];
+    const totals = { A: 0, B: 0 };
+    const rows = schedule.map(([label, slots]) => {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = label;
+      row.append(heading);
+
+      for (const slot of slots) {
+        const cell = document.createElement('td');
+        cell.textContent = slot === '-' ? '—' : slot;
+        cell.setAttribute('aria-label', labels[slot]);
+        if (slot !== '-') {
+          totals[slot] += 1;
+          cell.className = 'user-' + slot.toLowerCase();
+        }
+        row.append(cell);
+      }
+      return row;
+    });
+    grid.replaceChildren(...rows);
+
+    const dataSecondsPerSlot = 0.0008;
+    const activeMbps = 10;
+    const frameSeconds = 0.008;
+    const rate = slots => (slots * dataSecondsPerSlot * activeMbps / frameSeconds).toFixed(1);
+    const throughput = 'Scheduled rate: A ' + rate(totals.A) + ' Mb/s · B ' + rate(totals.B) +
+      ' Mb/s · Total ' + rate(totals.A + totals.B) + ' Mb/s';
+    if (!form.matches(':valid')) {
+      output.textContent = throughput + '\nEnter valid receiver values to calculate SINR.';
+      return;
+    }
+    const cn = field('cn').valueAsNumber;
+    const ci = field('ci').valueAsNumber;
+    const target = field('target').valueAsNumber;
+    const sinr = -10 * Math.log10(10 ** (-cn / 10) + 10 ** (-ci / 10));
+    const margin = sinr - target;
+    output.textContent = throughput + '\nReceiver SINR ' + sinr.toFixed(2) + ' dB · Margin ' +
+      (margin > 0 ? '+' : '') + margin.toFixed(2) + ' dB';
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+
+  const progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    const fraction = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+    progress.style.width = 100 * fraction + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>
+<!-- leoaf:scripts:start --><script src="../course-data.js"></script><script src="../course-nav.js"></script><!-- leoaf:scripts:end --><script src="../site-menu.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F0E8">
+
+<title>RF-04 — Power, Energy and Decibels · LEOAF</title>
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --paper: #F2F0E8;
+  --ink: #17232E;
+  --orange: #D4590A;
+  --muted: #566072;
+  --line: #D3CFC0;
+  --white: #FBFAF6;
+  --green: #1D7A4C;
+  --blue: #356C9B;
+  --purple: #79639B;
+  --brown: #8a6a4a;
+  --sans: 'Space Grotesk', sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Source Serif 4', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.8;
+}
+
+::selection {
+  background: var(--orange);
+  color: var(--paper);
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 4px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #F2F0E8f2;
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+  padding: 14px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  text-decoration: none;
+  font: 700 13px var(--sans);
+  letter-spacing: 2px;
+}
+
+.brand span {
+  color: var(--orange);
+}
+
+.brand-sub {
+  font: 400 9.5px var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.hub-link {
+  font: 600 11px var(--sans);
+  letter-spacing: 1px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.posbar {
+  padding: 10px clamp(1.25rem,5vw,3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: var(--orange);
+  z-index: 200;
+}
+
+.wrap {
+  max-width: 760px;
+  margin: auto;
+  padding: 0 clamp(1.25rem,5vw,3.5rem) 70px;
+}
+
+.lesson-head {
+  padding: 36px 0 26px;
+  border-bottom: 2px solid var(--ink);
+  margin-bottom: 30px;
+}
+
+.lesson-tag,
+.eyebrow {
+  font: 500 10.5px/1.6 var(--mono);
+  color: var(--orange);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font: 700 clamp(28px,5vw,40px)/1.15 var(--sans);
+  letter-spacing: -.5px;
+  margin-bottom: 16px;
+}
+
+.lesson-intro {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: #3b4552;
+}
+
+.section {
+  margin-bottom: 44px;
+}
+
+.section h2,
+.reflection h2 {
+  font: 700 15px/1.5 var(--sans);
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 9px;
+  margin-bottom: 18px;
+  scroll-margin-top: 85px;
+}
+
+.section h3 {
+  font: 600 14px/1.5 var(--sans);
+  color: var(--brown);
+  margin: 24px 0 10px;
+}
+
+.section p {
+  font-size: 15.5px;
+  line-height: 1.85;
+  margin-bottom: 14px;
+}
+
+.section ul,
+.section ol {
+  margin: 12px 0 18px;
+  padding-left: 22px;
+}
+
+.section li {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+strong {
+  font-weight: 600;
+}
+
+.toc {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 28px 0 38px;
+}
+
+.toc a {
+  display: block;
+  font: 500 12px/1.7 var(--sans);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.toc a:last-child {
+  border-bottom: 0;
+}
+
+.toc a:hover {
+  color: var(--orange);
+}
+
+.callout {
+  background: var(--white);
+  border-left: 3px solid var(--orange);
+  padding: 18px 20px;
+  margin: 22px 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+
+.callout strong {
+  display: block;
+  font: 700 13px var(--sans);
+  margin-bottom: 7px;
+}
+
+.formula {
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 clamp(15px,4vw,23px)/1.8 var(--mono);
+  text-align: center;
+  padding: 18px 10px;
+  margin: 20px 0;
+  overflow-wrap: anywhere;
+}
+
+.sim {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 20px;
+  margin: 24px 0;
+}
+
+.sim-title {
+  font: 700 14px/1.5 var(--sans);
+  margin-bottom: 8px;
+}
+
+.sim svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  margin: 12px 0;
+}
+
+.sim label {
+  display: block;
+  font: 500 11px/1.6 var(--mono);
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--orange);
+}
+
+select {
+  width: 100%;
+  background: var(--paper);
+  padding: 10px;
+  border: 1px solid var(--line);
+  font: 500 13px var(--sans);
+  color: var(--ink);
+}
+
+button {
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+  padding: 11px 16px;
+  font: 600 11px/1.5 var(--sans);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orange);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.metric {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.metric span {
+  display: block;
+  font: 400 10px/1.6 var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.metric strong {
+  display: block;
+  font: 600 clamp(17px,4vw,24px)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  font: 400 11px/1.7 var(--mono);
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 20px 0;
+}
+
+.dtable {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.dtable th {
+  font: 600 10.5px/1.5 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-align: left;
+  border-bottom: 2px solid var(--ink);
+  padding: 10px;
+  color: var(--muted);
+}
+
+.dtable td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.dtable td:first-child {
+  font-weight: 600;
+}
+
+.spectrum-scale {
+  display: flex;
+  height: 38px;
+  margin: 14px 0;
+  border: 1px solid var(--line);
+}
+
+.spectrum-scale div {
+  min-width: 0;
+}
+
+.spectrum-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 400 9px var(--mono);
+  color: var(--muted);
+}
+
+.chain {
+  margin: 22px 0;
+  text-align: center;
+}
+
+.chain-box {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 15px;
+  font: 600 14px/1.7 var(--sans);
+}
+
+.chain-box small {
+  display: block;
+  font: 400 12px/1.6 var(--mono);
+  color: var(--muted);
+}
+
+.chain-arrow {
+  color: var(--orange);
+  font-size: 22px;
+}
+
+.knowcold {
+  background: var(--white);
+  border: 1.5px solid var(--ink);
+  padding: 22px;
+  margin: 40px 0;
+  position: relative;
+}
+
+.knowcold::before {
+  content: 'KNOW COLD';
+  position: absolute;
+  top: -10px;
+  left: 18px;
+  background: var(--paper);
+  padding: 0 10px;
+  color: var(--orange);
+  font: 600 10px var(--mono);
+  letter-spacing: 2px;
+}
+
+.knowcold li {
+  margin: 8px 0 8px 16px;
+  font-size: 14px;
+}
+
+.quiz-item {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.quiz-item p {
+  font: 600 14px/1.6 var(--sans);
+  margin-bottom: 10px;
+}
+
+.quiz-item label {
+  display: block;
+  padding: 7px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.quiz-item input {
+  accent-color: var(--orange);
+  margin-right: 8px;
+}
+
+.quiz-feedback {
+  font-size: 13px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.quiz-score {
+  font: 600 17px var(--sans);
+  margin-top: 16px;
+}
+
+.correct {
+  color: var(--green);
+}
+
+.incorrect {
+  color: #AA4024;
+}
+
+details {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+summary {
+  cursor: pointer;
+  font: 600 14px/1.6 var(--sans);
+}
+
+details p {
+  padding-top: 12px;
+  color: var(--muted);
+}
+
+.pyblock {
+  background: var(--ink);
+  color: #EDEAE0;
+  padding: 22px;
+  margin: 26px 0;
+}
+
+.py-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: #F49B5E;
+  margin-bottom: 14px;
+}
+
+.pyblock pre {
+  font: 400 12px/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.sources {
+  border-top: 1px solid var(--line);
+  margin: 32px 0;
+  padding-top: 18px;
+}
+
+.sources h2 {
+  font: 500 10px var(--mono);
+  letter-spacing: 2px;
+  color: var(--brown);
+  margin-bottom: 12px;
+}
+
+.sources p,
+.sources li {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+
+.sources ul {
+  padding-left: 18px;
+}
+
+.complete-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 0;
+  margin: 40px 0 20px;
+  border-block: 1px solid var(--line);
+}
+
+.complete-btn.done {
+  background: var(--green);
+}
+
+.complete-msg {
+  font: 400 11px/1.6 var(--mono);
+  color: var(--brown);
+}
+
+.pagenav {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0 40px;
+}
+
+.pagenav a {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.pagenav a:hover {
+  border-color: var(--orange);
+}
+
+.dir {
+  display: block;
+  font: 400 10px var(--mono);
+  color: var(--brown);
+  margin-bottom: 8px;
+}
+
+.ttl {
+  font: 600 13.5px/1.6 var(--sans);
+}
+
+.next {
+  text-align: right;
+}
+
+footer {
+  padding: 25px;
+  text-align: center;
+  font: 400 10px/1.7 var(--mono);
+  color: var(--brown);
+  letter-spacing: 1px;
+}
+
+@media(max-width:600px) {
+  .brand-sub {
+    display: none;
+  }
+  .pagenav {
+    flex-direction: column;
+  }
+  .sim {
+    padding: 14px;
+  }
+  .dtable td,
+  .dtable th {
+    padding: 8px 6px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+section[id] { scroll-margin-top: 85px; }
+.rf4-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.rf4-form label { display: grid; gap: .25rem; font-family: var(--sans); }
+.rf4-form input { width: 100%; padding: .5rem; border: 1px solid var(--line); background: var(--white); color: var(--ink); font: inherit; }
+.rf4-result { display: block; margin-top: 1rem; font-family: var(--mono); overflow-wrap: anywhere; }
+.rf4-table { overflow-x: auto; margin-block: 1rem; }
+.rf4-table table { width:100%; border-collapse:collapse; }
+.rf4-table td, .rf4-table th { padding:.45rem .65rem; border-bottom:1px solid var(--line); text-align:left; }
+.rf4-math { font-family: var(--mono); margin-block: .7rem; overflow-wrap: anywhere; }
+#readingProgress { transform-origin: left center; }
+</style>
+<!-- leoaf:css:start --><link rel="stylesheet" href="../course.css"><!-- leoaf:css:end --><!-- leoaf:auth:start --><style>html:not([data-leoaf-auth="allowed"]),html:not([data-leoaf-auth="allowed"]) body{background:#f4f4f1!important}
+html:not([data-leoaf-auth="allowed"]) body,html:not([data-leoaf-auth="allowed"]) body *:not(#leoaf-auth-notice):not(#leoaf-auth-notice *){visibility:hidden!important;pointer-events:none!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice{visibility:visible!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:16px!important;padding:32px 8vw!important;background:#f4f4f1!important;color:#141414!important;font:18px/1.5 Arial,sans-serif!important;box-sizing:border-box!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice *{visibility:visible!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice h1{font:700 32px/1.1 Arial,sans-serif!important;margin:0!important;color:#141414!important;border-top:4px solid #ff004f;padding-top:16px}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice p{max-width:560px;margin:0!important;color:#141414!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice a{color:#006b88!important;text-decoration:underline}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice button{font:inherit;padding:8px 16px;background:#141414;color:#fff;border:0;cursor:pointer}</style><script>document.documentElement.classList.add("leoaf-locked");</script><script src="../course-auth.js" data-file="electro/rf-4.html"></script><script>if(!window.LEOAF_AUTH){document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("div");n.id="leoaf-auth-notice";n.setAttribute("role","alert");n.textContent="The sign-in check could not be loaded. This page remains closed. Check your connection and reload the page.";document.body.appendChild(n);});}</script><noscript><style>html body::after{content:"JavaScript is required to sign in and read this page. Enable JavaScript and reload.";visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#f4f4f1;color:#141414;padding:32px;font:18px Arial,sans-serif}</style></noscript><!-- leoaf:auth:end --></head>
+<body data-leoaf-lesson="rf-4">
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+<header class="topbar">
+  <a href="../index.html?overview=1" class="brand">LEOAF </a>
+  <span class="brand-sub">ELECTROMAGNETIC SPECTRUM &amp; WIRELESS SYSTEMS</span>
+  <a href="../course.html#part-2" class="hub-link">PART 2</a>
+</header><!-- leoaf:top:start --><nav class="lc-top" id="lc-top" aria-label="Course position"><span class="lc-pos">Part 2, lesson 4 of 11 — Radio waves and signals</span><span class="lc-links"><a href="../course.html#part-2">Course index</a></span></nav><!-- leoaf:top:end -->
+<div class="posbar">
+  <span><a href="../course.html#part-2">PART 2</a> / LESSON 04 OF 24</span>
+  <span>PART 01 — ELECTROMAGNETIC PHYSICS</span>
+</div>
+<main class="wrap">
+<div class="lesson-head">
+  <div class="lesson-tag">RF-04 · Fundamentals</div>
+  <h1>Power, Energy and Decibels</h1>
+  <p class="lesson-intro">Follow the radio wave from its electric-field amplitude to the power measured by a satellite modem. Then use decibels to account for every gain and loss between the transmitter and receiver.</p>
+</div>
+
+<nav class="toc" aria-label="Lesson contents">
+  <div class="eyebrow">Lesson map</div>
+  <a href="#energy">01 — Energy, power and field amplitude</a>
+  <a href="#db">02 — Decibels, dBm and dBW</a>
+  <a href="#budget">03 — A satellite link budget</a>
+  <a href="#noise">04 — Noise, symbol rate and MODCOD</a>
+  <a href="#lab">05 — Link calculator</a>
+  <a href="#check">06 — Knowledge check</a>
+</nav>
+
+<section id="energy" class="section">
+  <h2>Energy, power and field amplitude</h2>
+  <p><strong>Energy</strong> is measured in joules (J). <strong>Power</strong> is the rate at which energy is transferred. One watt (W) is one joule per second. A transmitter delivering a steady 2 W for 0.1 s delivers 0.2 J during that interval.</p>
+  <p class="rf4-math">Energy = average power × time</p>
+  <p>At a fixed point in space, the electric field of a radio wave oscillates. Its <strong>amplitude</strong> is the size of that oscillation in volts per meter. Under the same propagation conditions, average power density is proportional to the square of the field amplitude. Doubling the field amplitude therefore gives four times the average power density. Power density measures how much power crosses a unit area, in W/m².</p>
+  <div class="callout"><p>On a constellation diagram, the distance from the center gives the symbol’s amplitude. Move to a dot at the same angle and twice the radius, and its ideal electric-field waveform has the same phase and twice the peak height. For equal symbol durations and pulse shapes, the isolated symbol has four times the energy. The average power of an APSK signal depends on all the symbols it sends and how their amplitudes are scaled.</p></div>
+<h3>From antenna current to a receiver reading</h3>
+  <ol>
+    <li>The transmitter drives an alternating current through its antenna. Oscillating charges and currents produce an electromagnetic field.</li>
+    <li>Far from the transmitting antenna, a portion of the wave passes the receiving antenna. At that location the electric field oscillates at the carrier frequency, with its amplitude and phase varying according to the modulation.</li>
+    <li>The receive antenna turns part of that field into an alternating voltage. Its available signal power depends on the incident power density, effective antenna area and polarization alignment.</li>
+    <li>The receiver can estimate average power over many cycles. To recover bits it also measures the amplitude and phase associated with individual symbols.</li>
+  </ol>
+  <h3>Peak amplitude, RMS and average power</h3>
+  <p>Consider a sine-wave voltage across a 50 Ω load. The voltage has positive and negative swings, but the instantaneous power in the load is V²/50 and is always nonnegative. A sine wave with a 1 V peak has an <strong>RMS</strong> voltage of 1/√2 ≈ 0.707 V. RMS means root mean square. Square each voltage, average those squares, and take the square root. The average power here is 0.707²/50 = 0.01 W, or 10 mW.</p>
+  <p>Keep the same 50 Ω load and double the peak voltage to 2 V. Average power becomes 40 mW. The same square-law relationship explains why a constellation point with twice the amplitude can represent four times the energy for the same pulse shape. A phase shift moves the peaks in time and leaves their height unchanged.</p>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Symbol comparison</th><th scope="col">Waveform</th><th scope="col">Energy ratio</th></tr></thead>
+    <tbody>
+      <tr><td>Same angle, twice the ring radius</td><td>Peaks at the same times, twice the height</td><td>4× (+6.02 dB)</td></tr>
+      <tr><td>Same ring, 180° apart</td><td>Peaks and troughs exchange places</td><td>1× (0 dB)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The smooth transition between real symbols can also change the envelope, even in a modulation whose ideal constellation points sit on one ring. <strong>Peak-to-average power ratio</strong> compares the largest envelope power with the average. A power amplifier needs enough headroom to pass the peaks without clipping. Reducing the average drive to leave that headroom is called <strong>back-off</strong>.</p>
+</section>
+
+<section id="db" class="section">
+  <h2>Decibels, dBm and dBW</h2>
+  <p>A <strong>decibel (dB)</strong> expresses a ratio. When comparing two powers, divide the new power by the reference power, take the base-10 logarithm, and multiply by 10.</p>
+  <p class="rf4-math">Power ratio (dB) = 10 × log₁₀(P₂ / P₁)</p>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Power ratio</th><th scope="col">Change</th></tr></thead>
+    <tbody><tr><td>½×</td><td>−3.01 dB</td></tr><tr><td>1×</td><td>0 dB</td></tr><tr><td>2×</td><td>+3.01 dB</td></tr><tr><td>4×</td><td>+6.02 dB</td></tr><tr><td>10×</td><td>+10 dB</td></tr></tbody>
+  </table></div>
+  <p>For a field-amplitude ratio under the same propagation conditions, power density scales as amplitude squared, so use <strong>20 × log₁₀(A₂ / A₁)</strong>. The same 20-log rule applies to voltage ratios measured across equal impedances. Doubling amplitude and quadrupling power describe the same +6.02 dB change under those conditions.</p>
+  <p><strong>dBW</strong> measures power relative to 1 W. <strong>dBm</strong> measures power relative to 1 mW. One watt is therefore <strong>0 dBW = 30 dBm</strong>. Zero dBm is 1 mW, and −30 dBm is 1 µW.</p>
+<h3>Convert in both directions</h3>
+  <p class="rf4-math">dBm = 10 × log₁₀(power in mW)<br>mW = 10^(dBm / 10)<br>dBW = dBm − 30</p>
+  <p>For example, 200 mW is about 23 dBm, or −7 dBW. The negative dBW value means the power is below the 1 W reference. A 6 dB cable loss leaves roughly one quarter of the input power, so 23 dBm at the input becomes 17 dBm at the output, about 50 mW.</p>
+  <h3>When you add powers, convert to watts first</h3>
+  <p>Two independent noise sources of −100 dBm each give about −97 dBm total. Each contributes 0.1 pW, so together they contribute 0.2 pW. The doubling adds 3 dB to the original level. The same arithmetic applies to independent powers expressed at the same reference plane. If two coherent waves overlap, their <em>fields</em> add first and the resulting power depends on their relative phase.</p>
+</section>
+
+<section id="budget" class="section">
+  <h2>A satellite link budget</h2>
+  <p>A <strong>link budget</strong> accounts for the gains and losses from the transmitter output to the receiver input. In linear units the factors multiply. In decibels the gains add and the losses subtract.</p>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Term</th><th scope="col">Illustrative value</th></tr></thead>
+    <tbody>
+      <tr><td>Transmitter output</td><td>+40 dBm (10 W)</td></tr>
+      <tr><td>Transmit feeder loss</td><td>−2 dB</td></tr>
+      <tr><td>Transmit antenna gain</td><td>+35 dBi</td></tr>
+      <tr><td>Effective isotropic radiated power (EIRP)</td><td>+73 dBm</td></tr>
+      <tr><td>Propagation loss</td><td>−190 dB</td></tr>
+      <tr><td>Receive antenna gain</td><td>+30 dBi</td></tr>
+      <tr><td>Receive feeder loss</td><td>−1 dB</td></tr>
+      <tr><td><strong>Received carrier power</strong></td><td><strong>−88 dBm</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>dBi</strong> gives antenna gain relative to an ideal antenna that radiates uniformly in every direction. <strong>EIRP</strong> is the power such an ideal antenna would need to produce the same power density in the direction of interest. Here it is 40 − 2 + 35 = 73 dBm. The actual transmitter still delivers 10 W at its output.</p>
+<h3>Where the propagation loss comes from</h3>
+  <p>Even in empty space, power spreads out as the wave travels. An ideal antenna radiating uniformly spreads its power across a sphere of area 4πd² at distance <em>d</em>. Double the distance and the area quadruples. The power density drops to one quarter, or by about 6 dB.</p>
+  <p>For a free-space link with antenna gains treated separately, the path loss depends on distance and wavelength. Use the actual slant range from transmitter to receiver.</p>
+  <p class="rf4-math">Free-space path loss (dB) = 20 × log₁₀(4πd / λ)<br>≈ 92.45 + 20 × log₁₀(distance in km) + 20 × log₁₀(frequency in GHz)</p>
+  <p>At 12 GHz, an illustrative range of 1,000 km gives about 174 dB of free-space path loss. At 36,000 km it gives about 205 dB. The roughly 31 dB difference is the free-space effect with the same frequency. A real comparison also depends on antenna gain, pointing, atmospheric loss, interference and the selected waveform. With the same antenna gains, doubling frequency adds 6 dB of free-space path loss. With a fixed physical dish, antenna gain also changes with frequency.</p>
+  <h3>Keep the measurement point consistent</h3>
+  <p>The worked budget gives −88 dBm <em>after</em> the receive feeder. Compare that signal with the noise referred to that same receiver input. A receiver’s low-noise amplifier can raise the signal to a workable level and limit the effect of downstream circuitry. Noise already present at its input is amplified too, and the amplifier adds some noise of its own.</p>
+  <p>A hub-to-aircraft path through a transparent satellite has an uplink and a downlink. The relay forwards the wanted signal along with noise and distortion contributed by its receive chain and payload. The overall quality depends on both legs. The table above models a single RF path so each loss can be followed directly.</p>
+</section>
+
+<section id="noise" class="section">
+  <h2>Noise, symbol rate and MODCOD</h2>
+  <p>The receiver compares the carrier power <strong>C</strong> with the noise power <strong>N</strong> over a stated bandwidth. For −88 dBm of carrier and −100 dBm of noise in that bandwidth, <strong>C/N = 12 dB</strong>. If rain adds 4 dB of carrier loss and the noise stays the same, C/N drops to 8 dB.</p>
+  <p><strong>N₀</strong> is noise power per hertz. <strong>C/N₀</strong> is normally reported in dB-Hz. If C/N₀ is 82 dB-Hz, then a 10 MHz noise bandwidth gives 82 − 70 = <strong>12 dB C/N</strong>. Doubling noise bandwidth at constant C and N₀ doubles the noise power and reduces C/N by about 3 dB.</p>
+  <p><strong>Symbol rate</strong> is the number of symbols sent per second. At fixed average carrier power, sending twice as many symbols per second gives each symbol half the average energy. The ratio of symbol energy to noise density, <strong>Eₛ/N₀</strong>, drops by about 3 dB. The carrier’s center frequency can stay the same.</p>
+  <p class="rf4-math">Eₛ/N₀ (dB) = C/N₀ (dB-Hz) − 10 × log₁₀(symbol rate in symbols/s)</p>
+  <p><strong>MODCOD</strong> combines modulation and forward error correction. At 10 million symbols per second, QPSK ½ delivers about 10 Mb/s of information, and 16APSK ¾ delivers about 30 Mb/s, before framing overhead. Switching MODCOD changes the bits per symbol or the fraction spent on error protection. A higher-throughput mode generally requires a cleaner received constellation for the same target error rate. The appropriate threshold depends on the modem, waveform and implementation.</p>
+<h3>Thermal noise and receiver sensitivity</h3>
+  <p>Thermal noise comes from random electrical motion. A simple input-referred model uses <strong>N = kTB</strong>. Here <em>k</em> is Boltzmann’s constant, <em>T</em> is effective system noise temperature in kelvin and <em>B</em> is the equivalent noise bandwidth in hertz. At around 290 K the thermal noise density is about −174 dBm/Hz. In the calculator, −170 dBm/Hz is an illustrative total noise density, including receiver noise at the chosen reference point.</p>
+  <p>With a 10 MHz noise bandwidth and −170 dBm/Hz density, the integrated noise is −170 + 70 = −100 dBm. If a mode needs at least 8 dB C/N in that bandwidth, the implied minimum carrier level for that example is −92 dBm. At −88 dBm you have 4 dB of margin. Rain can also change the system noise temperature. Holding noise fixed isolates the effect of carrier attenuation.</p>
+  <h3>Choose the ratio that answers your question</h3>
+  <div class="rf4-table"><table>
+    <thead><tr><th scope="col">Metric</th><th scope="col">What you divide</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <tr><td>C/N (dB)</td><td>Carrier power / noise power in the stated bandwidth</td><td>Compare with a threshold defined over that same bandwidth.</td></tr>
+      <tr><td>C/N₀ (dB-Hz)</td><td>Carrier power / noise power per hertz</td><td>Compare link quality before choosing a bandwidth or rate.</td></tr>
+      <tr><td>Eₛ/N₀ (dB)</td><td>Average symbol energy / noise power per hertz</td><td>Compare modes at different symbol rates.</td></tr>
+      <tr><td>Eᵦ/N₀ (dB)</td><td>Energy per information bit / noise power per hertz</td><td>Relate link quality to information bit rate, using a consistent bit-rate definition.</td></tr>
+    </tbody>
+  </table></div>
+  <p>In this lesson, <strong>Eᵦ</strong> uses the information bit rate before framing overhead. At 10 MBd with 16APSK ¾, the average is 4 × ¾ = 3 information bits per symbol. So Eᵦ/N₀ is 10 log₁₀(3), about 4.77 dB, below Eₛ/N₀. If Eₛ/N₀ is 12 dB, Eᵦ/N₀ is about 7.23 dB. If another source defines the rate using coded bits, its value will differ.</p>
+  <h3>Bandwidth and symbol rate have different roles</h3>
+  <p>With a raised-cosine spectral shape, a 10 MBd single-carrier signal with 0.20 roll-off spans approximately 12 MHz from one spectral edge to the other. The equivalent noise bandwidth in a C/N measurement depends on the measurement filter. Set that bandwidth explicitly when comparing readings. At fixed roll-off, doubling the symbol rate also doubles the signal’s spectral width, so it requires more channel space.</p>
+  <h3>Follow an adaptive MODCOD decision</h3>
+  <p>Suppose the receiver starts at 12 dB Eₛ/N₀. For a teaching example, give a high-throughput mode a 10 dB threshold and a robust mode a 5 dB threshold. With clear sky, the high-throughput mode has 2 dB of margin. A 4 dB fade puts Eₛ/N₀ at 8 dB. The high-throughput mode is now 2 dB below its threshold and the robust mode is 3 dB above its own. An adaptive link can switch modes without changing the carrier frequency or symbol rate. These thresholds are illustrative.</p>
+  <p>On a shared carrier, a strong interfering signal may produce errors even when the thermal-noise C/N looks healthy. <strong>C/(N+I)</strong> includes interference power <em>I</em> in the denominator. Add noise and interference in linear power units before computing that ratio.</p>
+</section>
+
+<section id="lab" class="section">
+  <h2>Link calculator</h2>
+  <p>Start from the −88 dBm carrier above. Increase the extra fade from 0 to 4 dB and watch the carrier power and C/N change together. Then double the symbol rate to see the effect on Eₛ/N₀. The calculator holds the measured noise bandwidth independent of symbol rate.</p>
+  <form id="link-calculator" class="rf4-form">
+    <label>Carrier before extra fade (dBm)<input name="carrier" type="number" step="any" value="-88" required></label>
+    <label>Extra fade (dB)<input name="fade" type="number" min="0" step="any" value="0" required></label>
+    <label>Noise density (dBm/Hz)<input name="noise" type="number" step="any" value="-170" required></label>
+    <label>Noise bandwidth (MHz)<input name="bandwidth" type="number" min="0.000001" step="any" value="10" required></label>
+    <label>Symbol rate (MBd)<input name="rate" type="number" min="0.000001" step="any" value="10" required></label>
+  </form>
+  <output id="link-result" class="rf4-result" aria-live="polite"></output>
+  <h3>Try three changes</h3>
+  <ol>
+    <li>Set fade to 4 dB. Carrier changes to −92 dBm and C/N falls to 8 dB.</li>
+    <li>With fade still at 4 dB, double symbol rate to 20 MBd. Eₛ/N₀ falls to about 5 dB. C/N stays at 8 dB because you held the measurement bandwidth fixed.</li>
+    <li>Double the measurement bandwidth to 20 MHz. C/N now falls to about 5 dB as well. Eₛ/N₀ stays at 5 dB because symbol rate and noise density stayed fixed in this step.</li>
+  </ol>
+</section>
+
+<section id="check" class="section">
+  <h2>Knowledge check</h2>
+  <details><summary>A constellation dot moves to another dot on the same ring. What does that change?</summary><p>The angle changes, so the phase changes. Equal radius means equal ideal amplitude.</p></details>
+  <details><summary>A carrier drops from −80 dBm to −86 dBm. What fraction of its power remains?</summary><p>About one quarter, because 10 raised to the power of −6/10 is about 0.25.</p></details>
+  <details><summary>At fixed carrier power and noise density, what happens when 10 MBd becomes 20 MBd?</summary><p>The energy per symbol is halved. Eₛ/N₀ drops by about 3 dB.</p></details>
+<details><summary>What is 23 dBm in milliwatts?</summary><p>10^(23/10) ≈ 200 mW.</p></details>
+  <details><summary>Two independent sources each contribute −100 dBm of noise. What is the combined noise level?</summary><p>Approximately −97 dBm. Convert each noise power to a linear unit, add them, then convert back.</p></details>
+  <details><summary>What happens to free-space path loss if the slant range doubles?</summary><p>It increases by about 6 dB, with frequency fixed. The same radiated power spreads over four times the area.</p></details>
+  <details><summary>C/N₀ is 82 dB-Hz and the receiver measures noise across 20 MHz. What is C/N?</summary><p>82 − 10 log₁₀(20,000,000) ≈ 9 dB.</p></details>
+  <details><summary>At 10 MBd, how much information does 16APSK ¾ carry before framing overhead?</summary><p>30 Mb/s. Each symbol maps four coded bits. A ¾ code rate gives three information bits per symbol on average.</p></details>
+  <details><summary>Why can doubling symbol rate reduce link margin at unchanged carrier power?</summary><p>The receiver has half the average energy per symbol. The new Eₛ/N₀ is 3 dB lower when noise density is unchanged.</p></details>
+</section>
+<!-- leoaf:bottom:start --><nav class="lc-bottom" id="lc-bottom" aria-label="Previous and next lessons"><a href="rf-3.html" class="lc-link lc-prev" data-lc="prev" rel="prev"><span class="lc-dir">← Previous</span><span class="lc-title">The Electromagnetic Spectrum</span></a><a href="rf-5.html" class="lc-link lc-next" data-lc="next" rel="next"><span class="lc-dir">Next →</span><span class="lc-title">Frequency Bands and Allocation</span></a></nav><!-- leoaf:bottom:end -->
+</main>
+<footer>LEOAF · RF &amp; Electromagnetic Spectrum</footer>
+<script>
+  const calculator = document.getElementById('link-calculator');
+  const result = document.getElementById('link-result');
+  function updateCalculator() {
+    if (!calculator.matches(':valid')) {
+      result.textContent = 'Enter valid values in every field.';
+      return;
+    }
+    const { carrier, fade, noise, bandwidth, rate } = Object.fromEntries(new FormData(calculator));
+    const received = Number(carrier) - Number(fade);
+    const densityRatio = received - Number(noise);
+    const cn = densityRatio - 10 * Math.log10(Number(bandwidth) * 1e6);
+    const esn0 = densityRatio - 10 * Math.log10(Number(rate) * 1e6);
+    result.textContent = 'Carrier ' + received.toFixed(1) + ' dBm · C/N ' + cn.toFixed(1) +
+      ' dB · C/N₀ ' + densityRatio.toFixed(1) + ' dB-Hz · Eₛ/N₀ ' + esn0.toFixed(1) + ' dB';
+  }
+  calculator.addEventListener('input', updateCalculator);
+  calculator.addEventListener('submit', event => event.preventDefault());
+  updateCalculator();
+
+  const progress = document.getElementById('readingProgress');
+  function updateProgress() {
+    const range = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+</script>
+<!-- leoaf:scripts:start --><script src="../course-data.js"></script><script src="../course-nav.js"></script><!-- leoaf:scripts:end --><script src="../site-menu.js" defer></script>
+</body>
+</html>

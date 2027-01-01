@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOBILE-07 — O-RAN, SMO & Orchestration · LEOAF Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="../favicon.ico" sizes="any" type="image/x-icon">
+<meta name="theme-color" content="#F2F0E8">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+html { height:100%; -webkit-text-size-adjust:100%; }
+body {
+  font-family:'Source Serif 4',Georgia,serif;
+  background:#F2F0E8;
+  color:#17232E;
+  min-height:100vh;
+  line-height:1.6;
+}
+::selection { background:#D4590A; color:#F2F0E8; }
+
+/* ---- top bar ---- */
+header.topbar {
+  background:#F2F0E8f2;
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid #D3CFC0;
+  position:sticky; top:0; z-index:100;
+  padding:14px clamp(1.25rem,5vw,3.5rem);
+  display:flex; justify-content:space-between; align-items:center;
+  gap:16px;
+}
+.brand { display:flex; align-items:center; gap:10px; text-decoration:none; }
+.brand-mark { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; letter-spacing:2px; color:#17232E; }
+.brand-mark span { color:#D4590A; }
+.brand-sub { font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#566072; letter-spacing:1.5px; border-left:1px solid #D3CFC0; padding-left:10px; }
+.topbar-right { display:flex; align-items:center; gap:14px; }
+.hub-link { font-family:'Space Grotesk',sans-serif; font-size:11px; letter-spacing:1px; color:#566072; text-decoration:none; padding:6px 12px; border:1px solid #D3CFC0; transition:.15s; }
+.hub-link:hover { border-color:#D4590A; color:#D4590A; }
+
+/* signature element: signal bars */
+.signal-bars { display:flex; align-items:flex-end; gap:2px; height:16px; }
+.signal-bars i { display:block; width:3px; background:#D3CFC0; border-radius:1px; }
+.signal-bars i:nth-child(1){height:25%;} .signal-bars i:nth-child(2){height:45%;}
+.signal-bars i:nth-child(3){height:65%;} .signal-bars i:nth-child(4){height:82%;}
+.signal-bars i:nth-child(5){height:100%;}
+.signal-bars i.lit { background:#D4590A; }
+
+/* ---- breadcrumb / position ---- */
+.posbar {
+  padding:10px clamp(1.25rem,5vw,3.5rem);
+  font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#566072;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+  border-bottom:1px solid #E4E1D6;
+}
+.posbar a { color:#8a6a4a; text-decoration:none; }
+.posbar a:hover { color:#D4590A; }
+
+/* ---- layout ---- */
+.wrap { max-width:760px; margin:0 auto; padding:0 clamp(1.25rem,5vw,3.5rem) 90px; }
+.lesson-head { padding:36px 0 26px; border-bottom:2px solid #17232E; margin-bottom:34px; }
+.lesson-tag { font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#D4590A; letter-spacing:2.5px; margin-bottom:12px; text-transform:uppercase; }
+.lesson-head h1 { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(24px,4vw,36px); line-height:1.15; margin-bottom:14px; letter-spacing:-.3px; }
+.lesson-intro { font-size:15.5px; line-height:1.85; color:#3b4552; }
+.lesson-intro em, .lesson-intro i { color:#8a6a4a; font-style:italic; }
+
+.section { margin-bottom:42px; }
+.section h2 {
+  font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;
+  letter-spacing:1.5px; text-transform:uppercase; color:#17232E;
+  padding-bottom:9px; margin-bottom:16px; border-bottom:2px solid #D4590A;
+  scroll-margin-top:70px;
+}
+.section h3 {
+  font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12.5px;
+  letter-spacing:.5px; color:#8a6a4a; margin:22px 0 10px; text-transform:uppercase;
+}
+.section p { font-size:15px; line-height:1.85; margin-bottom:14px; color:#242f3a; }
+.section ul, .section ol { margin:0 0 16px 0; padding-left:0; }
+.section li { list-style:none; font-size:15px; line-height:1.8; margin-bottom:8px; padding-left:22px; position:relative; color:#242f3a; }
+.section ul li::before { content:'—'; position:absolute; left:0; color:#D4590A; }
+.section ol { counter-reset:ol; }
+.section ol li { counter-increment:ol; }
+.section ol li::before { content:counter(ol)'.'; position:absolute; left:0; color:#D4590A; font-family:'IBM Plex Mono',monospace; font-size:13px; }
+.section strong { color:#17232E; font-weight:700; }
+
+/* ---- data table ---- */
+.dtable { width:100%; border-collapse:collapse; margin:18px 0 22px; font-size:13.5px; }
+.dtable th { font-family:'Space Grotesk',sans-serif; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; text-align:left; color:#566072; padding:8px 12px; border-bottom:2px solid #17232E; }
+.dtable td { padding:9px 12px; border-bottom:1px solid #E4E1D6; font-family:'IBM Plex Mono',monospace; font-size:13px; color:#242f3a; }
+.dtable tr:last-child td { border-bottom:1px solid #17232E; }
+.dtable-note { font-size:11.5px; color:#8a6a4a; font-style:italic; margin-top:-14px; margin-bottom:22px; }
+
+/* ---- know cold panel ---- */
+.knowcold { background:#FBFAF6; border:1.5px solid #17232E; padding:22px 26px; margin:38px 0; position:relative; }
+.knowcold::before { content:'KNOW COLD'; position:absolute; top:-11px; left:20px; background:#F2F0E8; padding:0 10px; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#D4590A; font-weight:700; }
+.knowcold ul { margin:6px 0 0; }
+.knowcold li { font-size:13.5px; line-height:1.75; padding-left:16px; margin-bottom:9px; color:#242f3a; }
+.knowcold li::before { content:'▸'; color:#D4590A; }
+.knowcold li b, .knowcold li strong { font-family:'IBM Plex Mono',monospace; color:#17232E; }
+.knowcold-empty { font-size:13px; font-style:italic; color:#8a6a4a; }
+
+/* ---- python block (deliberate dark inversion) ---- */
+.pyblock { background:#17232E; color:#EDEAE0; padding:24px 26px; margin:30px 0; }
+.pyblock .py-label { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; color:#D4590A; margin-bottom:14px; }
+.pyblock pre { font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.7; overflow-x:auto; white-space:pre; color:#EDEAE0; }
+.pyblock pre .c { color:#7d8a97; } /* comment */
+
+/* ---- reflection ---- */
+.reflection { margin:38px 0; }
+.reflection h2 { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:#17232E; padding-bottom:9px; margin-bottom:16px; border-bottom:2px solid #17232E; }
+.reflection ol { counter-reset:rf; }
+.reflection li { list-style:none; counter-increment:rf; font-size:14.5px; line-height:1.85; margin-bottom:16px; padding-left:30px; position:relative; color:#3b4552; }
+.reflection li::before { content:counter(rf); position:absolute; left:0; top:0; width:20px; height:20px; border:1.5px solid #D4590A; color:#D4590A; font-family:'IBM Plex Mono',monospace; font-size:11px; display:flex; align-items:center; justify-content:center; }
+
+/* ---- sources ---- */
+.sources { margin:32px 0 8px; padding-top:18px; border-top:1px solid #D3CFC0; }
+.sources h2 { font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#8a6a4a; margin-bottom:10px; }
+.sources li { font-size:12px; line-height:1.7; color:#566072; padding-left:14px; position:relative; margin-bottom:5px; list-style:none; }
+.sources li::before { content:'·'; position:absolute; left:0; color:#8a6a4a; }
+
+/* ---- verify flag ---- */
+.verify { display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.5px; color:#a34a00; background:#F3DFC6; border:1px solid #D4590A55; padding:2px 8px; margin-left:6px; }
+
+/* ---- complete button ---- */
+.complete-wrap { margin:44px 0 20px; padding:22px 0; border-top:1px solid #D3CFC0; border-bottom:1px solid #D3CFC0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
+.complete-btn {
+  font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12px; letter-spacing:1px;
+  background:#17232E; color:#F2F0E8; border:none; padding:13px 22px; cursor:pointer; transition:.2s;
+}
+.complete-btn:hover { background:#D4590A; }
+.complete-btn.done { background:#1D7A4C; }
+.complete-btn.done:hover { background:#155c39; }
+.complete-msg { font-family:'IBM Plex Mono',monospace; font-size:11px; color:#8a6a4a; }
+
+/* ---- prev/next nav ---- */
+.pagenav { display:flex; justify-content:space-between; gap:16px; margin:24px 0 50px; }
+.pagenav a { flex:1; text-decoration:none; border:1px solid #D3CFC0; padding:16px 18px; transition:.15s; }
+.pagenav a:hover { border-color:#D4590A; }
+.pagenav .dir { font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:1.5px; color:#8a6a4a; display:block; margin-bottom:5px; }
+.pagenav .ttl { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13.5px; color:#17232E; }
+.pagenav .next { text-align:right; }
+
+footer.sitefoot { text-align:center; padding:26px; font-family:'IBM Plex Mono',monospace; font-size:10px; color:#8a6a4a; letter-spacing:1px; }
+
+@media (max-width:600px){
+  .pagenav { flex-direction:column; }
+  .brand-sub { display:none; }
+}
+</style><!-- leoaf:stage2:css --><style>
+.tw{overflow-x:auto;max-width:100%;margin:18px 0 22px}
+.tw .dtable{margin:0}
+.dtable td,.dtable th{overflow-wrap:break-word}
+.calc{font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.75;background:#FBFAF6;border:1px solid #D3CFC0;padding:14px 16px;margin:16px 0 20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.section a,.sources a{color:#a0440c;overflow-wrap:anywhere}
+details.check{border:1px solid #D3CFC0;padding:10px 14px;margin:10px 0;background:#FBFAF6;font-size:14px;line-height:1.7}
+details.check summary{cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.section code,.knowcold code{font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:500px){.dtable td,.dtable th{padding:7px 6px;font-size:12px}}
+</style>
+<!-- leoaf:css:start --><link rel="stylesheet" href="../course.css"><!-- leoaf:css:end --><!-- leoaf:auth:start --><style>html:not([data-leoaf-auth="allowed"]),html:not([data-leoaf-auth="allowed"]) body{background:#f4f4f1!important}
+html:not([data-leoaf-auth="allowed"]) body,html:not([data-leoaf-auth="allowed"]) body *:not(#leoaf-auth-notice):not(#leoaf-auth-notice *){visibility:hidden!important;pointer-events:none!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice{visibility:visible!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:2147483647!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:16px!important;padding:32px 8vw!important;background:#f4f4f1!important;color:#141414!important;font:18px/1.5 Arial,sans-serif!important;box-sizing:border-box!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice *{visibility:visible!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice h1{font:700 32px/1.1 Arial,sans-serif!important;margin:0!important;color:#141414!important;border-top:4px solid #ff004f;padding-top:16px}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice p{max-width:560px;margin:0!important;color:#141414!important}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice a{color:#006b88!important;text-decoration:underline}
+html:not([data-leoaf-auth="allowed"]) body #leoaf-auth-notice button{font:inherit;padding:8px 16px;background:#141414;color:#fff;border:0;cursor:pointer}</style><script>document.documentElement.classList.add("leoaf-locked");</script><script src="../course-auth.js" data-file="mobile/mobile-7.html"></script><script>if(!window.LEOAF_AUTH){document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("div");n.id="leoaf-auth-notice";n.setAttribute("role","alert");n.textContent="The sign-in check could not be loaded. This page remains closed. Check your connection and reload the page.";document.body.appendChild(n);});}</script><noscript><style>html body::after{content:"JavaScript is required to sign in and read this page. Enable JavaScript and reload.";visibility:visible!important;position:fixed;inset:0;z-index:2147483647;background:#f4f4f1;color:#141414;padding:32px;font:18px Arial,sans-serif}</style></noscript><!-- leoaf:auth:end --></head>
+<body data-leoaf-lesson="mobile-7">
+
+<header class="topbar">
+  <a href="../index.html?overview=1" class="brand">
+    <span class="brand-mark">LEOAF </span>
+    <span class="brand-sub">DIRECT-TO-DEVICE &amp; 5G NTN</span>
+  </a>
+  <div class="topbar-right">
+    <div class="signal-bars" aria-hidden="true"><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i class=""></i></div>
+    <a href="../course.html#part-9" class="hub-link">COURSE INDEX</a>
+  </div>
+</header><!-- leoaf:top:start --><nav class="lc-top" id="lc-top" aria-label="Course position"><span class="lc-pos">Part 9, lesson 8 of 11 — 5G NTN and direct-to-device</span><span class="lc-links"><a href="../course.html#part-9">Course index</a></span></nav><!-- leoaf:top:end -->
+
+
+<div class="posbar">
+  <span><a href="../course.html#part-9">COURSE</a> &nbsp;/&nbsp; PART 9</span>
+  <span>5G NTN AND DIRECT-TO-DEVICE</span>
+</div>
+
+<div class="wrap">
+  <div class="lesson-head">
+    <div class="lesson-tag">MOBILE-07</div>
+    <h1>O-RAN, SMO &amp; Orchestration</h1>
+    <p class="lesson-intro">A 5G base station can be divided into several parts, and those parts can sit in different places. This lesson shows how the division works, which interfaces connect the parts, and how the network is managed when satellites change the map of cells.</p>
+  </div>
+  <div class="section">
+    <h2>1. Splitting a 5G base station</h2>
+
+<p>A gNB need not be a single box. TS 38.401 allows a gNB to consist of a <strong>central unit</strong> (gNB-CU) and one or more <strong>distributed units</strong> (gNB-DUs). These are logical nodes: they describe where functions sit, not a particular piece of hardware.</p>
+<div class="tw"><table class="dtable"><thead><tr><th>Unit</th><th>What it hosts</th></tr></thead><tbody><tr><td>gNB-CU</td><td>RRC, SDAP and PDCP. RRC controls the phone's radio connection. PDCP and SDAP handle higher-layer packet processing.</td></tr><tr><td>gNB-DU</td><td>RLC, MAC and PHY layers. MAC schedules radio resources. One CU can control several DUs.</td></tr></tbody></table></div>
+<p>The CU itself can be split into a control-plane part, gNB-CU-CP, and a user-plane part, gNB-CU-UP.</p>
+<div class="tw"><table class="dtable"><thead><tr><th>Interface</th><th>Connects</th></tr></thead><tbody><tr><td>F1</td><td>CU and DU. F1-C carries control-plane traffic; F1-U carries user-plane traffic.</td></tr><tr><td>E1</td><td>CU control plane and CU user plane.</td></tr><tr><td>NG</td><td>gNB and the 5G core: control to the AMF, user data to the UPF.</td></tr><tr><td>Xn</td><td>One base station and another, for example during a handover.</td></tr><tr><td>Uu</td><td>Phone and the radio network: the wireless link itself.</td></tr></tbody></table></div>
+
+  </div>
+  <div class="section">
+    <h2>2. Where the parts can be placed</h2>
+
+<p>TS 38.300 V19.5.0 illustrates two NTN arrangements. With a transparent payload, the satellite forwards the radio signal and the gNB is on the ground. With a regenerative payload hosting a gNB, the satellite terminates Uu, NG and Xn, and may have inter-satellite links.</p>
+<div class="tw"><table class="dtable"><thead><tr><th>Arrangement</th><th>What crosses the feeder link</th></tr></thead><tbody><tr><td>Transparent satellite; whole gNB on the ground</td><td>The forwarded radio signal between the phone and the ground gNB.</td></tr><tr><td>Regenerative satellite; whole gNB on board</td><td>NG and Xn traffic between the onboard gNB and the ground, directly or through other satellites.</td></tr><tr><td>Illustrative split: DU on board; CU on the ground</td><td>F1 would cross the feeder link. This is an illustration of splitting, not one of the two examples described above.</td></tr></tbody></table></div>
+<p>The practical question is always the same: which interface crosses a satellite link, and how much delay does that add?</p>
+
+  </div>
+  <div class="section">
+    <h2>3. O-RAN and open interfaces</h2>
+
+<p>O-RAN extends the 3GPP radio access network. Its architecture document says it shall be consistent with 3GPP architecture and interfaces, with additions for O-RAN features. O-RAN's CU, DU and radio unit are logical nodes named O-CU, O-DU and O-RU.</p>
+<p>The O-DU, together with one or more O-RUs, provides the functions of a gNB-DU. The O-RU performs the lower physical-layer functions of the radio interface towards the phone. The <strong>Open Fronthaul</strong> interface connects the O-DU to the O-RU and carries control, user, synchronization and management traffic. O-RAN's stated goal includes an open and interoperable radio access network.</p>
+
+  </div>
+  <div class="section">
+    <h2>4. SMO and the intelligent controllers</h2>
+
+<p><strong>SMO</strong> stands for Service Management and Orchestration. It manages the radio network functions. It contains the <strong>Non-RT RIC</strong> (non-real-time RAN intelligent controller), which hosts applications called rApps. A separate <strong>Near-RT RIC</strong> hosts applications called xApps. RIC stands for RAN Intelligent Controller.</p>
+<div class="tw"><table class="dtable"><thead><tr><th>Interface</th><th>Between</th><th>Purpose</th></tr></thead><tbody><tr><td>A1</td><td>Non-RT RIC and Near-RT RIC</td><td>Policies, enrichment information and machine-learning model management</td></tr><tr><td>E2</td><td>Near-RT RIC and RAN nodes</td><td>Near-real-time control services</td></tr><tr><td>O1</td><td>SMO and managed O-RAN functions</td><td>Operation and management</td></tr><tr><td>O2</td><td>SMO and O-Cloud</td><td>Cloud resources and software deployments</td></tr><tr><td>Open Fronthaul</td><td>O-DU and O-RU</td><td>Distributed unit to radio unit</td></tr></tbody></table></div>
+<p>All O-RAN network functions except the O-RU are managed through O1. The O-RU is managed through the Open Fronthaul management plane, either through the O-DU or, in hybrid mode, also directly by the SMO.</p>
+
+  </div>
+  <div class="section">
+    <h2>5. Control loops and satellite delay</h2>
+
+<p>O-RAN describes several control loops that run at the same time. Typical non-real-time loops take 1 second or more. Near-real-time loops are of the order of 10 milliseconds or more. Loops inside the radio nodes, such as O-DU radio scheduling, can operate below 10 milliseconds.</p>
+<p>Compare those times with the propagation delays from MOBILE-6. These are only propagation times, for a service link and a feeder link of equal length:</p>
+<div class="calc">LEO, 550 km overhead:       round trip   7.34 ms
+GEO, 35,786 km overhead:    round trip 477.48 ms
+
+7.34 / 1,000 ms   = 0.73 % of 1 second
+477.48 / 1,000 ms = 47.75 % of 1 second</div>
+<p>A round trip over GEO is much longer than a 10 ms control period. So a very fast control loop should not depend on a controller that sits across such a link. A slower management loop has more time available. This comparison does not by itself specify where an operator must place each controller.</p>
+
+  </div>
+  <div class="section">
+    <h2>6. Managing cells that move</h2>
+
+<p>A terrestrial cell site stays in one place. A LEO satellite moves, and the network has to know which area each beam covers at each time. TS 38.300 distinguishes three kinds of NTN cell:</p>
+<ul>
+<li><strong>Earth-fixed:</strong> beams continuously cover the same area, as with a geostationary satellite.</li>
+<li><strong>Quasi-Earth-fixed:</strong> steerable beams cover one area for a limited time, then another area.</li>
+<li><strong>Earth-moving:</strong> the coverage area slides over the Earth's surface with the satellite.</li>
+</ul>
+<p>Operations and maintenance (O&amp;M) must provide the gNB with ephemeris information, the epoch time of that ephemeris, gateway locations, and additional information for service-link and feeder-link switchovers. An example implementation in the same specification adds beam-to-cell mappings and schedules of successive gateways and switchovers.</p>
+<p>The NTN control function controls the satellites and the radio resources of the NTN infrastructure. It decides when a feeder link switchover occurs. 3GPP leaves the way this control data reaches the gNB outside its scope. Therefore, an SMO is one way to organise management functions, but NTN does not require an O-RAN SMO.</p>
+
+  </div>
+  <div class="section">
+    <h2>7. An example over one pass</h2>
+
+<p>For a satellite at 550 km, an overhead pass above 10° elevation lasts about 7.94 minutes, or 476.5 seconds, as in MOBILE-3.</p>
+<div class="calc">476.5 s / 1 s = about 476 one-second periods</div>
+<p>Before the pass, management can supply the ephemeris and the schedule of switchovers. During the pass, the gNB broadcasts the information the phone needs, and the radio nodes schedule transmissions locally. Near the end, the planned switchover or handover moves service onward. This sequence is a simplified example built from the functions above; an operator's actual system may divide the work differently.</p>
+<p>IRIS² is a multi-orbit system: the Thales Alenia Space description cited in MOBILE-2 lists satellites in low Earth orbit and medium Earth orbit, connected by optical inter-satellite links. That description does not say that IRIS² uses O-RAN. Multi-orbit service and O-RAN management are separate design choices.</p>
+
+  </div>
+  <div class="knowcold-wrap"><div class="knowcold"><ul><li><b>CU and DU</b> — CU hosts RRC, SDAP and PDCP; DU hosts RLC, MAC and PHY. F1 connects them.</li><li><b>E1</b> — connects the control-plane and user-plane parts of the CU.</li><li><b>SMO</b> — Service Management and Orchestration; contains the Non-RT RIC and its rApps.</li><li><b>A1, E2, O1, O2</b> — RIC-to-RIC, Near-RT RIC to RAN, management, and cloud management.</li><li><b>Control loops</b> — typically ≥ 1 s non-real-time, ≥ 10 ms near-real-time, and below 10 ms possible in radio nodes.</li><li><b>NTN O&amp;M</b> — supplies ephemeris, gateway locations and switchover information.</li></ul></div></div>
+  <div class="reflection"><h2>Reflection</h2><ol><li>A design puts the DU on the satellite and the CU on the ground. Which interface crosses the feeder link?</li><li>Why is a GEO satellite link a poor place for a control loop that must run every few milliseconds?</li><li>Which information would a gNB need from operations and maintenance before serving a quasi-Earth-fixed cell?</li></ol></div>
+  <div class="sources"><h2>Sources</h2><ul><li><a href="https://www.3gpp.org/ftp/Specs/archive/38_series/38.401/38401-j30.zip">3GPP TS 38.401 V19.3.0</a> — clauses 3.1 and 6.1.1: CU, DU, F1 and E1.</li><li><a href="https://www.3gpp.org/ftp/Specs/archive/38_series/38.300/38300-j50.zip">3GPP TS 38.300 V19.5.0</a> — clauses 16.14.1, 16.14.4 and 16.14.7, and Annex B.4.</li><li><a href="https://www.etsi.org/deliver/etsi_TS/103900_103999/103982/14.00.00_60/ts_103982v140000p.pdf">ETSI TS 103 982 V14.0.0, O-RAN Architecture Description</a> — clauses 5.1 to 5.4.</li><li><a href="https://www.thalesaleniaspace.com/en/press-releases/thales-alenia-space-provide-digital-and-secure-payloads-330-iris2-telecommunications">Thales Alenia Space, 10 September 2026</a> — IRIS² orbits and optical links.</li><li>Delay and pass-duration comparisons: computed from the same orbital model as MOBILE-3 and MOBILE-6.</li></ul></div>
+
+  <div class="complete-wrap">
+    <button class="complete-btn" id="completeBtn">MARK LESSON COMPLETE</button>
+    <span class="complete-msg" id="completeMsg">Checking status...</span>
+  </div>
+
+  <!-- leoaf:bottom:start --><nav class="lc-bottom" id="lc-bottom" aria-label="Previous and next lessons"><a href="mobile-6.html" class="lc-link lc-prev" data-lc="prev" rel="prev"><span class="lc-dir">← Previous</span><span class="lc-title">Core Network Integration</span></a><a href="mobile-8.html" class="lc-link lc-next" data-lc="next" rel="next"><span class="lc-dir">Next →</span><span class="lc-title">Architecture Comparison, Revisited</span></a></nav><!-- leoaf:bottom:end -->
+</div>
+<footer class="sitefoot">LEOAF · 5G NTN AND DIRECT-TO-DEVICE · SELF-DIRECTED STUDY, NOT A CREDENTIAL</footer>
+
+<script src="../user_progress.js"></script>
+<script>
+const LESSON_ID = 'mobile-7';
+(function () {
+    function bounceToLogin(reason) {
+        console.error("Auth guard:", reason, "- redirecting to ../index.html");
+        window.location.replace("../index.html");
+    }
+    async function init() {
+        if (!(await window.LEOAF_AUTH.ready)) return;
+
+        const btn = document.getElementById('completeBtn');
+        const msg = document.getElementById('completeMsg');
+        function setDone(done) {
+            if (done) {
+                btn.textContent = 'MARKED COMPLETE — CLICK TO UNDO';
+                btn.classList.add('done');
+                msg.textContent = 'Saved. Click again to undo.';
+            } else {
+                btn.textContent = 'MARK LESSON COMPLETE';
+                btn.classList.remove('done');
+                msg.textContent = 'Not yet marked complete.';
+            }
+        }
+        let mastered = [];
+        try { mastered = await getMasteredSections(); } catch (e) { console.error(e); }
+        setDone(mastered.includes(LESSON_ID));
+        btn.addEventListener('click', async () => {
+            const isCurrentlyDone = btn.classList.contains('done');
+            msg.textContent = 'Saving...';
+            const ok = await upsertSection(LESSON_ID, !isCurrentlyDone);
+            if (ok) {
+                setDone(!isCurrentlyDone);
+                if (!isCurrentlyDone) {
+                    msg.textContent = 'Saved. Moving to next lesson...';
+                    setTimeout(() => { window.location.href = window.LEOAF_NEXT(); }, 700);
+                }
+            } else {
+                msg.textContent = 'Error saving. Try again.';
+            }
+        });
+    }
+    if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); }
+    else { init(); }
+})();
+</script>
+
+<!-- leoaf:scripts:start --><script src="../course-data.js"></script><script src="../course-nav.js"></script><!-- leoaf:scripts:end --><script src="../site-menu.js" defer></script>
+</body>
+</html>
