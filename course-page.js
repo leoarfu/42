@@ -4,6 +4,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad(n) { return String(n).padStart(2, '0'); }
   var mastered = null;
+  var QUIZZES = { 1: true, 9: true };
   var LOCK = '<svg class="lock" viewBox="0 0 16 16" role="img" aria-label="Sign-in required"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 
   function render() {
@@ -42,6 +43,13 @@
         html += '<ul class="planned" aria-label="Planned lessons">' + p.planned.map(function (t) {
           return '<li><span>' + esc(t) + '</span><span class="tag">Planned</span></li>';
         }).join('') + '</ul>';
+      }
+      // End-of-part quiz: only parts that have a quiz page (batch 1: Parts 1 and 9). Not a lesson.
+      if (QUIZZES[p.n]) {
+        var passed = mastered && mastered.has('quiz-part-' + p.n);
+        html += '<p class="part-quiz"><a href="quiz/part-' + p.n + '.html">End-of-part quiz: Part ' + p.n + ' →</a>' +
+          '<span class="part-quiz-note">Optional · 10 questions · pass mark 7</span>' +
+          (passed ? '<span class="tag done">✓ Passed</span>' : '') + '</p>';
       }
       return html + '</div></section>';
     }).join('');

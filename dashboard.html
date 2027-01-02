@@ -169,6 +169,13 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 }
 #logoffBtn{margin-left:auto;align-self:center;flex:none;display:inline-block;padding:.42rem .95rem;border:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:700 .95rem/1.2 var(--body);text-decoration:none;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
 #logoffBtn:hover{background:var(--ink);color:var(--paper)}
+.part-quiz-item{border-bottom:1px dashed var(--hair);border-top:1px solid var(--ink)}
+.part-quiz-item a>span:first-child{font-weight:700}
+.part-quiz-link{display:inline-flex;align-items:baseline;gap:.4rem;margin-top:.4rem;padding:.15rem .55rem;border:1.5px solid var(--ink);font:700 .82rem/1.4 var(--body);color:var(--ink);text-decoration:none}
+.part-quiz-link:hover{background:var(--ink);color:var(--paper)}
+.part-quiz-state{font-weight:400}
+.part-quiz-state:empty{display:none}
+.part-quiz-link.passed{border-color:var(--red-text,#a80032)}
 </style>
 <script>
 // Bulletproof ABORT: inline onclick calls this. No dependency on script
@@ -367,6 +374,8 @@ async function deleteSection(section) {
  const $=id=>document.getElementById(id);
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
  const partViews=[];
+ const quizViews=[];
+ const QUIZZES={1:true,9:true};
  C.parts.forEach((p,i)=>{
    const li=make("li","part");
    const row=make("div","part-row");
@@ -394,7 +403,22 @@ async function deleteSection(section) {
      link.append(make("span",null,l.title),state);item.append(link);ul.append(item);
      return {l,item,state};
    });
-   details.append(ul);li.append(row,details);list.append(li);
+   details.append(ul);
+   // End-of-part quiz link, only for parts that have a quiz page (batch 1: Parts 1 and 9). Not counted as a lesson.
+   if(QUIZZES[p.n]){
+     const ql=make("li","part-quiz-item");
+     const qa=make("a");qa.href="quiz/part-"+p.n+".html";
+     const qs=make("span","lesson-state","Optional");
+     qa.append(make("span",null,"End-of-part quiz"),qs);ql.append(qa);details.append(ql);
+     const rl=make("a","part-quiz-link","Quiz");
+     rl.href="quiz/part-"+p.n+".html";
+     rl.setAttribute("aria-label","Part "+p.n+" end-of-part quiz (optional)");
+     const rs=make("span","part-quiz-state","");
+     rl.append(rs);
+     info.append(rl);
+     quizViews.push({n:p.n,state:qs,rowState:rs,rowLink:rl});
+   }
+   li.append(row,details);list.append(li);
    partViews.push({li,label,meter,fill,items,lessons});
  });
 
@@ -418,6 +442,15 @@ async function deleteSection(section) {
        x.item.classList.toggle("done",finished);
        x.state.textContent=finished?"✓ Complete":x.l.progressId?"Not complete":"Not tracked";
      }
+   }
+   for(const q of quizViews){
+     let best=null;
+     try{const v=JSON.parse(localStorage.getItem("leoaf-quiz-part-"+q.n)||"null");if(v&&v.attempts)best=v.best;}catch(e){}
+     const passed=mastered.has("quiz-part-"+q.n);
+     q.state.textContent=passed?(best!=null?"✓ Passed · best "+best+"/10":"✓ Passed"):(best!=null?"Best "+best+"/10 · not passed yet":"Optional");
+     q.state.parentNode.parentNode.classList.toggle("done",passed);
+     q.rowState.textContent=passed?(best!=null?"✓ Passed · "+best+"/10":"✓ Passed"):(best!=null?"Best "+best+"/10":"");
+     q.rowLink.classList.toggle("passed",passed);
    }
    const tracked=C.all.filter(l=>l.progressId);
    const done=tracked.filter(l=>mastered.has(l.progressId)).length;

@@ -159,7 +159,9 @@
     '.leoaf-top svg{display:block!important;width:22px!important;height:22px!important;pointer-events:none!important}',
     /* Homepage: the invader parks in the bottom-right corner, so the arrow sits above it. */
         '@media (prefers-reduced-motion: reduce){.leoaf-top{transition:none!important;transform:none!important}}',
-    '@media print{.leoaf-top{display:none!important}}'
+    '@media print{.leoaf-top{display:none!important}}',
+    /* Hide the arrow while it would cover a link, button, field or text. */
+    '.leoaf-top.leoaf-top-blocked{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}'
   ].join('\n');
 
   var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>';
@@ -246,10 +248,77 @@
       var maxY = document.documentElement.scrollHeight - window.innerHeight;
       // About one screen down; on short pages (under two screens) once the footer is reached.
       var show = y > window.innerHeight * 0.9 || (maxY > 160 && y >= maxY - 4);
+      var blocked = show && coversContent(b);
+      b.classList.toggle('leoaf-top-blocked', blocked);
+      show = show && !blocked;
       b.classList.toggle('is-visible', show);
       b.classList.toggle('visible', show);
       if (show) b.removeAttribute('tabindex'); else b.setAttribute('tabindex', '-1');
       b.setAttribute('aria-hidden', show ? 'false' : 'true');
+    }
+    // True when the arrow's box (plus its shadow) meets a visible link, button,
+    // field or piece of text. The box is measured even while the arrow is hidden.
+    var TAP = 'a[href],button,summary,input,select,textarea,label,[role="button"],[onclick]';
+    function shown(el) {
+      for (var e = el; e && e.nodeType === 1; e = e.parentElement) {
+        var s = getComputedStyle(e);
+        if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) < 0.05) return false;
+        if (e.tagName === 'DETAILS' && !e.open && !(el.closest && el.closest('summary') && el.closest('summary').parentNode === e)) return false;
+      }
+      return true;
+    }
+    function clippedOut(el, r) {
+      // Ignore parts cut off by a scrolling or clipping ancestor (e.g. wide code blocks).
+      for (var e = el.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+        var s = getComputedStyle(e);
+        if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+          var c = e.getBoundingClientRect();
+          if (r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) return true;
+          r = { left: Math.max(r.left, c.left), right: Math.min(r.right, c.right), top: Math.max(r.top, c.top), bottom: Math.min(r.bottom, c.bottom) };
+        }
+      }
+      return false;
+    }
+    function coversContent(b) {
+      var q = b.getBoundingClientRect();
+      if (q.width <= 0 || q.height <= 0) return false;
+      var box = { left: q.left - 3, top: q.top - 3, right: q.right + 4, bottom: q.bottom + 4 };
+      function hits(r) {
+        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight &&
+          box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top;
+      }
+      var taps = document.querySelectorAll(TAP);
+      for (var i = 0; i < taps.length; i++) {
+        var t = taps[i];
+        if (t === b || b.contains(t) || t.contains(b)) continue;
+        if (t.classList.contains('leoaf-skip')) continue;
+        var rects = t.getClientRects();
+        for (var k = 0; k < rects.length; k++) {
+          var r = rects[k];
+          if (hits(r) && shown(t) && !clippedOut(t, r)) { return true; }
+        }
+      }
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      var n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue.trim()) continue;
+        var pe = n.parentElement;
+        if (!pe || b.contains(pe) || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(pe.tagName)) continue;
+        var rg = document.createRange();
+        rg.selectNodeContents(n);
+        var trs = rg.getClientRects();
+        for (var m = 0; m < trs.length; m++) {
+          var tr = trs[m];
+          if (hits(tr) && shown(pe) && !clippedOut(pe, tr)) return true;
+        }
+      }
+      return false;
+    }
+    var queued = false;
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; update(); });
     }
     (b.__leoafAdd || b.addEventListener.bind(b))('click', function () {
       window.scrollTo({ top: 0, left: 0, behavior: reduce.matches ? 'instant' : 'smooth' });
@@ -259,8 +328,15 @@
         try { target.focus({ preventScroll: true }); } catch (e) {}
       }
     });
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+    window.addEventListener('pageshow', schedule);
+    document.addEventListener('toggle', schedule, true);
+    document.addEventListener('click', function () { setTimeout(schedule, 0); }, true);
+    document.addEventListener('input', schedule, true);
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.body);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
     update();
   }
 
